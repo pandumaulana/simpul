@@ -76,6 +76,10 @@ class ProcessController extends ResourceController
         $storagePath = rtrim(env('STORAGE_PATH', WRITEPATH . 'uploads'), '/');
         $destDir     = $storagePath . '/' . $subdir;
 
+        if (! is_dir($destDir)) {
+            mkdir($destDir, 0755, true);
+        }
+
         $imageInfo = getimagesize($filepath);
         if (! $imageInfo) {
             throw new \RuntimeException("Cannot read image: {$filepath}");
