@@ -36,9 +36,7 @@ export const mediaApi = {
   upload: (file: File) => {
     const form = new FormData()
     form.append('file', file)
-    return api.post<Media>('/admin/media', form, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    }).then((r) => r.data)
+    return api.post<Media>('/admin/media', form).then((r) => r.data)
   },
 
   update: (id: number, data: MediaUpdatePayload) =>

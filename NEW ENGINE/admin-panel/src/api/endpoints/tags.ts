@@ -14,7 +14,7 @@ export interface TagPayload {
 
 export const tagsApi = {
   list: (search?: string) =>
-    api.get<Tag[]>('/admin/tag', { params: search ? { q: search } : undefined }).then((r) => r.data),
+    api.get<Tag[]>('/admin/tag', search ? { params: { q: search } } : {}).then((r) => r.data),
 
   create: (data: TagPayload) =>
     api.post<Tag>('/admin/tag', data).then((r) => r.data),
