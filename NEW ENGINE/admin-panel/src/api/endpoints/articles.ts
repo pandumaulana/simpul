@@ -1,0 +1,75 @@
+import { api } from '../axios'
+
+export interface Article {
+  post_id: number
+  site_id: number
+  author_id: number
+  editor_id: number | null
+  category_id: number | null
+  title: string
+  slug: string
+  content: string
+  excerpt: string
+  image: string | null
+  image_caption: string | null
+  image_credit: string | null
+  author_name: string
+  editor_name: string | null
+  category_name: string | null
+  tag_list: string | null
+  tag_ids: number[]
+  type: string
+  status: string
+  published_at: string | null
+  meta_title: string | null
+  meta_desc: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface ArticleListResponse {
+  data: Article[]
+  total: number
+  page: number
+  per_page: number
+}
+
+export interface ArticleListParams {
+  page?: number
+  status?: string
+  category_id?: number
+  q?: string
+}
+
+export interface ArticlePayload {
+  title: string
+  content: string
+  excerpt?: string
+  category_id?: number | null
+  tag_ids?: number[]
+  image?: string | null
+  image_caption?: string | null
+  image_credit?: string | null
+  meta_title?: string | null
+  meta_desc?: string | null
+  type?: string
+}
+
+export const articlesApi = {
+  list: (params?: ArticleListParams) =>
+    api.get<ArticleListResponse>('/admin/content', { params }).then((r) => r.data),
+
+  get: (id: number) =>
+    api.get<Article>(`/admin/content/${id}`).then((r) => r.data),
+
+  create: (data: ArticlePayload) =>
+    api.post<Article>('/admin/content', data).then((r) => r.data),
+
+  update: (id: number, data: Partial<ArticlePayload>) =>
+    api.put<Article>(`/admin/content/${id}`, data).then((r) => r.data),
+
+  delete: (id: number) => api.delete(`/admin/content/${id}`),
+
+  changeStatus: (id: number, status: string) =>
+    api.patch<Article>(`/admin/content/${id}/status`, { status }).then((r) => r.data),
+}
