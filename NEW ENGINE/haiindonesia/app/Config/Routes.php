@@ -35,6 +35,10 @@ $routes->group('admin', ['filter' => 'jwt'], static function ($routes) {
     $routes->post('media',          'Api\Admin\MediaController::upload');
     $routes->put('media/(:num)',    'Api\Admin\MediaController::update/$1');
     $routes->delete('media/(:num)', 'Api\Admin\MediaController::delete/$1');
+
+    // User & Dashboard
+    $routes->get('me',        'Api\Admin\MeController::show');
+    $routes->get('dashboard', 'Api\Admin\DashboardController::index');
 });
 
 $routes->get('queue/process', 'Api\Queue\ProcessController::run');
