@@ -1,0 +1,140 @@
+<?php
+
+namespace App\Controllers\Api\Queue;
+
+use App\Libraries\FlatCache;
+use App\Models\JobModel;
+use CodeIgniter\HTTP\ResponseInterface;
+use CodeIgniter\RESTful\ResourceController;
+
+class ProcessController extends ResourceController
+{
+    protected $format = 'json';
+
+    private const BATCH_SIZE = 10;
+
+    public function run(): ResponseInterface
+    {
+        $jobs      = new JobModel();
+        $flatCache = new FlatCache();
+        $processed = 0;
+        $errors    = 0;
+
+        for ($i = 0; $i < self::BATCH_SIZE; $i++) {
+            $job = $jobs->claimNext();
+            if (! $job) {
+                break;
+            }
+
+            try {
+                $this->handle($job, $flatCache);
+                $jobs->markDone((int) $job['job_id']);
+                $processed++;
+            } catch (\Throwable $e) {
+                $jobs->markFailed((int) $job['job_id'], $e->getMessage());
+                $errors++;
+            }
+        }
+
+        return $this->respond([
+            'processed' => $processed,
+            'errors'    => $errors,
+        ]);
+    }
+
+    private function handle(array $job, FlatCache $flatCache): void
+    {
+        $payload = $job['payload'];
+
+        match ($job['type']) {
+            'regenerate_json' => $this->handleRegenerateJson(
+                (int) $payload['site_id'],
+                (int) $payload['post_id'],
+                $flatCache
+            ),
+            'resize_image' => $this->handleResizeImage($payload),
+            default        => throw new \RuntimeException("Unknown job type: {$job['type']}"),
+        };
+    }
+
+    private function handleRegenerateJson(int $siteId, int $postId, FlatCache $flatCache): void
+    {
+        $flatCache->generatePost($siteId, $postId);
+        $flatCache->generateHome($siteId);
+    }
+
+    private function handleResizeImage(array $payload): void
+    {
+        $filepath = $payload['filepath'];
+
+        if (! file_exists($filepath)) {
+            throw new \RuntimeException("Source file not found: {$filepath}");
+        }
+
+        $mediaId     = $payload['media_id'];
+        $subdir      = $payload['subdir'];
+        $storagePath = rtrim(env('STORAGE_PATH', WRITEPATH . 'uploads'), '/');
+        $destDir     = $storagePath . '/' . $subdir;
+
+        $imageInfo = getimagesize($filepath);
+        if (! $imageInfo) {
+            throw new \RuntimeException("Cannot read image: {$filepath}");
+        }
+
+        [$origWidth, $origHeight, $type] = $imageInfo;
+
+        $sizes = ['large' => 1200, 'medium' => 600, 'thumb' => 300];
+        $resized = ['original' => $subdir . '/' . basename($filepath)];
+
+        foreach ($sizes as $label => $maxW) {
+            if ($origWidth <= $maxW) {
+                $resized[$label] = $subdir . '/' . basename($filepath);
+                continue;
+            }
+
+            $ratio    = $maxW / $origWidth;
+            $newW     = $maxW;
+            $newH     = (int) ($origHeight * $ratio);
+            $baseName = pathinfo($filepath, PATHINFO_FILENAME);
+            $ext      = pathinfo($filepath, PATHINFO_EXTENSION);
+            $destFile = $destDir . '/' . $baseName . '-' . $label . '.' . $ext;
+
+            $src = match ($type) {
+                IMAGETYPE_JPEG => imagecreatefromjpeg($filepath),
+                IMAGETYPE_PNG  => imagecreatefrompng($filepath),
+                IMAGETYPE_WEBP => imagecreatefromwebp($filepath),
+                IMAGETYPE_GIF  => imagecreatefromgif($filepath),
+                default        => throw new \RuntimeException("Unsupported image type: {$type}"),
+            };
+
+            $dst = imagecreatetruecolor($newW, $newH);
+
+            if (in_array($type, [IMAGETYPE_PNG, IMAGETYPE_GIF], true)) {
+                imagealphablending($dst, false);
+                imagesavealpha($dst, true);
+                $transparent = imagecolorallocatealpha($dst, 0, 0, 0, 127);
+                imagefilledrectangle($dst, 0, 0, $newW, $newH, $transparent);
+            }
+
+            imagecopyresampled($dst, $src, 0, 0, 0, 0, $newW, $newH, $origWidth, $origHeight);
+
+            match ($type) {
+                IMAGETYPE_JPEG => imagejpeg($dst, $destFile, 85),
+                IMAGETYPE_PNG  => imagepng($dst, $destFile, 6),
+                IMAGETYPE_WEBP => imagewebp($dst, $destFile, 85),
+                IMAGETYPE_GIF  => imagegif($dst, $destFile),
+                default        => null,
+            };
+
+            imagedestroy($src);
+            imagedestroy($dst);
+
+            $resized[$label] = $subdir . '/' . basename($destFile);
+        }
+
+        $db = \Config\Database::connect();
+        $db->table('media')->where('media_id', $mediaId)->update([
+            'sizes' => json_encode($resized),
+        ]);
+    }
+}
