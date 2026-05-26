@@ -1,0 +1,40 @@
+<?php
+
+use CodeIgniter\Router\RouteCollection;
+
+/** @var RouteCollection $routes */
+
+$routes->group('auth', static function ($routes) {
+    $routes->post('login',   'Api\AuthController::login');
+    $routes->post('logout',  'Api\AuthController::logout');
+    $routes->post('refresh', 'Api\AuthController::refresh');
+});
+
+$routes->group('admin', ['filter' => 'jwt'], static function ($routes) {
+    // Category
+    $routes->get('category',           'Api\Admin\CategoryController::index');
+    $routes->post('category',          'Api\Admin\CategoryController::create');
+    $routes->put('category/(:num)',    'Api\Admin\CategoryController::update/$1');
+    $routes->delete('category/(:num)', 'Api\Admin\CategoryController::delete/$1');
+
+    // Tag
+    $routes->get('tag',           'Api\Admin\TagController::index');
+    $routes->post('tag',          'Api\Admin\TagController::create');
+    $routes->delete('tag/(:num)', 'Api\Admin\TagController::delete/$1');
+
+    // Content
+    $routes->get('content',                    'Api\Admin\ContentController::index');
+    $routes->post('content',                   'Api\Admin\ContentController::create');
+    $routes->get('content/(:num)',             'Api\Admin\ContentController::show/$1');
+    $routes->put('content/(:num)',             'Api\Admin\ContentController::update/$1');
+    $routes->delete('content/(:num)',          'Api\Admin\ContentController::delete/$1');
+    $routes->patch('content/(:num)/status',   'Api\Admin\ContentController::changeStatus/$1');
+
+    // Media
+    $routes->get('media',           'Api\Admin\MediaController::index');
+    $routes->post('media',          'Api\Admin\MediaController::upload');
+    $routes->put('media/(:num)',    'Api\Admin\MediaController::update/$1');
+    $routes->delete('media/(:num)', 'Api\Admin\MediaController::delete/$1');
+});
+
+$routes->get('queue/process', 'Api\Queue\ProcessController::run');
