@@ -18,35 +18,31 @@ class DashboardController extends ResourceController
     public function index(): ResponseInterface
     {
         $siteId = $this->authSiteId();
-        $db     = \Config\Database::connect();
+        $db = \Config\Database::connect();
 
-        // Total posts (all statuses, non-deleted)
-        $total = (int) $db->table('posts')
+        // Single query for all status counts
+        $rows = $db->table('posts')
+            ->select('status, COUNT(*) AS cnt')
             ->where('site_id', $siteId)
             ->where('deleted_at IS NULL')
-            ->countAllResults();
+            ->groupBy('status')
+            ->get()->getResultArray();
 
-        // Draft count
-        $draft = (int) $db->table('posts')
-            ->where('site_id', $siteId)
-            ->where('status', 'draft')
-            ->where('deleted_at IS NULL')
-            ->countAllResults();
-
-        // Pending count
-        $pending = (int) $db->table('posts')
-            ->where('site_id', $siteId)
-            ->where('status', 'pending')
-            ->where('deleted_at IS NULL')
-            ->countAllResults();
+        $counts = array_column($rows, 'cnt', 'status');
+        $total   = array_sum(array_map('intval', $counts));
+        $draft   = (int) ($counts['draft']   ?? 0);
+        $pending = (int) ($counts['pending'] ?? 0);
 
         // Published this month
+        $monthStart = date('Y-m-01 00:00:00');
+        $monthEnd   = date('Y-m-01 00:00:00', strtotime('+1 month'));
+
         $publishedThisMonth = (int) $db->table('posts')
             ->where('site_id', $siteId)
-            ->where('status', 'publish')
             ->where('deleted_at IS NULL')
-            ->where('MONTH(published_at) = MONTH(NOW())', null, false)
-            ->where('YEAR(published_at) = YEAR(NOW())', null, false)
+            ->where('status', 'publish')
+            ->where('published_at >=', $monthStart)
+            ->where('published_at <', $monthEnd)
             ->countAllResults();
 
         // Recent articles (5 most recent)
@@ -54,7 +50,7 @@ class DashboardController extends ResourceController
             ->select('post_id, title, status, author_name, created_at')
             ->where('site_id', $siteId)
             ->where('deleted_at IS NULL')
-            ->orderBy('post_id', 'DESC')
+            ->orderBy('created_at', 'DESC')
             ->limit(5)
             ->get()
             ->getResultArray();

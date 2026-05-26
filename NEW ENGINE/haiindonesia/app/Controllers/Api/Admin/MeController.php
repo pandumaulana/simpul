@@ -29,6 +29,9 @@ class MeController extends ResourceController
     public function show(): ResponseInterface
     {
         $userId = $this->authUserId();
+        if (! $userId) {
+            return $this->respond(['error' => 'unauthorized'], 401);
+        }
         $model  = new UserModel();
         $user   = $model->getWithDetails($userId);
 
@@ -42,8 +45,8 @@ class MeController extends ResourceController
             'id'       => $userId,
             'email'    => $user['email'],
             'name'     => $name,
-            'role'     => $this->authRole(),
-            'site_ids' => $_SERVER['ANS_SITE_IDS'] ?? [0],
+            'role'     => $user['role'],
+            'site_ids' => array_map('intval', (array) ($_SERVER['ANS_SITE_IDS'] ?? [])),
         ]);
     }
 }
