@@ -103,6 +103,10 @@ class ContentController extends ResourceController
             return $this->respond(['error' => 'not_found'], 404);
         }
 
+        $editableRoles = ['superadmin', 'admin', 'editor', 'author'];
+        if (! in_array($role, $editableRoles, true)) {
+            return $this->respond(['error' => 'forbidden'], 403);
+        }
         if ($role === 'author' && (int) $post['author_id'] !== $userId) {
             return $this->respond(['error' => 'forbidden'], 403);
         }
@@ -180,6 +184,11 @@ class ContentController extends ResourceController
         $body     = $this->request->getJSON(true) ?? [];
         $toStatus = $body['status'] ?? '';
 
+        $allowedRoles = ['superadmin', 'admin', 'editor', 'author'];
+        if (! in_array($role, $allowedRoles, true)) {
+            return $this->respond(['error' => 'forbidden'], 403);
+        }
+
         if (! $model->canTransition($post['status'], $toStatus)) {
             return $this->respond([
                 'error'   => 'invalid_transition',
@@ -222,7 +231,7 @@ class ContentController extends ResourceController
             'new_value'   => json_encode(['status' => $toStatus]),
         ]);
 
-        return $this->respond(array_merge($post, $update));
+        return $this->respond($model->find($id));
     }
 
     private function uniqueSlug(int $siteId, string $title, ?int $excludeId = null): string
@@ -233,17 +242,18 @@ class ContentController extends ResourceController
         $i    = 1;
         $model = new PostModel();
 
-        while (true) {
+        $maxIter = 100;
+        while ($maxIter-- > 0) {
             $builder = $model->where('site_id', $siteId)->where('slug', $slug);
-            if ($excludeId) {
+            if ($excludeId !== null) {
                 $builder->where('post_id !=', $excludeId);
             }
             if ($builder->countAllResults() === 0) {
-                break;
+                return $slug;
             }
             $slug = $base . '-' . $i++;
         }
-
-        return $slug;
+        // Fallback: append timestamp if slug loop exhausted
+        return $base . '-' . time();
     }
 }

@@ -32,28 +32,51 @@ class PostModel extends Model
 
     public function listBySite(int $siteId, array $filters = []): array
     {
-        $builder = $this->where('site_id', $siteId);
-
-        if (! empty($filters['status'])) {
-            $builder->where('status', $filters['status']);
-        }
-        if (! empty($filters['author_id'])) {
-            $builder->where('author_id', $filters['author_id']);
-        }
-        if (! empty($filters['category_id'])) {
-            $builder->where('category_id', $filters['category_id']);
-        }
-        if (! empty($filters['q'])) {
-            $builder->like('title', $filters['q']);
-        }
-
         $page    = max(1, (int) ($filters['page'] ?? 1));
         $perPage = 20;
 
+        // Build count query
+        $countBuilder = $this->db->table('posts')
+            ->where('site_id', $siteId)
+            ->where('deleted_at IS NULL');
+
+        if (! empty($filters['status'])) {
+            $countBuilder->where('status', $filters['status']);
+        }
+        if (! empty($filters['author_id'])) {
+            $countBuilder->where('author_id', $filters['author_id']);
+        }
+        if (! empty($filters['category_id'])) {
+            $countBuilder->where('category_id', $filters['category_id']);
+        }
+        if (! empty($filters['q'])) {
+            $countBuilder->like('title', $filters['q']);
+        }
+        $total = $countBuilder->countAllResults();
+
+        // Build data query
+        $dataBuilder = $this->db->table('posts')
+            ->where('site_id', $siteId)
+            ->where('deleted_at IS NULL')
+            ->orderBy('post_id', 'DESC')
+            ->limit($perPage, ($page - 1) * $perPage);
+
+        if (! empty($filters['status'])) {
+            $dataBuilder->where('status', $filters['status']);
+        }
+        if (! empty($filters['author_id'])) {
+            $dataBuilder->where('author_id', $filters['author_id']);
+        }
+        if (! empty($filters['category_id'])) {
+            $dataBuilder->where('category_id', $filters['category_id']);
+        }
+        if (! empty($filters['q'])) {
+            $dataBuilder->like('title', $filters['q']);
+        }
+
         return [
-            'data'  => $builder->orderBy('post_id', 'DESC')
-                               ->findAll($perPage, ($page - 1) * $perPage),
-            'total' => $builder->countAllResults(false),
+            'data'  => $dataBuilder->get()->getResultArray(),
+            'total' => $total,
             'page'  => $page,
         ];
     }
@@ -65,6 +88,7 @@ class PostModel extends Model
 
     public function syncTags(int $postId, array $tagIds): void
     {
+        $this->db->transStart();
         $this->db->table('post_tags')->where('post_id', $postId)->delete();
         foreach ($tagIds as $tagId) {
             $this->db->table('post_tags')->insert([
@@ -72,6 +96,7 @@ class PostModel extends Model
                 'tag_id'  => (int) $tagId,
             ]);
         }
+        $this->db->transComplete();
     }
 
     public function getTagIds(int $postId): array
