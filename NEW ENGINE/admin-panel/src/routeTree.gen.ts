@@ -10,11 +10,30 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthVideosRouteImport } from './routes/_auth/videos'
+import { Route as AuthUsersRouteImport } from './routes/_auth/users'
+import { Route as AuthTagsRouteImport } from './routes/_auth/tags'
+import { Route as AuthReportsRouteImport } from './routes/_auth/reports'
+import { Route as AuthPagesRouteImport } from './routes/_auth/pages'
+import { Route as AuthMediaRouteImport } from './routes/_auth/media'
+import { Route as AuthGalleryRouteImport } from './routes/_auth/gallery'
+import { Route as AuthEpaperRouteImport } from './routes/_auth/epaper'
+import { Route as AuthDashboardRouteImport } from './routes/_auth/dashboard'
+import { Route as AuthCategoriesRouteImport } from './routes/_auth/categories'
+import { Route as AuthAdsRouteImport } from './routes/_auth/ads'
+import { Route as AuthArticlesIndexRouteImport } from './routes/_auth/articles/index'
+import { Route as AuthArticlesNewRouteImport } from './routes/_auth/articles/new'
+import { Route as AuthArticlesArticleIdEditRouteImport } from './routes/_auth/articles/$articleId/edit'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/_auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -22,30 +41,195 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthVideosRoute = AuthVideosRouteImport.update({
+  id: '/videos',
+  path: '/videos',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthUsersRoute = AuthUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthTagsRoute = AuthTagsRouteImport.update({
+  id: '/tags',
+  path: '/tags',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthReportsRoute = AuthReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthPagesRoute = AuthPagesRouteImport.update({
+  id: '/pages',
+  path: '/pages',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthMediaRoute = AuthMediaRouteImport.update({
+  id: '/media',
+  path: '/media',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthGalleryRoute = AuthGalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthEpaperRoute = AuthEpaperRouteImport.update({
+  id: '/epaper',
+  path: '/epaper',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthDashboardRoute = AuthDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthCategoriesRoute = AuthCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthAdsRoute = AuthAdsRouteImport.update({
+  id: '/ads',
+  path: '/ads',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthArticlesIndexRoute = AuthArticlesIndexRouteImport.update({
+  id: '/articles/',
+  path: '/articles/',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthArticlesNewRoute = AuthArticlesNewRouteImport.update({
+  id: '/articles/new',
+  path: '/articles/new',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthArticlesArticleIdEditRoute =
+  AuthArticlesArticleIdEditRouteImport.update({
+    id: '/articles/$articleId/edit',
+    path: '/articles/$articleId/edit',
+    getParentRoute: () => AuthRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/ads': typeof AuthAdsRoute
+  '/categories': typeof AuthCategoriesRoute
+  '/dashboard': typeof AuthDashboardRoute
+  '/epaper': typeof AuthEpaperRoute
+  '/gallery': typeof AuthGalleryRoute
+  '/media': typeof AuthMediaRoute
+  '/pages': typeof AuthPagesRoute
+  '/reports': typeof AuthReportsRoute
+  '/tags': typeof AuthTagsRoute
+  '/users': typeof AuthUsersRoute
+  '/videos': typeof AuthVideosRoute
+  '/articles/new': typeof AuthArticlesNewRoute
+  '/articles/': typeof AuthArticlesIndexRoute
+  '/articles/$articleId/edit': typeof AuthArticlesArticleIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/ads': typeof AuthAdsRoute
+  '/categories': typeof AuthCategoriesRoute
+  '/dashboard': typeof AuthDashboardRoute
+  '/epaper': typeof AuthEpaperRoute
+  '/gallery': typeof AuthGalleryRoute
+  '/media': typeof AuthMediaRoute
+  '/pages': typeof AuthPagesRoute
+  '/reports': typeof AuthReportsRoute
+  '/tags': typeof AuthTagsRoute
+  '/users': typeof AuthUsersRoute
+  '/videos': typeof AuthVideosRoute
+  '/articles/new': typeof AuthArticlesNewRoute
+  '/articles': typeof AuthArticlesIndexRoute
+  '/articles/$articleId/edit': typeof AuthArticlesArticleIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_auth': typeof AuthRouteWithChildren
   '/login': typeof LoginRoute
+  '/_auth/ads': typeof AuthAdsRoute
+  '/_auth/categories': typeof AuthCategoriesRoute
+  '/_auth/dashboard': typeof AuthDashboardRoute
+  '/_auth/epaper': typeof AuthEpaperRoute
+  '/_auth/gallery': typeof AuthGalleryRoute
+  '/_auth/media': typeof AuthMediaRoute
+  '/_auth/pages': typeof AuthPagesRoute
+  '/_auth/reports': typeof AuthReportsRoute
+  '/_auth/tags': typeof AuthTagsRoute
+  '/_auth/users': typeof AuthUsersRoute
+  '/_auth/videos': typeof AuthVideosRoute
+  '/_auth/articles/new': typeof AuthArticlesNewRoute
+  '/_auth/articles/': typeof AuthArticlesIndexRoute
+  '/_auth/articles/$articleId/edit': typeof AuthArticlesArticleIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/ads'
+    | '/categories'
+    | '/dashboard'
+    | '/epaper'
+    | '/gallery'
+    | '/media'
+    | '/pages'
+    | '/reports'
+    | '/tags'
+    | '/users'
+    | '/videos'
+    | '/articles/new'
+    | '/articles/'
+    | '/articles/$articleId/edit'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login'
-  id: '__root__' | '/' | '/login'
+  to:
+    | '/'
+    | '/login'
+    | '/ads'
+    | '/categories'
+    | '/dashboard'
+    | '/epaper'
+    | '/gallery'
+    | '/media'
+    | '/pages'
+    | '/reports'
+    | '/tags'
+    | '/users'
+    | '/videos'
+    | '/articles/new'
+    | '/articles'
+    | '/articles/$articleId/edit'
+  id:
+    | '__root__'
+    | '/'
+    | '/_auth'
+    | '/login'
+    | '/_auth/ads'
+    | '/_auth/categories'
+    | '/_auth/dashboard'
+    | '/_auth/epaper'
+    | '/_auth/gallery'
+    | '/_auth/media'
+    | '/_auth/pages'
+    | '/_auth/reports'
+    | '/_auth/tags'
+    | '/_auth/users'
+    | '/_auth/videos'
+    | '/_auth/articles/new'
+    | '/_auth/articles/'
+    | '/_auth/articles/$articleId/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRouteWithChildren
   LoginRoute: typeof LoginRoute
 }
 
@@ -58,6 +242,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_auth': {
+      id: '/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -65,11 +256,146 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_auth/videos': {
+      id: '/_auth/videos'
+      path: '/videos'
+      fullPath: '/videos'
+      preLoaderRoute: typeof AuthVideosRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/users': {
+      id: '/_auth/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof AuthUsersRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/tags': {
+      id: '/_auth/tags'
+      path: '/tags'
+      fullPath: '/tags'
+      preLoaderRoute: typeof AuthTagsRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/reports': {
+      id: '/_auth/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AuthReportsRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/pages': {
+      id: '/_auth/pages'
+      path: '/pages'
+      fullPath: '/pages'
+      preLoaderRoute: typeof AuthPagesRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/media': {
+      id: '/_auth/media'
+      path: '/media'
+      fullPath: '/media'
+      preLoaderRoute: typeof AuthMediaRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/gallery': {
+      id: '/_auth/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof AuthGalleryRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/epaper': {
+      id: '/_auth/epaper'
+      path: '/epaper'
+      fullPath: '/epaper'
+      preLoaderRoute: typeof AuthEpaperRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/dashboard': {
+      id: '/_auth/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthDashboardRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/categories': {
+      id: '/_auth/categories'
+      path: '/categories'
+      fullPath: '/categories'
+      preLoaderRoute: typeof AuthCategoriesRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/ads': {
+      id: '/_auth/ads'
+      path: '/ads'
+      fullPath: '/ads'
+      preLoaderRoute: typeof AuthAdsRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/articles/': {
+      id: '/_auth/articles/'
+      path: '/articles'
+      fullPath: '/articles/'
+      preLoaderRoute: typeof AuthArticlesIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/articles/new': {
+      id: '/_auth/articles/new'
+      path: '/articles/new'
+      fullPath: '/articles/new'
+      preLoaderRoute: typeof AuthArticlesNewRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/articles/$articleId/edit': {
+      id: '/_auth/articles/$articleId/edit'
+      path: '/articles/$articleId/edit'
+      fullPath: '/articles/$articleId/edit'
+      preLoaderRoute: typeof AuthArticlesArticleIdEditRouteImport
+      parentRoute: typeof AuthRoute
+    }
   }
 }
 
+interface AuthRouteChildren {
+  AuthAdsRoute: typeof AuthAdsRoute
+  AuthCategoriesRoute: typeof AuthCategoriesRoute
+  AuthDashboardRoute: typeof AuthDashboardRoute
+  AuthEpaperRoute: typeof AuthEpaperRoute
+  AuthGalleryRoute: typeof AuthGalleryRoute
+  AuthMediaRoute: typeof AuthMediaRoute
+  AuthPagesRoute: typeof AuthPagesRoute
+  AuthReportsRoute: typeof AuthReportsRoute
+  AuthTagsRoute: typeof AuthTagsRoute
+  AuthUsersRoute: typeof AuthUsersRoute
+  AuthVideosRoute: typeof AuthVideosRoute
+  AuthArticlesNewRoute: typeof AuthArticlesNewRoute
+  AuthArticlesIndexRoute: typeof AuthArticlesIndexRoute
+  AuthArticlesArticleIdEditRoute: typeof AuthArticlesArticleIdEditRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthAdsRoute: AuthAdsRoute,
+  AuthCategoriesRoute: AuthCategoriesRoute,
+  AuthDashboardRoute: AuthDashboardRoute,
+  AuthEpaperRoute: AuthEpaperRoute,
+  AuthGalleryRoute: AuthGalleryRoute,
+  AuthMediaRoute: AuthMediaRoute,
+  AuthPagesRoute: AuthPagesRoute,
+  AuthReportsRoute: AuthReportsRoute,
+  AuthTagsRoute: AuthTagsRoute,
+  AuthUsersRoute: AuthUsersRoute,
+  AuthVideosRoute: AuthVideosRoute,
+  AuthArticlesNewRoute: AuthArticlesNewRoute,
+  AuthArticlesIndexRoute: AuthArticlesIndexRoute,
+  AuthArticlesArticleIdEditRoute: AuthArticlesArticleIdEditRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRouteWithChildren,
   LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport
