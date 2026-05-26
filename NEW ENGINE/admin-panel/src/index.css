@@ -6,7 +6,15 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --accent: oklch(0.97 0 0);
+  --accent: #e63946;
+  --sidebar-icon-bg: #f1f5f9;
+  --sidebar-label-bg: #f8fafc;
+  --sidebar-border: #e2e8f0;
+  --sidebar-text: #64748b;
+  --sidebar-text-active: #1e293b;
+  --sidebar-active-bg: #e2e8f0;
+  --content-bg: #ffffff;
+  --topbar-bg: #ffffff;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -93,6 +101,14 @@ body {
 }
 
 .dark {
+  --sidebar-icon-bg: #0f172a;
+  --sidebar-label-bg: #1e293b;
+  --sidebar-border: #334155;
+  --sidebar-text: #94a3b8;
+  --sidebar-text-active: #f1f5f9;
+  --sidebar-active-bg: #334155;
+  --content-bg: #0a0f1e;
+  --topbar-bg: #1e293b;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);

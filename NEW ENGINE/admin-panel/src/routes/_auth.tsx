@@ -1,5 +1,6 @@
-import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useAuthStore } from '@/stores'
+import { AppLayout } from '@/components/layout'
 
 export const Route = createFileRoute('/_auth')({
   beforeLoad: ({ location }) => {
@@ -11,5 +12,5 @@ export const Route = createFileRoute('/_auth')({
       })
     }
   },
-  component: () => <Outlet />,
+  component: AppLayout,
 })

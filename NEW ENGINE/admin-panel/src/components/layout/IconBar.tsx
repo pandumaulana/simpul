@@ -1,0 +1,109 @@
+import { Link, useRouterState } from '@tanstack/react-router'
+import { useUIStore, useAuthStore } from '@/stores'
+
+interface NavItem {
+  to: string
+  icon: string
+  label: string
+}
+
+const navItems: NavItem[] = [
+  { to: '/dashboard', icon: '⊞', label: 'Dashboard' },
+  { to: '/articles', icon: '📰', label: 'Artikel' },
+  { to: '/media', icon: '🖼', label: 'Media' },
+  { to: '/categories', icon: '📁', label: 'Kategori' },
+  { to: '/tags', icon: '🏷', label: 'Tag' },
+]
+
+export function IconBar() {
+  const { toggleSidebar } = useUIStore()
+  const { user } = useAuthStore()
+  const router = useRouterState()
+  const currentPath = router.location.pathname
+
+  return (
+    <div
+      style={{
+        width: 48,
+        background: 'var(--sidebar-icon-bg)',
+        borderRight: '1px solid var(--sidebar-border)',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        paddingTop: 12,
+        paddingBottom: 12,
+        gap: 4,
+        flexShrink: 0,
+      }}
+    >
+      {/* Logo/toggle */}
+      <button
+        onClick={toggleSidebar}
+        title="Toggle sidebar"
+        style={{
+          width: 32,
+          height: 32,
+          background: 'var(--accent)',
+          border: 'none',
+          borderRadius: 6,
+          color: '#fff',
+          fontWeight: 700,
+          fontSize: 13,
+          cursor: 'pointer',
+          marginBottom: 16,
+          flexShrink: 0,
+        }}
+      >
+        A
+      </button>
+
+      {navItems.map((item) => {
+        const isActive = currentPath.startsWith(item.to)
+        return (
+          <Link
+            key={item.to}
+            to={item.to}
+            title={item.label}
+            style={{
+              width: 32,
+              height: 32,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 6,
+              textDecoration: 'none',
+              fontSize: 16,
+              background: isActive ? 'var(--sidebar-active-bg)' : 'transparent',
+              transition: 'background 0.15s',
+            }}
+          >
+            {item.icon}
+          </Link>
+        )
+      })}
+
+      {/* Spacer */}
+      <div style={{ flex: 1 }} />
+
+      {/* User avatar */}
+      <div
+        title={user?.name ?? ''}
+        style={{
+          width: 32,
+          height: 32,
+          borderRadius: '50%',
+          background: 'var(--accent)',
+          color: '#fff',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: 13,
+          fontWeight: 700,
+          flexShrink: 0,
+        }}
+      >
+        {user?.name?.[0]?.toUpperCase() ?? '?'}
+      </div>
+    </div>
+  )
+}
