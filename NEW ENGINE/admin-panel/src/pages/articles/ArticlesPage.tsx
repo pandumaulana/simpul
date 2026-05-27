@@ -26,11 +26,17 @@ const STATUS_TABS = [
   { label: 'Archive', value: 'archive' },
 ]
 
-const STATUS_TRANSITIONS: Record<string, string[]> = {
-  draft:   ['pending'],
-  pending: ['publish', 'draft'],
-  publish: ['archive'],
-  archive: [],
+const CAN_PUBLISH_ROLES = ['superadmin', 'admin', 'editor']
+
+function getTransitions(status: string, role: string): string[] {
+  const canPublish = CAN_PUBLISH_ROLES.includes(role)
+  const map: Record<string, string[]> = {
+    draft:   canPublish ? ['publish', 'pending'] : ['pending'],
+    pending: canPublish ? ['publish', 'draft'] : ['draft'],
+    publish: ['archive'],
+    archive: [],
+  }
+  return map[status] ?? []
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -133,7 +139,7 @@ export function ArticlesPage() {
       header: '',
       width: 80,
       render: (row) => {
-        const transitions = STATUS_TRANSITIONS[row.status] ?? []
+        const transitions = getTransitions(row.status, role)
         return (
           <DropdownMenu>
             <DropdownMenuTrigger style={{ fontSize: 18, padding: '0 8px', background: 'transparent', border: 'none', cursor: 'pointer', borderRadius: 4 }}>

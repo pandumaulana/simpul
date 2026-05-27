@@ -1,12 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { useEditor, EditorContent } from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
-import Image from '@tiptap/extension-image'
-import Link from '@tiptap/extension-link'
-import Placeholder from '@tiptap/extension-placeholder'
-import { articlesApi, categoriesApi } from '@/api'
+import { Editor as TinyEditor } from '@tinymce/tinymce-react'
+import { articlesApi, categoriesApi, mediaApi } from '@/api'
 import type { ArticlePayload } from '@/api'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { TagInput } from '@/components/shared/TagInput'
@@ -15,20 +11,31 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 import { useAuthStore } from '@/stores'
 
-const STATUS_TRANSITIONS: Record<string, Array<{ status: string; label: string }>> = {
-  draft:   [{ status: 'pending', label: 'Submit ke Pending' }],
-  pending: [
-    { status: 'publish', label: 'Publish' },
-    { status: 'draft', label: 'Kembalikan ke Draft' },
-  ],
-  publish: [{ status: 'archive', label: 'Archive' }],
-  archive: [],
-}
-
 const CAN_PUBLISH_ROLES = ['superadmin', 'admin', 'editor']
+
+function getTransitions(currentStatus: string, role: string) {
+  const canPublish = CAN_PUBLISH_ROLES.includes(role)
+  const map: Record<string, Array<{ status: string; label: string }>> = {
+    draft: canPublish
+      ? [
+          { status: 'publish', label: 'Publish' },
+          { status: 'pending', label: 'Submit ke Pending' },
+        ]
+      : [{ status: 'pending', label: 'Submit ke Pending' }],
+    pending: canPublish
+      ? [
+          { status: 'publish', label: 'Publish' },
+          { status: 'draft', label: 'Kembalikan ke Draft' },
+        ]
+      : [{ status: 'draft', label: 'Kembalikan ke Draft' }],
+    publish: [{ status: 'archive', label: 'Archive' }],
+    archive: [],
+  }
+  return map[currentStatus] ?? []
+}
 
 interface EditorState {
   title: string
@@ -65,6 +72,7 @@ export function ArticleEditorPage({ articleId }: Props) {
   const [saving, setSaving] = useState(false)
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saved' | 'error'>('idle')
   const [statusAction, setStatusAction] = useState<{ status: string; label: string } | null>(null)
+  const [imageUploading, setImageUploading] = useState(false)
   const autoSaveRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const currentIdRef = useRef<number | null>(null)
   const stateRef = useRef(state)
@@ -81,22 +89,9 @@ export function ArticleEditorPage({ articleId }: Props) {
     queryFn: categoriesApi.list,
   })
 
-  const editor = useEditor({
-    extensions: [
-      StarterKit,
-      Image,
-      Link.configure({ openOnClick: false }),
-      Placeholder.configure({ placeholder: 'Tulis konten artikel di sini...' }),
-    ],
-    content: '',
-    onUpdate: ({ editor }) => {
-      setState((s) => ({ ...s, content: editor.getHTML() }))
-    },
-  })
-
   useEffect(() => {
     if (article) {
-      const next: EditorState = {
+      setState({
         title: article.title,
         content: article.content,
         excerpt: article.excerpt ?? '',
@@ -105,12 +100,10 @@ export function ArticleEditorPage({ articleId }: Props) {
         image: article.image,
         metaTitle: article.meta_title ?? '',
         metaDesc: article.meta_desc ?? '',
-      }
-      setState(next)
-      editor?.commands.setContent(article.content)
+      })
       currentIdRef.current = article.post_id
     }
-  }, [article, editor])
+  }, [article])
 
   const createMutation = useMutation({
     mutationFn: (payload: ArticlePayload) => articlesApi.create(payload),
@@ -181,10 +174,18 @@ export function ArticleEditorPage({ articleId }: Props) {
   }, [])
 
   const currentStatus = article?.status ?? 'draft'
-  const transitions = STATUS_TRANSITIONS[currentStatus] ?? []
-  const allowedTransitions = transitions.filter(
-    (t) => CAN_PUBLISH_ROLES.includes(role) || t.status !== 'publish',
-  )
+  const allowedTransitions = getTransitions(currentStatus, role)
+  const selectedCategoryName = categories.find(c => c.category_id === state.categoryId)?.name ?? null
+
+  const handleImageUpload = async (file: File) => {
+    setImageUploading(true)
+    try {
+      const uploaded = await mediaApi.upload(file)
+      setState(s => ({ ...s, image: uploaded.filepath }))
+    } finally {
+      setImageUploading(false)
+    }
+  }
 
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -261,33 +262,27 @@ export function ArticleEditorPage({ articleId }: Props) {
             }}
           />
 
-          {editor && (
-            <div style={{ display: 'flex', gap: 4, padding: '4px 0', borderBottom: '1px solid var(--sidebar-border)' }}>
-              {[
-                { label: 'B', action: () => editor.chain().focus().toggleBold().run(), active: editor.isActive('bold'), style: { fontWeight: 700 } },
-                { label: 'I', action: () => editor.chain().focus().toggleItalic().run(), active: editor.isActive('italic'), style: { fontStyle: 'italic' as const } },
-                { label: 'H2', action: () => editor.chain().focus().toggleHeading({ level: 2 }).run(), active: editor.isActive('heading', { level: 2 }), style: {} },
-                { label: 'H3', action: () => editor.chain().focus().toggleHeading({ level: 3 }).run(), active: editor.isActive('heading', { level: 3 }), style: {} },
-                { label: '• List', action: () => editor.chain().focus().toggleBulletList().run(), active: editor.isActive('bulletList'), style: {} },
-                { label: '1. List', action: () => editor.chain().focus().toggleOrderedList().run(), active: editor.isActive('orderedList'), style: {} },
-              ].map((btn) => (
-                <button
-                  key={btn.label}
-                  onClick={btn.action}
-                  style={{
-                    padding: '3px 8px', border: '1px solid var(--sidebar-border)', borderRadius: 4,
-                    background: btn.active ? 'var(--sidebar-active-bg)' : 'transparent',
-                    cursor: 'pointer', fontSize: 12, color: 'var(--sidebar-text-active)',
-                    ...btn.style,
-                  }}
-                >
-                  {btn.label}
-                </button>
-              ))}
-            </div>
-          )}
-
-          <EditorContent editor={editor} style={{ flex: 1, minHeight: 300, outline: 'none' }} />
+          <TinyEditor
+            tinymceScriptSrc="/tinymce/tinymce.min.js"
+            value={state.content}
+            onEditorChange={(content) => setState(s => ({ ...s, content }))}
+            init={{
+              height: 500,
+              menubar: false,
+              skin: 'oxide',
+              content_css: 'default',
+              plugins: 'lists link image table code blockquote wordcount',
+              toolbar:
+                'undo redo | blocks | bold italic underline | ' +
+                'bullist numlist blockquote | link image table | code',
+              block_formats: 'Paragraph=p; Heading 2=h2; Heading 3=h3; Heading 4=h4',
+              image_advtab: true,
+              automatic_uploads: false,
+              promotion: false,
+              branding: false,
+              resize: true,
+            }}
+          />
         </div>
 
         {/* Metadata sidebar */}
@@ -308,7 +303,9 @@ export function ArticleEditorPage({ articleId }: Props) {
               onValueChange={(v) => setState((s) => ({ ...s, categoryId: v ? Number(v) : null }))}
             >
               <SelectTrigger style={{ marginTop: 4, height: 32, fontSize: 12 }}>
-                <SelectValue placeholder="Pilih kategori..." />
+                <span style={{ color: selectedCategoryName ? 'inherit' : 'var(--sidebar-text)' }}>
+                  {selectedCategoryName ?? 'Pilih kategori...'}
+                </span>
               </SelectTrigger>
               <SelectContent>
                 {categories.map((cat) => (
@@ -333,30 +330,53 @@ export function ArticleEditorPage({ articleId }: Props) {
             <Label style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--sidebar-text)' }}>
               Gambar Utama
             </Label>
-            <div style={{ marginTop: 4 }}>
+            <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 6 }}>
               {state.image ? (
                 <div style={{ position: 'relative' }}>
                   <img
-                    src={`${import.meta.env.VITE_STORAGE_URL ?? '/storage'}/${state.image}`}
+                    src={`${import.meta.env.VITE_STORAGE_URL ?? ''}/${state.image}`}
                     alt="Featured"
-                    style={{ width: '100%', borderRadius: 4, objectFit: 'cover', maxHeight: 140 }}
+                    style={{ width: '100%', borderRadius: 6, objectFit: 'cover', maxHeight: 150, display: 'block' }}
+                    onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
                   />
                   <button
                     onClick={() => setState((s) => ({ ...s, image: null }))}
                     style={{
                       position: 'absolute', top: 4, right: 4,
-                      background: 'rgba(0,0,0,0.5)', border: 'none',
-                      borderRadius: '50%', width: 20, height: 20,
-                      color: '#fff', cursor: 'pointer', fontSize: 12,
+                      background: 'rgba(0,0,0,0.55)', border: 'none',
+                      borderRadius: '50%', width: 22, height: 22,
+                      color: '#fff', cursor: 'pointer', fontSize: 14, lineHeight: 1,
                     }}
                   >×</button>
                 </div>
               ) : (
+                <label
+                  style={{
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    gap: 6, height: 72, border: '2px dashed var(--sidebar-border)',
+                    borderRadius: 6, cursor: imageUploading ? 'wait' : 'pointer',
+                    fontSize: 12, color: 'var(--sidebar-text)',
+                    background: 'var(--sidebar-active-bg)',
+                  }}
+                >
+                  {imageUploading ? 'Mengupload...' : '+ Upload Gambar'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    style={{ display: 'none' }}
+                    disabled={imageUploading}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0]
+                      if (file) handleImageUpload(file)
+                    }}
+                  />
+                </label>
+              )}
+              {!state.image && (
                 <Input
-                  placeholder="Path gambar (dari media)..."
-                  value={state.image ?? ''}
-                  onChange={(e) => setState((s) => ({ ...s, image: e.target.value || null }))}
-                  style={{ height: 32, fontSize: 12 }}
+                  placeholder="atau tempel path dari media..."
+                  style={{ height: 28, fontSize: 11 }}
+                  onBlur={(e) => { if (e.target.value) setState(s => ({ ...s, image: e.target.value })) }}
                 />
               )}
             </div>
