@@ -1,0 +1,69 @@
+// =============================================================
+// _palette.scss
+// Color Palette System — overrides Bootstrap 5.3 defaults.
+// Ubah 3 variabel berikut untuk re-tema seluruh template
+// secara instan. Bootstrap `color-contrast()` akan otomatis
+// memilih teks gelap/terang yang kontrasnya optimal.
+// =============================================================
+
+// 1. PALETTE INTI (tweak di sini saja) -------------------------
+$palette-primary : #1E5BD9; // Brand biru fin.co.id (header, link accent)
+$palette-accent  : #2080E0; // Aksen cyan-blue (badge, highlight)
+$palette-neutral : #1F2937; // Body text & UI gelap
+
+// 2. TURUNAN OTOMATIS ------------------------------------------
+// Fungsi bawaan Bootstrap (lib/_functions.scss)
+@import "bootstrap/scss/functions";
+
+$primary   : $palette-primary;
+$secondary : $palette-neutral;
+$success   : #15803D;
+$info      : #0369A1;
+$warning   : $palette-accent;
+$danger    : #B91C1C;
+$light     : #F8FAFC;
+$dark      : #0F172A;
+
+// Body & permukaan
+$body-color           : $palette-neutral;
+$body-bg              : #FFFFFF;
+$body-color-dark      : #E5E7EB;
+$body-bg-dark         : #0B0F14;
+$body-secondary-bg    : #F3F4F6;
+$body-secondary-bg-dark: #111827;
+
+// Border tipis (mobile-first / minimalis)
+$border-color         : #E5E7EB;
+$border-color-dark    : #1F2937;
+$border-width         : 1px;
+
+// Link
+$link-color           : $palette-primary;
+$link-hover-color     : color-contrast($palette-primary); // auto kontras
+$link-decoration      : none;
+$link-hover-decoration: underline;
+
+// Tipografi
+$font-family-sans-serif: "Plus Jakarta Sans", system-ui, -apple-system,
+                         "Segoe UI", Roboto, sans-serif;
+$font-size-base        : 1rem;     // 16px
+$line-height-base      : 1.6;
+$headings-font-weight  : 700;
+$headings-line-height  : 1.25;
+
+// Radius & shadow (minimalis — drop-shadow dihilangkan)
+$border-radius         : .375rem;
+$border-radius-sm      : .25rem;
+$border-radius-lg      : .5rem;
+$box-shadow            : none;
+$box-shadow-sm         : none;
+$box-shadow-lg         : 0 .5rem 1rem rgba(0,0,0,.075);
+
+// Form
+$input-border-radius   : 999px;
+$input-focus-border-color: $palette-primary;
+$input-focus-box-shadow: 0 0 0 .15rem rgba(30, 91, 217, .15);
+
+// Container — mobile-first (gutter kecil di hp)
+$container-padding-x   : .75rem;
+$grid-gutter-width     : 1rem;

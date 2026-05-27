@@ -1,0 +1,427 @@
+// =============================================================
+// _mobile-utilities.scss
+// Utilities khusus mobile-first: pills swipeable, edge-to-edge
+// hero, list view rapi, sticky share bar, dsb.
+// Semua nilai sengaja minimalis untuk LCP/CLS tinggi.
+// =============================================================
+
+// ---- Layout helpers ------------------------------------------
+.edge-to-edge {
+    // Memungkinkan elemen menabrak tepi viewport saat di container
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+}
+
+// ---- Swipeable / scrollable pills -----------------------------
+.pill-scroller {
+    display: flex;
+    gap: .5rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: .5rem var(--bs-body-padding-x, .75rem);
+    margin: 0;
+    list-style: none;
+
+    &::-webkit-scrollbar { display: none; }
+
+    > li { scroll-snap-align: start; flex-shrink: 0; }
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--bs-border-color);
+    background: transparent;
+    color: var(--bs-body-color);
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+
+    &:hover { background: var(--bs-secondary-bg); color: var(--bs-body-color); }
+
+    &.is-active {
+        background: var(--bs-primary);
+        border-color: var(--bs-primary);
+        color: color-contrast(var(--bs-primary));
+    }
+}
+
+// ---- Hero artikel (edge-to-edge image) ------------------------
+.hero-article {
+    position: relative;
+    margin-bottom: 1.25rem;
+
+    .hero-media {
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        background: var(--bs-secondary-bg);
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+    }
+
+    .hero-body {
+        padding: .875rem var(--bs-body-padding-x, .75rem) 0;
+    }
+
+    .hero-eyebrow {
+        color: var(--bs-primary);
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        margin-bottom: .35rem;
+    }
+
+    .hero-title {
+        font-size: clamp(1.35rem, 4.5vw, 1.875rem);
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -.01em;
+        margin: 0 0 .5rem;
+        text-wrap: balance;
+    }
+
+    .hero-meta {
+        font-size: .8125rem;
+        color: var(--bs-secondary-color);
+    }
+}
+
+// ---- News list (thumbnail kiri, judul kanan) -----------------
+.news-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    > li + li { border-top: 1px solid var(--bs-border-color); }
+}
+
+.news-item {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: .875rem;
+    padding: .875rem var(--bs-body-padding-x, .75rem);
+    color: inherit;
+    text-decoration: none;
+
+    @media (min-width: 576px) {
+        grid-template-columns: 140px 1fr;
+        gap: 1rem;
+    }
+
+    .news-thumb {
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        border-radius: .375rem;
+        background: var(--bs-secondary-bg);
+
+        img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    }
+
+    .news-body { min-width: 0; display: flex; flex-direction: column; gap: .25rem; }
+
+    .news-eyebrow {
+        color: var(--bs-primary);
+        font-size: .6875rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+
+    .news-title {
+        font-size: .9375rem;
+        font-weight: 700;
+        line-height: 1.35;
+        margin: 0;
+        color: var(--bs-body-color);
+        text-wrap: pretty;
+        // Clamp 3 baris agar tinggi konsisten (CLS)
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .news-meta {
+        font-size: .75rem;
+        color: var(--bs-secondary-color);
+        margin-top: auto;
+    }
+
+    &:hover .news-title { color: var(--bs-primary); }
+    &:active { background: var(--bs-secondary-bg); }
+}
+
+// ---- Section header ------------------------------------------
+.section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 1.25rem var(--bs-body-padding-x, .75rem) .5rem;
+    border-bottom: 1px solid var(--bs-border-color);
+    margin-bottom: .25rem;
+
+    .section-title {
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: .02em;
+        text-transform: uppercase;
+        margin: 0;
+        position: relative;
+        padding-left: .65rem;
+    }
+    .section-title::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: .15em;
+        bottom: .15em;
+        width: 3px;
+        background: var(--bs-primary);
+        border-radius: 2px;
+    }
+    .section-link {
+        font-size: .8125rem;
+        font-weight: 600;
+        color: var(--bs-secondary-color);
+    }
+}
+
+// ---- App bar / header mobile ---------------------------------
+.appbar {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    background: var(--bs-body-bg);
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.appbar-row {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .625rem var(--bs-body-padding-x, .75rem);
+    min-height: 56px;
+}
+
+.icon-btn {
+    --size: 40px;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 999px;
+    border: 1px solid var(--bs-border-color);
+    background: transparent;
+    color: var(--bs-body-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    flex-shrink: 0;
+    transition: background-color .15s ease;
+
+    &:hover { background: var(--bs-secondary-bg); }
+    &:active { transform: scale(.97); }
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-weight: 800;
+    font-size: 1.125rem;
+    letter-spacing: -.01em;
+    color: var(--bs-body-color);
+    text-decoration: none;
+
+    .brand-mark {
+        width: 28px; height: 28px;
+        border-radius: 999px;
+        background: var(--bs-primary);
+        color: color-contrast($palette-primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: .875rem;
+    }
+    .brand-dot { color: var(--bs-primary); }
+}
+
+// Search input dalam appbar
+.search-inline {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+
+    input {
+        width: 100%;
+        height: 40px;
+        padding: 0 .85rem 0 2.25rem;
+        border-radius: 999px;
+        border: 1px solid var(--bs-border-color);
+        background: var(--bs-secondary-bg);
+        color: var(--bs-body-color);
+        font-size: .875rem;
+    }
+    input:focus {
+        outline: none;
+        border-color: var(--bs-primary);
+        box-shadow: 0 0 0 3px rgba(155, 28, 28, .12);
+        background: var(--bs-body-bg);
+    }
+    .search-icon {
+        position: absolute;
+        left: .75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--bs-secondary-color);
+        pointer-events: none;
+    }
+}
+
+// ---- Live ticker (sub-bar tanggal/jam atau regional) ---------
+.ticker {
+    background: var(--bs-primary);
+    color: color-contrast($palette-primary);
+    font-size: .8125rem;
+    overflow: hidden;
+}
+.ticker-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .55rem var(--bs-body-padding-x, .75rem);
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.ticker-row::-webkit-scrollbar { display: none; }
+.ticker-label {
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    font-size: .6875rem;
+    padding: .15rem .5rem;
+    background: rgba(255,255,255,.18);
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+.ticker-row a { color: inherit; text-decoration: none; opacity: .9; flex-shrink: 0; }
+.ticker-row a:hover { opacity: 1; text-decoration: underline; }
+.ticker-time { margin-left: auto; opacity: .85; flex-shrink: 0; }
+
+// ---- Sticky bottom share bar (single article) ----------------
+.share-bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    background: var(--bs-body-bg);
+    border-top: 1px solid var(--bs-border-color);
+    display: flex;
+    z-index: 1020;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+.share-bar > button, .share-bar > a {
+    flex: 1;
+    height: 52px;
+    border: 0;
+    background: transparent;
+    color: var(--bs-body-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    font-size: .8125rem;
+    font-weight: 600;
+}
+.share-bar > * + * { border-left: 1px solid var(--bs-border-color); }
+.share-bar svg { width: 18px; height: 18px; }
+
+// ---- Article reading layout ----------------------------------
+.article-body {
+    font-size: 1.0625rem;
+    line-height: 1.75;
+
+    p { margin: 0 0 1rem; }
+    p:first-of-type::first-letter { font-weight: 700; }
+    h2 { font-size: 1.25rem; margin: 1.75rem 0 .5rem; }
+    blockquote {
+        border-left: 3px solid var(--bs-primary);
+        padding: .25rem 0 .25rem 1rem;
+        margin: 1.25rem 0;
+        font-style: italic;
+        color: var(--bs-secondary-color);
+    }
+    figure { margin: 1.25rem 0; }
+    figure img { width: 100%; height: auto; border-radius: .375rem; }
+    figcaption {
+        font-size: .8125rem;
+        color: var(--bs-secondary-color);
+        margin-top: .35rem;
+        text-align: center;
+    }
+}
+
+// Tags
+.tag {
+    display: inline-block;
+    padding: .25rem .65rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 999px;
+    font-size: .75rem;
+    color: var(--bs-body-color);
+    text-decoration: none;
+    margin: 0 .25rem .35rem 0;
+}
+.tag:hover { background: var(--bs-secondary-bg); }
+
+// ---- Search overlay (mobile full-screen) ---------------------
+.search-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--bs-body-bg);
+    z-index: 1080;
+    display: none;
+    flex-direction: column;
+}
+.search-overlay.is-open { display: flex; }
+.search-overlay-head {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .625rem var(--bs-body-padding-x, .75rem);
+    border-bottom: 1px solid var(--bs-border-color);
+}
+.search-overlay-body { padding: 1rem var(--bs-body-padding-x, .75rem); overflow-y: auto; }
+.search-suggest h6 {
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color);
+    margin: 0 0 .5rem;
+}
+.search-suggest ul { list-style: none; padding: 0; margin: 0 0 1.5rem; }
+.search-suggest li + li { border-top: 1px solid var(--bs-border-color); }
+.search-suggest a {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .75rem 0;
+    color: inherit;
+    text-decoration: none;
+    font-size: .9375rem;
+}

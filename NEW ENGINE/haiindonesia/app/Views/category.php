@@ -1,0 +1,63 @@
+<?php
+$cat       = $category ?? [];
+$seo_title = ($cat['title'] ?? $cat['name'] ?? '') . ' — ' . $site['site_name'];
+$seo_desc  = $cat['description'] ?? '';
+?>
+<div class="container-kabar layout-main">
+    <div class="content-area">
+
+        <header class="page-header">
+            <h1 class="page-title"><?= esc($cat['name'] ?? '') ?></h1>
+            <?php if (!empty($cat['description'])): ?>
+            <p class="page-desc"><?= esc($cat['description']) ?></p>
+            <?php endif ?>
+        </header>
+
+        <?php if (!empty($posts)): ?>
+        <div class="news-grid">
+            <?php foreach ($posts as $p): ?>
+            <article class="news-item">
+                <?php if (!empty($p['image'])): ?>
+                <a href="/<?= esc($cat['slug'] ?? '') ?>/<?= esc($p['slug']) ?>" class="news-thumb">
+                    <img src="<?= esc($p['image']) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
+                </a>
+                <?php endif ?>
+                <div class="news-body">
+                    <h3 class="news-title">
+                        <a href="/<?= esc($cat['slug'] ?? '') ?>/<?= esc($p['slug']) ?>"><?= esc($p['title']) ?></a>
+                    </h3>
+                    <?php if (!empty($p['excerpt'])): ?>
+                    <p class="news-excerpt"><?= esc($p['excerpt']) ?></p>
+                    <?php endif ?>
+                    <time class="news-time" datetime="<?= esc($p['published_at'] ?? '') ?>"><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></time>
+                </div>
+            </article>
+            <?php endforeach ?>
+        </div>
+
+        <?php
+        $totalPages = ceil(($total ?? 0) / ($perPage ?? 12));
+        if ($totalPages > 1): ?>
+        <nav class="pagination" aria-label="Navigasi halaman">
+            <?php if ($page > 1): ?>
+            <a href="?page=<?= $page - 1 ?>" class="page-btn" aria-label="Halaman sebelumnya">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </a>
+            <?php endif ?>
+            <span class="page-info">Halaman <?= $page ?> dari <?= $totalPages ?></span>
+            <?php if ($page < $totalPages): ?>
+            <a href="?page=<?= $page + 1 ?>" class="page-btn" aria-label="Halaman berikutnya">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+            </a>
+            <?php endif ?>
+        </nav>
+        <?php endif ?>
+
+        <?php else: ?>
+        <p class="empty-state">Belum ada artikel di kategori ini.</p>
+        <?php endif ?>
+
+    </div>
+
+    <aside class="sidebar d-none d-lg-block"></aside>
+</div>

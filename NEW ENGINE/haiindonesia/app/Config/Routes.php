@@ -42,3 +42,10 @@ $routes->group('admin', ['filter' => 'jwt'], static function ($routes) {
 });
 
 $routes->get('queue/process', 'Api\Queue\ProcessController::run');
+
+// ── Site Frontend ─────────────────────────────────────────────
+$routes->get('/',            'Home::index');
+$routes->get('search',       'Search::index');
+$routes->get('tag/(:segment)', 'Tag::index/$1');
+$routes->get('(:segment)',               'Category::index/$1');
+$routes->get('(:segment)/(:segment)',    'Single::index/$1/$2');

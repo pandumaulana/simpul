@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Libraries\FlatCache;
+use App\Models\PostModel;
+
+class Single extends BaseController
+{
+    public function index(string $categorySlug, string $postSlug): string
+    {
+        $cache = new FlatCache();
+        $post  = $cache->readSingle($this->site['site_domain'], $postSlug);
+
+        if (! $post) {
+            $db   = \Config\Database::connect();
+            $post = $db->table('posts')
+                ->where('site_id', $this->site['site_id'])
+                ->where('slug', $postSlug)
+                ->where('status', 'publish')
+                ->where('deleted_at IS NULL')
+                ->get()->getRowArray();
+
+            if (! $post) {
+                throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+            }
+        }
+
+        // Increment view count async (fire-and-forget)
+        $db = \Config\Database::connect();
+        $db->table('posts')->where('post_id', $post['post_id'])->set('view_count', 'view_count + 1', false)->update();
+
+        // Related posts (same category, exclude current)
+        $db      = \Config\Database::connect();
+        $related = $db->table('posts')
+            ->where('site_id', $this->site['site_id'])
+            ->where('category_id', $post['category_id'])
+            ->where('post_id !=', $post['post_id'])
+            ->where('status', 'publish')
+            ->where('deleted_at IS NULL')
+            ->orderBy('published_at', 'DESC')
+            ->limit(4)->get()->getResultArray();
+
+        return $this->render('single', ['post' => $post, 'related' => $related]);
+    }
+}
