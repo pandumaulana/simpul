@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import React, { useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { tagsApi } from '@/api'
@@ -40,25 +40,55 @@ export function TagInput({ value, onChange }: Props) {
     onChange(value.filter((v) => v !== id))
   }
 
+  const addTagByName = async (name: string, currentIds: number[]): Promise<number[]> => {
+    const trimmed = name.trim()
+    if (!trimmed) return currentIds
+    const existing = allTags.find((t) => t.name.toLowerCase() === trimmed.toLowerCase())
+    if (existing) {
+      return currentIds.includes(existing.tag_id) ? currentIds : [...currentIds, existing.tag_id]
+    }
+    try {
+      const newTag = await tagsApi.create({ name: trimmed })
+      return [...currentIds, newTag.tag_id]
+    } catch {
+      return currentIds
+    }
+  }
+
   const handleKeyDown = async (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && input.trim()) {
+    if ((e.key === 'Enter' || e.key === ',') && input.trim()) {
       e.preventDefault()
-      const existing = allTags.find(
-        (t) => t.name.toLowerCase() === input.trim().toLowerCase(),
-      )
-      if (existing) {
-        addTag(existing)
-      } else {
-        try {
-          const newTag = await tagsApi.create({ name: input.trim() })
-          onChange([...value, newTag.tag_id])
-          setInput('')
-        } catch {}
+      const parts = input.split(',').map((s) => s.trim()).filter(Boolean)
+      let ids = [...value]
+      for (const part of parts) {
+        ids = await addTagByName(part, ids)
       }
+      onChange(ids)
+      setInput('')
     }
     if (e.key === 'Backspace' && !input && value.length > 0) {
       onChange(value.slice(0, -1))
     }
+  }
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value
+    // Trigger bulk add immediately when comma is typed at end
+    if (val.endsWith(',')) {
+      const parts = val.slice(0, -1).split(',').map((s) => s.trim()).filter(Boolean)
+      if (parts.length > 0) {
+        Promise.resolve().then(async () => {
+          let ids = [...value]
+          for (const part of parts) {
+            ids = await addTagByName(part, ids)
+          }
+          onChange(ids)
+          setInput('')
+        })
+        return
+      }
+    }
+    setInput(val)
   }
 
   return (
@@ -93,9 +123,9 @@ export function TagInput({ value, onChange }: Props) {
 
       <Input
         value={input}
-        onChange={(e) => setInput(e.target.value)}
+        onChange={handleChange}
         onKeyDown={handleKeyDown}
-        placeholder="Ketik dan Enter untuk tambah tag..."
+        placeholder="Ketik tag, pisahkan dengan koma..."
         style={{ height: 32, fontSize: 12 }}
       />
 

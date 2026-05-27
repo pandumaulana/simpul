@@ -43,11 +43,15 @@ class MediaController extends ResourceController
             return $this->respond(['error' => 'no_file_uploaded'], 422);
         }
 
-        if (! in_array($file->getMimeType(), self::ALLOWED_MIMES, true)) {
+        $mimeType  = $file->getMimeType();
+        $fileSize  = $file->getSize();
+        $origName  = $file->getClientName();
+
+        if (! in_array($mimeType, self::ALLOWED_MIMES, true)) {
             return $this->respond(['error' => 'invalid_mime_type', 'allowed' => self::ALLOWED_MIMES], 422);
         }
 
-        if ($file->getSize() > self::MAX_SIZE_BYTES) {
+        if ($fileSize > self::MAX_SIZE_BYTES) {
             return $this->respond(['error' => 'file_too_large', 'max_mb' => 10], 422);
         }
 
@@ -70,10 +74,10 @@ class MediaController extends ResourceController
         $mediaId = (int) $model->insert([
             'site_id'   => $siteId,
             'user_id'   => $userId,
-            'filename'  => $file->getClientName(),
+            'filename'  => $origName,
             'filepath'  => $filepath,
-            'mime_type' => $file->getMimeType(),
-            'file_size' => $file->getSize(),
+            'mime_type' => $mimeType,
+            'file_size' => $fileSize,
             'width'     => $width,
             'height'    => $height,
         ]);
