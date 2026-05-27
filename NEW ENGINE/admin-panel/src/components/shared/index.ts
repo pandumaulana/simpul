@@ -1,4 +1,5 @@
 export { ComingSoon } from './ComingSoon'
+export { TagInput } from './TagInput'
 export { StatusBadge } from './StatusBadge'
 export { PageHeader } from './PageHeader'
 export { ConfirmDialog } from './ConfirmDialog'

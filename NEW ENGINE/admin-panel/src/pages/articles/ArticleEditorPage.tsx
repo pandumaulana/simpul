@@ -1,0 +1,408 @@
+import { useState, useEffect, useRef } from 'react'
+import { useNavigate } from '@tanstack/react-router'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useEditor, EditorContent } from '@tiptap/react'
+import StarterKit from '@tiptap/starter-kit'
+import Image from '@tiptap/extension-image'
+import Link from '@tiptap/extension-link'
+import Placeholder from '@tiptap/extension-placeholder'
+import { articlesApi, categoriesApi } from '@/api'
+import type { ArticlePayload } from '@/api'
+import { StatusBadge } from '@/components/shared/StatusBadge'
+import { TagInput } from '@/components/shared/TagInput'
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useAuthStore } from '@/stores'
+
+const STATUS_TRANSITIONS: Record<string, Array<{ status: string; label: string }>> = {
+  draft:   [{ status: 'pending', label: 'Submit ke Pending' }],
+  pending: [
+    { status: 'publish', label: 'Publish' },
+    { status: 'draft', label: 'Kembalikan ke Draft' },
+  ],
+  publish: [{ status: 'archive', label: 'Archive' }],
+  archive: [],
+}
+
+const CAN_PUBLISH_ROLES = ['superadmin', 'admin', 'editor']
+
+interface EditorState {
+  title: string
+  content: string
+  excerpt: string
+  categoryId: number | null
+  tagIds: number[]
+  image: string | null
+  metaTitle: string
+  metaDesc: string
+}
+
+interface Props {
+  articleId?: string
+}
+
+export function ArticleEditorPage({ articleId }: Props) {
+  const navigate = useNavigate()
+  const qc = useQueryClient()
+  const { user } = useAuthStore()
+  const role = user?.role ?? 'viewer'
+  const isNew = !articleId
+
+  const [state, setState] = useState<EditorState>({
+    title: '',
+    content: '',
+    excerpt: '',
+    categoryId: null,
+    tagIds: [],
+    image: null,
+    metaTitle: '',
+    metaDesc: '',
+  })
+  const [saving, setSaving] = useState(false)
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saved' | 'error'>('idle')
+  const [statusAction, setStatusAction] = useState<{ status: string; label: string } | null>(null)
+  const autoSaveRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const currentIdRef = useRef<number | null>(null)
+  const stateRef = useRef(state)
+  stateRef.current = state
+
+  const { data: article } = useQuery({
+    queryKey: ['article', articleId],
+    queryFn: () => articlesApi.get(Number(articleId)),
+    enabled: !!articleId,
+  })
+
+  const { data: categories = [] } = useQuery({
+    queryKey: ['categories'],
+    queryFn: categoriesApi.list,
+  })
+
+  const editor = useEditor({
+    extensions: [
+      StarterKit,
+      Image,
+      Link.configure({ openOnClick: false }),
+      Placeholder.configure({ placeholder: 'Tulis konten artikel di sini...' }),
+    ],
+    content: '',
+    onUpdate: ({ editor }) => {
+      setState((s) => ({ ...s, content: editor.getHTML() }))
+    },
+  })
+
+  useEffect(() => {
+    if (article) {
+      const next: EditorState = {
+        title: article.title,
+        content: article.content,
+        excerpt: article.excerpt ?? '',
+        categoryId: article.category_id,
+        tagIds: article.tag_ids ?? [],
+        image: article.image,
+        metaTitle: article.meta_title ?? '',
+        metaDesc: article.meta_desc ?? '',
+      }
+      setState(next)
+      editor?.commands.setContent(article.content)
+      currentIdRef.current = article.post_id
+    }
+  }, [article, editor])
+
+  const createMutation = useMutation({
+    mutationFn: (payload: ArticlePayload) => articlesApi.create(payload),
+    onSuccess: (created) => {
+      currentIdRef.current = created.post_id
+      qc.invalidateQueries({ queryKey: ['articles'] })
+      navigate({
+        to: '/articles/$articleId/edit',
+        params: { articleId: String(created.post_id) },
+        replace: true,
+      })
+    },
+  })
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: number; payload: Partial<ArticlePayload> }) =>
+      articlesApi.update(id, payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['article', articleId] })
+      setSaveStatus('saved')
+      setTimeout(() => setSaveStatus('idle'), 3000)
+    },
+    onError: () => setSaveStatus('error'),
+  })
+
+  const changeStatusMutation = useMutation({
+    mutationFn: ({ id, status }: { id: number; status: string }) =>
+      articlesApi.changeStatus(id, status),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['article', articleId] })
+      qc.invalidateQueries({ queryKey: ['articles'] })
+      setStatusAction(null)
+    },
+  })
+
+  const buildPayload = (s: EditorState): ArticlePayload => ({
+    title: s.title,
+    content: s.content,
+    excerpt: s.excerpt,
+    category_id: s.categoryId,
+    tag_ids: s.tagIds,
+    image: s.image,
+    meta_title: s.metaTitle || null,
+    meta_desc: s.metaDesc || null,
+  })
+
+  const handleSave = async () => {
+    if (!state.title.trim()) return
+    setSaving(true)
+    try {
+      if (isNew) {
+        await createMutation.mutateAsync(buildPayload(state))
+      } else {
+        await updateMutation.mutateAsync({ id: Number(articleId), payload: buildPayload(state) })
+      }
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  useEffect(() => {
+    autoSaveRef.current = setInterval(() => {
+      const id = currentIdRef.current
+      if (!id || !stateRef.current.title.trim()) return
+      updateMutation.mutate({ id, payload: buildPayload(stateRef.current) })
+    }, 30_000)
+    return () => { if (autoSaveRef.current) clearInterval(autoSaveRef.current) }
+  }, [])
+
+  const currentStatus = article?.status ?? 'draft'
+  const transitions = STATUS_TRANSITIONS[currentStatus] ?? []
+  const allowedTransitions = transitions.filter(
+    (t) => CAN_PUBLISH_ROLES.includes(role) || t.status !== 'publish',
+  )
+
+  return (
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%' }}>
+      {/* Header */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          padding: '12px 20px',
+          borderBottom: '1px solid var(--sidebar-border)',
+          background: 'var(--topbar-bg)',
+          flexShrink: 0,
+        }}
+      >
+        <button
+          onClick={() => navigate({ to: '/articles' })}
+          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--sidebar-text)', fontSize: 13 }}
+        >
+          ← Kembali
+        </button>
+
+        <h1 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--sidebar-text-active)', flex: 1 }}>
+          {isNew ? 'Artikel Baru' : 'Edit Artikel'}
+        </h1>
+
+        {!isNew && <StatusBadge status={currentStatus} />}
+
+        {saveStatus === 'saved' && (
+          <span style={{ fontSize: 12, color: '#15803d' }}>✓ Tersimpan otomatis</span>
+        )}
+        {saveStatus === 'error' && (
+          <span style={{ fontSize: 12, color: '#dc2626' }}>Gagal menyimpan</span>
+        )}
+
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleSave}
+          disabled={saving || !state.title.trim()}
+        >
+          {saving ? 'Menyimpan...' : isNew ? 'Simpan Draft' : 'Simpan'}
+        </Button>
+
+        {allowedTransitions.map((t) => (
+          <Button
+            key={t.status}
+            size="sm"
+            onClick={() => setStatusAction(t)}
+            style={{
+              background: t.status === 'publish' ? '#15803d' : t.status === 'draft' ? '#94a3b8' : '#e63946',
+              border: 'none',
+              color: '#fff',
+            }}
+          >
+            {t.label}
+          </Button>
+        ))}
+      </div>
+
+      {/* Body */}
+      <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
+        {/* Editor */}
+        <div style={{ flex: 1, padding: '20px 24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <input
+            value={state.title}
+            onChange={(e) => setState((s) => ({ ...s, title: e.target.value }))}
+            placeholder="Judul artikel..."
+            style={{
+              width: '100%', fontSize: 22, fontWeight: 700,
+              border: 'none', borderBottom: '2px solid var(--sidebar-border)',
+              outline: 'none', padding: '8px 0',
+              background: 'transparent', color: 'var(--sidebar-text-active)',
+            }}
+          />
+
+          {editor && (
+            <div style={{ display: 'flex', gap: 4, padding: '4px 0', borderBottom: '1px solid var(--sidebar-border)' }}>
+              {[
+                { label: 'B', action: () => editor.chain().focus().toggleBold().run(), active: editor.isActive('bold'), style: { fontWeight: 700 } },
+                { label: 'I', action: () => editor.chain().focus().toggleItalic().run(), active: editor.isActive('italic'), style: { fontStyle: 'italic' as const } },
+                { label: 'H2', action: () => editor.chain().focus().toggleHeading({ level: 2 }).run(), active: editor.isActive('heading', { level: 2 }), style: {} },
+                { label: 'H3', action: () => editor.chain().focus().toggleHeading({ level: 3 }).run(), active: editor.isActive('heading', { level: 3 }), style: {} },
+                { label: '• List', action: () => editor.chain().focus().toggleBulletList().run(), active: editor.isActive('bulletList'), style: {} },
+                { label: '1. List', action: () => editor.chain().focus().toggleOrderedList().run(), active: editor.isActive('orderedList'), style: {} },
+              ].map((btn) => (
+                <button
+                  key={btn.label}
+                  onClick={btn.action}
+                  style={{
+                    padding: '3px 8px', border: '1px solid var(--sidebar-border)', borderRadius: 4,
+                    background: btn.active ? 'var(--sidebar-active-bg)' : 'transparent',
+                    cursor: 'pointer', fontSize: 12, color: 'var(--sidebar-text-active)',
+                    ...btn.style,
+                  }}
+                >
+                  {btn.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <EditorContent editor={editor} style={{ flex: 1, minHeight: 300, outline: 'none' }} />
+        </div>
+
+        {/* Metadata sidebar */}
+        <div
+          style={{
+            width: 280, borderLeft: '1px solid var(--sidebar-border)',
+            background: 'var(--sidebar-label-bg)', padding: 16,
+            overflowY: 'auto', flexShrink: 0,
+            display: 'flex', flexDirection: 'column', gap: 16,
+          }}
+        >
+          <div>
+            <Label style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--sidebar-text)' }}>
+              Kategori
+            </Label>
+            <Select
+              value={state.categoryId ? String(state.categoryId) : ''}
+              onValueChange={(v) => setState((s) => ({ ...s, categoryId: v ? Number(v) : null }))}
+            >
+              <SelectTrigger style={{ marginTop: 4, height: 32, fontSize: 12 }}>
+                <SelectValue placeholder="Pilih kategori..." />
+              </SelectTrigger>
+              <SelectContent>
+                {categories.map((cat) => (
+                  <SelectItem key={cat.category_id} value={String(cat.category_id)}>
+                    {cat.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <Label style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--sidebar-text)' }}>
+              Tag
+            </Label>
+            <div style={{ marginTop: 4 }}>
+              <TagInput value={state.tagIds} onChange={(ids) => setState((s) => ({ ...s, tagIds: ids }))} />
+            </div>
+          </div>
+
+          <div>
+            <Label style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--sidebar-text)' }}>
+              Gambar Utama
+            </Label>
+            <div style={{ marginTop: 4 }}>
+              {state.image ? (
+                <div style={{ position: 'relative' }}>
+                  <img
+                    src={`${import.meta.env.VITE_STORAGE_URL ?? '/storage'}/${state.image}`}
+                    alt="Featured"
+                    style={{ width: '100%', borderRadius: 4, objectFit: 'cover', maxHeight: 140 }}
+                  />
+                  <button
+                    onClick={() => setState((s) => ({ ...s, image: null }))}
+                    style={{
+                      position: 'absolute', top: 4, right: 4,
+                      background: 'rgba(0,0,0,0.5)', border: 'none',
+                      borderRadius: '50%', width: 20, height: 20,
+                      color: '#fff', cursor: 'pointer', fontSize: 12,
+                    }}
+                  >×</button>
+                </div>
+              ) : (
+                <Input
+                  placeholder="Path gambar (dari media)..."
+                  value={state.image ?? ''}
+                  onChange={(e) => setState((s) => ({ ...s, image: e.target.value || null }))}
+                  style={{ height: 32, fontSize: 12 }}
+                />
+              )}
+            </div>
+          </div>
+
+          <div style={{ borderTop: '1px solid var(--sidebar-border)', paddingTop: 12 }}>
+            <p style={{ margin: '0 0 8px', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--sidebar-text)', fontWeight: 600 }}>
+              SEO
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div>
+                <Label style={{ fontSize: 11, color: 'var(--sidebar-text)' }}>SEO Title</Label>
+                <Input
+                  value={state.metaTitle}
+                  onChange={(e) => setState((s) => ({ ...s, metaTitle: e.target.value }))}
+                  placeholder="Judul SEO..."
+                  style={{ marginTop: 4, height: 32, fontSize: 12 }}
+                />
+              </div>
+              <div>
+                <Label style={{ fontSize: 11, color: 'var(--sidebar-text)' }}>SEO Description</Label>
+                <Textarea
+                  value={state.metaDesc}
+                  onChange={(e) => setState((s) => ({ ...s, metaDesc: e.target.value }))}
+                  placeholder="Deskripsi SEO..."
+                  style={{ marginTop: 4, fontSize: 12, minHeight: 72, resize: 'vertical' }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ConfirmDialog
+        open={!!statusAction}
+        title={statusAction?.label ?? ''}
+        description={`Ubah status artikel ke "${statusAction?.status}"?`}
+        confirmLabel={statusAction?.label ?? 'Konfirmasi'}
+        onConfirm={() => {
+          if (statusAction && !isNew) {
+            changeStatusMutation.mutate({ id: Number(articleId), status: statusAction.status })
+          }
+        }}
+        onCancel={() => setStatusAction(null)}
+        loading={changeStatusMutation.isPending}
+      />
+    </div>
+  )
+}
