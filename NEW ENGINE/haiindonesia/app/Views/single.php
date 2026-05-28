@@ -1,7 +1,7 @@
 <?php
 $seo_title = ($post['meta_title'] ?? $post['title']) . ' — ' . $site['site_name'];
 $seo_desc  = $post['meta_desc'] ?? $post['excerpt'] ?? '';
-$seo_image = !empty($post['image']) ? base_url($post['image']) : null;
+$seo_image = !empty($post['image']) ? storage_url($post['image']) : null;
 $catSlug   = url_title($post['category_name'] ?? 'berita', '-', true);
 ?>
 <div class="container-kabar layout-single">
@@ -32,7 +32,7 @@ $catSlug   = url_title($post['category_name'] ?? 'berita', '-', true);
 
         <?php if (!empty($post['image'])): ?>
         <figure class="article-figure">
-            <img src="<?= esc($post['image']) ?>" alt="<?= esc($post['image_caption'] ?? $post['title']) ?>" itemprop="image" loading="eager">
+            <img src="<?= esc(storage_url($post['image'])) ?>" alt="<?= esc($post['image_caption'] ?? $post['title']) ?>" itemprop="image" loading="eager">
             <?php if (!empty($post['image_caption'])): ?>
             <figcaption><?= esc($post['image_caption']) ?><?= !empty($post['image_credit']) ? ' (Foto: ' . esc($post['image_credit']) . ')' : '' ?></figcaption>
             <?php endif ?>
@@ -69,7 +69,7 @@ $catSlug   = url_title($post['category_name'] ?? 'berita', '-', true);
             <article class="news-item">
                 <?php if (!empty($r['image'])): ?>
                 <a href="/<?= esc($catSlug) ?>/<?= esc($r['slug']) ?>" class="news-thumb">
-                    <img src="<?= esc($r['image']) ?>" alt="<?= esc($r['title']) ?>" loading="lazy">
+                    <img src="<?= esc(storage_url($r['image'])) ?>" alt="<?= esc($r['title']) ?>" loading="lazy">
                 </a>
                 <?php endif ?>
                 <div class="news-body">

@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Editor as TinyEditor } from '@tinymce/tinymce-react'
-import { articlesApi, categoriesApi, mediaApi } from '@/api'
+import { articlesApi, categoriesApi, mediaApi, type Media } from '@/api'
 import type { ArticlePayload } from '@/api'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { TagInput } from '@/components/shared/TagInput'
@@ -12,7 +12,10 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useAuthStore } from '@/stores'
+
+const storageUrl = import.meta.env.VITE_STORAGE_URL ?? '/storage'
 
 const CAN_PUBLISH_ROLES = ['superadmin', 'admin', 'editor']
 
@@ -37,6 +40,17 @@ function getTransitions(currentStatus: string, role: string) {
   return map[currentStatus] ?? []
 }
 
+function mediaThumb(m: Media): string {
+  try {
+    if (m.sizes) {
+      const s = JSON.parse(m.sizes)
+      if (s.thumb) return `${storageUrl}/${s.thumb}`
+      if (s.original) return `${storageUrl}/${s.original}`
+    }
+  } catch {}
+  return `${storageUrl}/${m.filepath}`
+}
+
 interface EditorState {
   title: string
   content: string
@@ -44,6 +58,11 @@ interface EditorState {
   categoryId: number | null
   tagIds: number[]
   image: string | null
+  imageCaption: string
+  imageCredit: string
+  isHeadline: boolean
+  isFeatured: boolean
+  isIndepth: boolean
   metaTitle: string
   metaDesc: string
   metaKeywords: string[]
@@ -67,6 +86,11 @@ export function ArticleEditorPage({ articleId }: Props) {
     categoryId: null,
     tagIds: [],
     image: null,
+    imageCaption: '',
+    imageCredit: '',
+    isHeadline: false,
+    isFeatured: false,
+    isIndepth: false,
     metaTitle: '',
     metaDesc: '',
     metaKeywords: [],
@@ -76,6 +100,8 @@ export function ArticleEditorPage({ articleId }: Props) {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saved' | 'error'>('idle')
   const [statusAction, setStatusAction] = useState<{ status: string; label: string } | null>(null)
   const [imageUploading, setImageUploading] = useState(false)
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [mediaPage, setMediaPage] = useState(1)
   const autoSaveRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const currentIdRef = useRef<number | null>(null)
   const stateRef = useRef(state)
@@ -92,6 +118,12 @@ export function ArticleEditorPage({ articleId }: Props) {
     queryFn: categoriesApi.list,
   })
 
+  const { data: mediaData } = useQuery({
+    queryKey: ['media-picker-article', mediaPage],
+    queryFn: () => mediaApi.list({ page: mediaPage }),
+    enabled: pickerOpen,
+  })
+
   useEffect(() => {
     if (article) {
       setState({
@@ -101,6 +133,11 @@ export function ArticleEditorPage({ articleId }: Props) {
         categoryId: article.category_id,
         tagIds: article.tag_ids ?? [],
         image: article.image,
+        imageCaption: article.image_caption ?? '',
+        imageCredit: article.image_credit ?? '',
+        isHeadline: !!article.is_headline,
+        isFeatured: !!article.is_featured,
+        isIndepth:  !!article.is_indepth,
         metaTitle: article.meta_title ?? '',
         metaDesc: article.meta_desc ?? '',
         metaKeywords: article.meta_keyword
@@ -152,6 +189,11 @@ export function ArticleEditorPage({ articleId }: Props) {
     category_id: s.categoryId,
     tag_ids: s.tagIds,
     image: s.image,
+    image_caption: s.imageCaption || s.title || null,
+    image_credit: s.imageCredit || null,
+    is_headline: s.isHeadline ? 1 : 0,
+    is_featured: s.isFeatured ? 1 : 0,
+    is_indepth:  s.isIndepth  ? 1 : 0,
     meta_title: s.metaTitle || null,
     meta_desc: s.metaDesc || null,
     meta_keyword: s.metaKeywords.length > 0 ? s.metaKeywords.join(', ') : null,
@@ -193,6 +235,26 @@ export function ArticleEditorPage({ articleId }: Props) {
       setImageUploading(false)
     }
   }
+
+  const sidebarLabel: React.CSSProperties = {
+    fontSize: 11, textTransform: 'uppercase' as const,
+    letterSpacing: '0.5px', color: 'var(--sidebar-text)',
+  }
+
+  const checkboxRow = (label: string, checked: boolean, onChange: (v: boolean) => void, desc: string) => (
+    <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, cursor: 'pointer', padding: '4px 0' }}>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        style={{ marginTop: 2, accentColor: '#e63946', flexShrink: 0 }}
+      />
+      <span>
+        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--sidebar-text-active)', display: 'block' }}>{label}</span>
+        <span style={{ fontSize: 10, color: 'var(--sidebar-text)' }}>{desc}</span>
+      </span>
+    </label>
+  )
 
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -301,10 +363,9 @@ export function ArticleEditorPage({ articleId }: Props) {
             display: 'flex', flexDirection: 'column', gap: 16,
           }}
         >
+          {/* Kategori */}
           <div>
-            <Label style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--sidebar-text)' }}>
-              Kategori
-            </Label>
+            <Label style={sidebarLabel}>Kategori</Label>
             <Select
               value={state.categoryId ? String(state.categoryId) : ''}
               onValueChange={(v) => setState((s) => ({ ...s, categoryId: v ? Number(v) : null }))}
@@ -324,30 +385,38 @@ export function ArticleEditorPage({ articleId }: Props) {
             </Select>
           </div>
 
+          {/* Tag */}
           <div>
-            <Label style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--sidebar-text)' }}>
-              Tag
-            </Label>
+            <Label style={sidebarLabel}>Tag</Label>
             <div style={{ marginTop: 4 }}>
               <TagInput value={state.tagIds} onChange={(ids) => setState((s) => ({ ...s, tagIds: ids }))} />
             </div>
           </div>
 
-          <div>
-            <Label style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--sidebar-text)' }}>
-              Gambar Utama
-            </Label>
-            <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {/* Penempatan artikel */}
+          <div style={{ borderTop: '1px solid var(--sidebar-border)', paddingTop: 12 }}>
+            <p style={{ margin: '0 0 8px', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--sidebar-text)', fontWeight: 600 }}>
+              Penempatan
+            </p>
+            {checkboxRow('Headline', state.isHeadline, (v) => setState(s => ({ ...s, isHeadline: v })), 'Tampil di hero carousel halaman utama')}
+            {checkboxRow('Unggulan', state.isFeatured, (v) => setState(s => ({ ...s, isFeatured: v })), 'Tampil di seksi Unggulan')}
+            {checkboxRow('Terkini', state.isIndepth,  (v) => setState(s => ({ ...s, isIndepth: v })),  'Tandai sebagai liputan mendalam')}
+          </div>
+
+          {/* Gambar Utama */}
+          <div style={{ borderTop: '1px solid var(--sidebar-border)', paddingTop: 12 }}>
+            <Label style={sidebarLabel}>Gambar Utama</Label>
+            <div style={{ marginTop: 6, display: 'flex', flexDirection: 'column', gap: 6 }}>
               {state.image ? (
                 <div style={{ position: 'relative' }}>
                   <img
-                    src={`${import.meta.env.VITE_STORAGE_URL ?? ''}/${state.image}`}
+                    src={`${storageUrl}/${state.image}`}
                     alt="Featured"
                     style={{ width: '100%', borderRadius: 6, objectFit: 'cover', maxHeight: 150, display: 'block' }}
                     onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
                   />
                   <button
-                    onClick={() => setState((s) => ({ ...s, image: null }))}
+                    onClick={() => setState((s) => ({ ...s, image: null, imageCaption: '', imageCredit: '' }))}
                     style={{
                       position: 'absolute', top: 4, right: 4,
                       background: 'rgba(0,0,0,0.55)', border: 'none',
@@ -357,38 +426,58 @@ export function ArticleEditorPage({ articleId }: Props) {
                   >×</button>
                 </div>
               ) : (
-                <label
-                  style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    gap: 6, height: 72, border: '2px dashed var(--sidebar-border)',
-                    borderRadius: 6, cursor: imageUploading ? 'wait' : 'pointer',
-                    fontSize: 12, color: 'var(--sidebar-text)',
-                    background: 'var(--sidebar-active-bg)',
-                  }}
-                >
-                  {imageUploading ? 'Mengupload...' : '+ Upload Gambar'}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    style={{ display: 'none' }}
-                    disabled={imageUploading}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0]
-                      if (file) handleImageUpload(file)
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <label
+                    style={{
+                      flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      gap: 4, height: 36, border: '1px solid var(--sidebar-border)',
+                      borderRadius: 6, cursor: imageUploading ? 'wait' : 'pointer',
+                      fontSize: 11, color: 'var(--sidebar-text)',
+                      background: 'var(--topbar-bg)',
                     }}
-                  />
-                </label>
+                  >
+                    {imageUploading ? 'Upload...' : '↑ Upload'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      disabled={imageUploading}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0]
+                        if (file) handleImageUpload(file)
+                      }}
+                    />
+                  </label>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPickerOpen(true)}
+                    style={{ flex: 1, fontSize: 11, height: 36 }}
+                  >
+                    Dari Media
+                  </Button>
+                </div>
               )}
-              {!state.image && (
-                <Input
-                  placeholder="atau tempel path dari media..."
-                  style={{ height: 28, fontSize: 11 }}
-                  onBlur={(e) => { if (e.target.value) setState(s => ({ ...s, image: e.target.value })) }}
-                />
+              {state.image && (
+                <>
+                  <Input
+                    value={state.imageCaption}
+                    onChange={(e) => setState(s => ({ ...s, imageCaption: e.target.value }))}
+                    placeholder={`Caption (default: judul artikel)`}
+                    style={{ height: 28, fontSize: 11 }}
+                  />
+                  <Input
+                    value={state.imageCredit}
+                    onChange={(e) => setState(s => ({ ...s, imageCredit: e.target.value }))}
+                    placeholder="Credit / fotografer"
+                    style={{ height: 28, fontSize: 11 }}
+                  />
+                </>
               )}
             </div>
           </div>
 
+          {/* SEO */}
           <div style={{ borderTop: '1px solid var(--sidebar-border)', paddingTop: 12 }}>
             <p style={{ margin: '0 0 8px', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--sidebar-text)', fontWeight: 600 }}>
               SEO
@@ -476,6 +565,7 @@ export function ArticleEditorPage({ articleId }: Props) {
         </div>
       </div>
 
+      {/* Status change confirm */}
       <ConfirmDialog
         open={!!statusAction}
         title={statusAction?.label ?? ''}
@@ -489,6 +579,48 @@ export function ArticleEditorPage({ articleId }: Props) {
         onCancel={() => setStatusAction(null)}
         loading={changeStatusMutation.isPending}
       />
+
+      {/* Media picker dialog */}
+      <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
+        <DialogContent style={{ maxWidth: 720, maxHeight: '80vh', display: 'flex', flexDirection: 'column' }}>
+          <DialogHeader><DialogTitle>Pilih Gambar dari Media Library</DialogTitle></DialogHeader>
+          <div style={{ overflowY: 'auto', flex: 1, paddingTop: 8 }}>
+            {!mediaData ? (
+              <div style={{ padding: 32, textAlign: 'center', color: 'var(--sidebar-text)' }}>Memuat...</div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))', gap: 8 }}>
+                {mediaData.data.map((m) => (
+                  <div
+                    key={m.media_id}
+                    onClick={() => {
+                      setState(s => ({ ...s, image: m.filepath }))
+                      setPickerOpen(false)
+                    }}
+                    style={{
+                      cursor: 'pointer', position: 'relative', borderRadius: 6,
+                      overflow: 'hidden', border: state.image === m.filepath ? '2px solid #e63946' : '2px solid transparent',
+                      aspectRatio: '1', background: 'var(--sidebar-label-bg)',
+                    }}
+                  >
+                    <img
+                      src={mediaThumb(m)}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+            {mediaData && mediaData.total > 20 && (
+              <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 12 }}>
+                <Button variant="outline" size="sm" disabled={mediaPage === 1} onClick={() => setMediaPage(p => p - 1)}>‹</Button>
+                <span style={{ fontSize: 12, padding: '4px 8px', color: 'var(--sidebar-text)' }}>{mediaPage}</span>
+                <Button variant="outline" size="sm" disabled={mediaPage * 20 >= (mediaData?.total ?? 0)} onClick={() => setMediaPage(p => p + 1)}>›</Button>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

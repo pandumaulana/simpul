@@ -1,5 +1,16 @@
 <?php
 
+if (! function_exists('storage_url')) {
+    function storage_url(?string $path): string
+    {
+        if (! $path) return '';
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+        return base_url('storage/' . ltrim($path, '/'));
+    }
+}
+
 if (! function_exists('timeAgo')) {
     function timeAgo(string $datetime): string
     {

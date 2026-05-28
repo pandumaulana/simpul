@@ -19,7 +19,7 @@ $seo_desc  = $cat['description'] ?? '';
             <article class="news-item">
                 <?php if (!empty($p['image'])): ?>
                 <a href="/<?= esc($cat['slug'] ?? '') ?>/<?= esc($p['slug']) ?>" class="news-thumb">
-                    <img src="<?= esc($p['image']) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
+                    <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
                 </a>
                 <?php endif ?>
                 <div class="news-body">

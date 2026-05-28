@@ -230,9 +230,40 @@ export function MediaPage() {
                       >
                         {item.filename}
                       </p>
-                      <p style={{ margin: '2px 0 6px', fontSize: 10, color: 'var(--sidebar-text)' }}>
+                      <p style={{ margin: '2px 0 4px', fontSize: 10, color: 'var(--sidebar-text)' }}>
                         {formatBytes(item.file_size)}
                       </p>
+                      {/* Path / URL */}
+                      <div
+                        style={{
+                          display: 'flex', alignItems: 'center', gap: 3,
+                          background: 'var(--sidebar-active-bg)',
+                          border: '1px solid var(--sidebar-border)',
+                          borderRadius: 4, padding: '2px 4px', marginBottom: 5,
+                        }}
+                      >
+                        <span
+                          style={{
+                            flex: 1, fontSize: 9, color: 'var(--sidebar-text)',
+                            overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                            fontFamily: 'monospace',
+                          }}
+                          title={item.filepath}
+                        >
+                          {item.filepath}
+                        </span>
+                        <button
+                          onClick={() => navigator.clipboard.writeText(item.filepath)}
+                          title="Salin path"
+                          style={{
+                            padding: '1px 4px', fontSize: 9, border: '1px solid var(--sidebar-border)',
+                            borderRadius: 3, background: 'var(--topbar-bg)', cursor: 'pointer',
+                            color: 'var(--sidebar-text)', flexShrink: 0,
+                          }}
+                        >
+                          Copy
+                        </button>
+                      </div>
                       <div style={{ display: 'flex', gap: 4 }}>
                         <button
                           onClick={() => openEdit(item)}

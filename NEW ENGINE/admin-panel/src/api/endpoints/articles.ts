@@ -20,6 +20,9 @@ export interface Article {
   tag_ids: number[]
   type: string
   status: string
+  is_headline: number
+  is_featured: number
+  is_indepth: number
   published_at: string | null
   meta_title: string | null
   meta_desc: string | null
@@ -51,10 +54,14 @@ export interface ArticlePayload {
   image?: string | null
   image_caption?: string | null
   image_credit?: string | null
+  is_headline?: number
+  is_featured?: number
+  is_indepth?: number
   meta_title?: string | null
   meta_desc?: string | null
   meta_keyword?: string | null
   type?: string
+  status?: string
 }
 
 export const articlesApi = {

@@ -10,7 +10,7 @@ $seo_desc  = $site['site_desc'] ?? '';
         <?php foreach ($headline as $i => $h): ?>
         <article class="hero-slide<?= $i === 0 ? ' is-active' : '' ?>" aria-hidden="<?= $i === 0 ? 'false' : 'true' ?>">
             <?php if (!empty($h['image'])): ?>
-            <img class="hero-img" src="<?= esc($h['image']) ?>" alt="<?= esc($h['title']) ?>" loading="<?= $i === 0 ? 'eager' : 'lazy' ?>">
+            <img class="hero-img" src="<?= esc(storage_url($h['image'])) ?>" alt="<?= esc($h['title']) ?>" loading="<?= $i === 0 ? 'eager' : 'lazy' ?>">
             <?php endif ?>
             <div class="hero-overlay"></div>
             <div class="hero-caption">
@@ -43,7 +43,7 @@ $seo_desc  = $site['site_desc'] ?? '';
         <li class="<?= $i === 0 ? 'is-active' : '' ?>">
             <button type="button">
                 <?php if (!empty($h['image'])): ?>
-                <img src="<?= esc($h['image']) ?>" alt="" loading="lazy">
+                <img src="<?= esc(storage_url($h['image'])) ?>" alt="" loading="lazy">
                 <?php endif ?>
                 <span><?= esc($h['title']) ?></span>
             </button>
@@ -67,7 +67,7 @@ $seo_desc  = $site['site_desc'] ?? '';
                 <article class="news-item">
                     <?php if (!empty($p['image'])): ?>
                     <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>" class="news-thumb">
-                        <img src="<?= esc($p['image']) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
+                        <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
                     </a>
                     <?php endif ?>
                     <div class="news-body">
@@ -92,7 +92,7 @@ $seo_desc  = $site['site_desc'] ?? '';
                 <article class="news-item">
                     <?php if (!empty($p['image'])): ?>
                     <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>" class="news-thumb">
-                        <img src="<?= esc($p['image']) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
+                        <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
                     </a>
                     <?php endif ?>
                     <div class="news-body">
