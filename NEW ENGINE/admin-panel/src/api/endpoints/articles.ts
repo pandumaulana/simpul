@@ -102,4 +102,7 @@ export const articlesApi = {
 
   clone: (id: number) =>
     api.post<Article>(`/admin/content/${id}/clone`).then((r) => r.data),
+
+  bulk: (ids: number[], action: 'publish' | 'archive' | 'delete') =>
+    api.post<{ affected: number }>('/admin/content/bulk', { ids, action }).then((r) => r.data),
 }

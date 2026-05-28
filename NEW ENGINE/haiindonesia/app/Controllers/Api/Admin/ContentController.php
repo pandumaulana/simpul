@@ -220,6 +220,70 @@ class ContentController extends ResourceController
         }
     }
 
+    /** POST /admin/content/bulk — bulk publish / archive / delete */
+    public function bulk(): ResponseInterface
+    {
+        $siteId = $this->authSiteId();
+        $role   = $this->authRole();
+        $body   = $this->request->getJSON(true) ?? [];
+        $ids    = array_filter(array_map('intval', $body['ids'] ?? []));
+        $action = $body['action'] ?? '';
+
+        if (empty($ids) || ! in_array($action, ['publish', 'archive', 'delete'], true)) {
+            return $this->respond(['error' => 'invalid_request'], 422);
+        }
+
+        if ($action === 'publish' && ! in_array($role, self::CAN_PUBLISH, true)) {
+            return $this->respond(['error' => 'insufficient_role'], 403);
+        }
+        if ($action === 'delete' && ! in_array($role, ['superadmin', 'admin', 'editor'], true)) {
+            return $this->respond(['error' => 'insufficient_role'], 403);
+        }
+
+        $model = new PostModel();
+        $db    = \Config\Database::connect();
+
+        // Fetch posts scoped to this site
+        $posts = $db->table('posts')
+            ->whereIn('post_id', $ids)
+            ->where('site_id', $siteId)
+            ->where('deleted_at IS NULL')
+            ->get()->getResultArray();
+
+        if (empty($posts)) {
+            return $this->respond(['affected' => 0]);
+        }
+
+        $affected = 0;
+        $now      = date('Y-m-d H:i:s');
+        $userId   = $this->authUserId();
+        $jobs     = new JobModel();
+
+        foreach ($posts as $post) {
+            $pid = (int) $post['post_id'];
+
+            if ($action === 'delete') {
+                $model->delete($pid);
+            } elseif ($action === 'publish' && $post['status'] !== 'publish') {
+                $userModel = new UserModel();
+                $editor    = $userModel->getWithDetails($userId);
+                $model->update($pid, [
+                    'status'       => 'publish',
+                    'published_at' => $now,
+                    'editor_id'    => $userId,
+                    'editor_name'  => $editor['full_name'] ?? '',
+                ]);
+                $jobs->enqueue('regenerate_json', ['site_id' => $siteId, 'post_id' => $pid]);
+                $this->enqueueGoogleNotify($jobs, $siteId, $post['slug'] ?? '');
+            } elseif ($action === 'archive' && $post['status'] !== 'archive') {
+                $model->update($pid, ['status' => 'archive']);
+            }
+            $affected++;
+        }
+
+        return $this->respond(['affected' => $affected]);
+    }
+
     public function delete($id = null): ResponseInterface
     {
         $siteId = $this->authSiteId();

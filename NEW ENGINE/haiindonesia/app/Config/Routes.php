@@ -33,6 +33,7 @@ $routes->group('admin', ['filter' => 'jwt'], static function ($routes) {
     $routes->get('content/(:num)/revisions',            'Api\Admin\ContentController::revisions/$1');
     $routes->post('content/(:num)/revisions/(:num)/restore', 'Api\Admin\ContentController::restoreRevision/$1/$2');
     $routes->post('content/(:num)/clone',               'Api\Admin\ContentController::clone/$1');
+    $routes->post('content/bulk',                       'Api\Admin\ContentController::bulk');
     $routes->post('content/upload-pdf',                 'Api\Admin\ContentController::uploadPdf');
 
     // Media
@@ -87,7 +88,10 @@ $routes->group('admin', ['filter' => 'jwt'], static function ($routes) {
     $routes->post('ai/assist', 'Api\Admin\AiAssistController::generate');
 
     // User & Dashboard
-    $routes->get('me',        'Api\Admin\MeController::show');
+    $routes->get('me',                  'Api\Admin\MeController::show');
+    $routes->put('me',                  'Api\Admin\MeController::update');
+    $routes->post('me/change-password', 'Api\Admin\MeController::changePassword');
+    $routes->post('me/upload-photo',    'Api\Admin\MeController::uploadPhoto');
     $routes->get('dashboard', 'Api\Admin\DashboardController::index');
 });
 

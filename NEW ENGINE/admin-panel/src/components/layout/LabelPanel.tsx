@@ -141,8 +141,26 @@ export function LabelPanel() {
         ))}
       </div>
 
-      {/* Logout */}
+      {/* Account + Logout */}
       <div style={{ padding: '8px', borderTop: '1px solid var(--sidebar-border)' }}>
+        <Link
+          to="/account"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '5px 8px',
+            borderRadius: 4,
+            textDecoration: 'none',
+            fontSize: 12,
+            color: currentPath.startsWith('/account') ? 'var(--sidebar-text-active)' : 'var(--sidebar-text)',
+            background: currentPath.startsWith('/account') ? 'var(--sidebar-active-bg)' : 'transparent',
+            marginBottom: 2,
+          }}
+        >
+          <span>👤</span>
+          <span>Akun Saya</span>
+        </Link>
         <button
           onClick={handleLogout}
           style={{

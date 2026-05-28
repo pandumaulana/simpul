@@ -85,14 +85,15 @@ export function IconBar() {
       {/* Spacer */}
       <div style={{ flex: 1 }} />
 
-      {/* User avatar */}
-      <div
-        title={user?.name ?? ''}
+      {/* User avatar → account page */}
+      <Link
+        to="/account"
+        title={`${user?.name ?? ''} — Akun Saya`}
         style={{
           width: 32,
           height: 32,
           borderRadius: '50%',
-          background: 'var(--accent)',
+          background: currentPath.startsWith('/account') ? '#c1121f' : 'var(--accent)',
           color: '#fff',
           display: 'flex',
           alignItems: 'center',
@@ -100,10 +101,11 @@ export function IconBar() {
           fontSize: 13,
           fontWeight: 700,
           flexShrink: 0,
+          textDecoration: 'none',
         }}
       >
         {user?.name?.[0]?.toUpperCase() ?? '?'}
-      </div>
+      </Link>
     </div>
   )
 }
