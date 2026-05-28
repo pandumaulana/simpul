@@ -60,8 +60,13 @@ export function CategoriesPage() {
   })
 
   const handleCreate = () => {
-    if (!newName.trim()) return
-    createMutation.mutate(newName.trim())
+    const trimmed = newName.trim()
+    if (!trimmed) {
+      setInlineError('Nama kategori tidak boleh kosong')
+      return
+    }
+    setInlineError(null)
+    createMutation.mutate(trimmed)
   }
 
   const openEdit = (cat: Category) => {
@@ -92,7 +97,6 @@ export function CategoriesPage() {
               value={newName}
               onChange={(e) => { setNewName(e.target.value); setInlineError(null) }}
               onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
-              disabled={createMutation.isPending}
             />
             {inlineError && (
               <p style={{ margin: '4px 0 0', fontSize: 12, color: '#dc2626' }}>{inlineError}</p>
@@ -100,10 +104,10 @@ export function CategoriesPage() {
           </div>
           <Button
             onClick={handleCreate}
-            disabled={!newName.trim() || createMutation.isPending}
-            style={{ background: '#e63946', border: 'none', whiteSpace: 'nowrap' }}
+            disabled={createMutation.isPending}
+            style={{ background: '#e63946', border: 'none', whiteSpace: 'nowrap', color: '#fff' }}
           >
-            + Tambah
+            {createMutation.isPending ? 'Menyimpan...' : '+ Tambah'}
           </Button>
         </div>
 
