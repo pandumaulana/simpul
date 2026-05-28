@@ -11,6 +11,7 @@ export function TagsPage() {
   const [newName, setNewName] = useState('')
   const [search, setSearch] = useState('')
   const [deleteTarget, setDeleteTarget] = useState<Tag | null>(null)
+  const [createError, setCreateError] = useState<string | null>(null)
 
   const { data: tags = [], isLoading } = useQuery({
     queryKey: ['tags', search],
@@ -22,7 +23,9 @@ export function TagsPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['tags'] })
       setNewName('')
+      setCreateError(null)
     },
+    onError: () => setCreateError('Gagal menambah tag'),
   })
 
   const deleteMutation = useMutation({
@@ -33,27 +36,41 @@ export function TagsPage() {
     },
   })
 
+  const handleCreate = () => {
+    const trimmed = newName.trim()
+    if (!trimmed) {
+      setCreateError('Nama tag tidak boleh kosong')
+      return
+    }
+    setCreateError(null)
+    createMutation.mutate(trimmed)
+  }
+
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
       <PageHeader title="Tag" subtitle="Kelola tag artikel" />
 
       <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
         {/* Create + Search row */}
-        <div style={{ display: 'flex', gap: 8 }}>
-          <Input
-            placeholder="Tambah tag baru..."
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && newName.trim() && createMutation.mutate(newName.trim())}
-            disabled={createMutation.isPending}
-            style={{ maxWidth: 220 }}
-          />
+        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+          <div>
+            <Input
+              placeholder="Tambah tag baru..."
+              value={newName}
+              onChange={(e) => { setNewName(e.target.value); setCreateError(null) }}
+              onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
+              style={{ maxWidth: 220 }}
+            />
+            {createError && (
+              <p style={{ margin: '4px 0 0', fontSize: 12, color: '#dc2626' }}>{createError}</p>
+            )}
+          </div>
           <Button
-            onClick={() => newName.trim() && createMutation.mutate(newName.trim())}
-            disabled={!newName.trim() || createMutation.isPending}
-            style={{ background: '#e63946', border: 'none' }}
+            onClick={handleCreate}
+            disabled={createMutation.isPending}
+            style={{ background: '#e63946', border: 'none', color: '#fff' }}
           >
-            + Tambah
+            {createMutation.isPending ? 'Menyimpan...' : '+ Tambah'}
           </Button>
           <Input
             placeholder="Cari tag..."
