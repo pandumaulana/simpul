@@ -31,8 +31,12 @@ export function LoginPage() {
       const redirectTo = search.redirect ?? '/dashboard'
       navigate({ to: redirectTo as '/' })
     } catch (err: unknown) {
-      const status = (err as { response?: { status: number } })?.response?.status
-      if (status === 401) {
+      const res = (err as { response?: { status: number; data?: { error?: string; retry_after?: number } } })?.response
+      if (res?.status === 429) {
+        const wait = res.data?.retry_after
+        const mins = wait ? Math.ceil(wait / 60) : 15
+        setError(`Terlalu banyak percobaan. Coba lagi dalam ${mins} menit.`)
+      } else if (res?.status === 401) {
         setError('Email atau password salah')
       } else {
         setError('Terjadi kesalahan, coba lagi')

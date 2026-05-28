@@ -49,6 +49,55 @@ class Single extends BaseController
             ->orderBy('view_count', 'DESC')
             ->limit(5)->get()->getResultArray();
 
+        $type = $post['type'] ?? 'konten';
+
+        // Static pages — no comments, no related
+        if ($type === 'halaman') {
+            return $this->render('halaman', [
+                'post'        => $post,
+                'seo_title'   => $post['meta_title']   ?: $post['title'],
+                'seo_desc'    => $post['meta_desc']    ?: $post['excerpt'],
+                'seo_keywords'=> $post['meta_keyword'] ?: null,
+                'seo_image'   => $post['image'] ? base_url('storage/' . $post['image']) : null,
+            ]);
+        }
+
+        // Gallery — photo grid
+        if ($type === 'gallery') {
+            $items = [];
+            try { $items = json_decode($post['content'] ?? '[]', true) ?: []; } catch (\Throwable $e) {}
+            return $this->render('gallery', [
+                'post'      => $post,
+                'items'     => $items,
+                'popular'   => $popular,
+                'seo_title' => $post['meta_title'] ?: $post['title'],
+                'seo_desc'  => $post['meta_desc']  ?: $post['excerpt'],
+                'seo_image' => !empty($items[0]['image']) ? storage_url($items[0]['image']) : null,
+            ]);
+        }
+
+        // Video — embed
+        if ($type === 'video') {
+            return $this->render('video', [
+                'post'      => $post,
+                'popular'   => $popular,
+                'seo_title' => $post['meta_title'] ?: $post['title'],
+                'seo_desc'  => $post['meta_desc']  ?: $post['excerpt'],
+                'seo_image' => $post['image'] ? storage_url($post['image']) : null,
+            ]);
+        }
+
+        // E-paper — PDF viewer
+        if ($type === 'epaper') {
+            return $this->render('epaper', [
+                'post'      => $post,
+                'seo_title' => $post['meta_title'] ?: $post['title'],
+                'seo_desc'  => $post['meta_desc']  ?: $post['excerpt'],
+                'seo_image' => $post['image'] ? storage_url($post['image']) : null,
+            ]);
+        }
+
+        // Default: artikel (konten)
         $commentModel = new CommentModel();
         $comments     = $commentModel->listApprovedForPost((int) $post['post_id'], 1, 30);
         $commentCount = (int) ($post['comment_count'] ?? $comments['total']);
