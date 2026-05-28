@@ -118,7 +118,6 @@ function TabAuthor({ params }: { params: ReportParams }) {
   if (!data || data.authors.length === 0) return <EmptyState />
 
   const top3    = data.authors.slice(0, 3)
-  const theRest = data.authors.slice(3)
 
   return (
     <div>

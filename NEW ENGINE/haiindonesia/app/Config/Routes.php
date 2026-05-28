@@ -62,8 +62,13 @@ $routes->group('admin', ['filter' => 'jwt'], static function ($routes) {
     $routes->delete('ads/(:num)',          'Api\Admin\AdsController::delete/$1');
     $routes->patch('ads/(:num)/toggle',    'Api\Admin\AdsController::toggleStatus/$1');
 
-    // Sites list (for assignments)
-    $routes->get('sites', 'Api\Admin\SitesController::index');
+    // Sites (CRUD — superadmin full, admin own site)
+    $routes->get('sites',              'Api\Admin\SitesController::index');
+    $routes->post('sites',             'Api\Admin\SitesController::create');
+    $routes->get('sites/(:num)',       'Api\Admin\SitesController::show/$1');
+    $routes->put('sites/(:num)',       'Api\Admin\SitesController::update/$1');
+    $routes->delete('sites/(:num)',    'Api\Admin\SitesController::delete/$1');
+    $routes->post('sites/upload-logo', 'Api\Admin\SitesController::uploadLogo');
 
     // User & Dashboard
     $routes->get('me',        'Api\Admin\MeController::show');
@@ -76,5 +81,16 @@ $routes->get('queue/process', 'Api\Queue\ProcessController::run');
 $routes->get('/',            'Home::index');
 $routes->get('search',       'Search::index');
 $routes->get('tag/(:segment)', 'Tag::index/$1');
+
+// Sitemap
+$routes->get('sitemap\.xml',              'Sitemap::index');
+$routes->get('sitemap/news\.xml',         'Sitemap::news');
+$routes->get('sitemap/posts\.xml',        'Sitemap::posts');
+$routes->get('sitemap/(:segment)\.xml',   'Sitemap::category/$1');
+
+// RSS
+$routes->get('rss\.xml',                  'Rss::index');
+$routes->get('rss/(:segment)\.xml',       'Rss::category/$1');
+
 $routes->get('(:segment)',               'Category::index/$1');
 $routes->get('(:segment)/(:segment)',    'Single::index/$1/$2');

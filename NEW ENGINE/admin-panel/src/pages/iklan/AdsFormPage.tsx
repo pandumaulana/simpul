@@ -5,7 +5,6 @@ import { adsApi, POSITIONS } from '@/api'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 
 const storageUrl = import.meta.env.VITE_STORAGE_URL ?? '/storage'
 

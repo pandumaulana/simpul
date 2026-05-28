@@ -63,7 +63,7 @@ export function GalleryEditorPage({ galleryId }: Props) {
 
   const { data: mediaData } = useQuery({
     queryKey: ['media-picker', mediaPage],
-    queryFn:  () => mediaApi.list({ page: mediaPage }),
+    queryFn:  () => mediaApi.list(mediaPage),
     enabled:  pickerOpen,
   })
 

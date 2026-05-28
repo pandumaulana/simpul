@@ -121,7 +121,7 @@ export function EpaperPage() {
 
         {data && data.total > 20 && (
           <div style={{ marginTop: 16 }}>
-            <Pagination page={page} total={data.total} perPage={20} onPageChange={setPage} />
+            <Pagination page={page} total={data.total} perPage={20} onChange={setPage} />
           </div>
         )}
       </div>

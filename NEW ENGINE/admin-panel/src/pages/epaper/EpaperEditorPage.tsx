@@ -65,7 +65,7 @@ export function EpaperEditorPage({ epaperId }: Props) {
 
   const { data: mediaData } = useQuery({
     queryKey: ['media-picker-epaper', mediaPage],
-    queryFn:  () => mediaApi.list({ page: mediaPage }),
+    queryFn:  () => mediaApi.list(mediaPage),
     enabled:  pickerOpen,
   })
 

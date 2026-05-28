@@ -34,6 +34,12 @@ const navGroups: NavGroup[] = [
       { to: '/reports', icon: '📊', label: 'Laporan' },
     ],
   },
+  {
+    label: 'SITE',
+    items: [
+      { to: '/sites', icon: '🌐', label: 'Manajemen Site' },
+    ],
+  },
 ]
 
 export function LabelPanel() {

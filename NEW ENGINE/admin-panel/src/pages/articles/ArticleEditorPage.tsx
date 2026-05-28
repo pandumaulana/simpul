@@ -120,7 +120,7 @@ export function ArticleEditorPage({ articleId }: Props) {
 
   const { data: mediaData } = useQuery({
     queryKey: ['media-picker-article', mediaPage],
-    queryFn: () => mediaApi.list({ page: mediaPage }),
+    queryFn: () => mediaApi.list(mediaPage),
     enabled: pickerOpen,
   })
 
