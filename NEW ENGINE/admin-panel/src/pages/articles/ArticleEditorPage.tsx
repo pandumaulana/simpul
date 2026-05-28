@@ -46,6 +46,7 @@ interface EditorState {
   image: string | null
   metaTitle: string
   metaDesc: string
+  metaKeywords: string[]
 }
 
 interface Props {
@@ -68,7 +69,9 @@ export function ArticleEditorPage({ articleId }: Props) {
     image: null,
     metaTitle: '',
     metaDesc: '',
+    metaKeywords: [],
   })
+  const [kwInput, setKwInput] = useState('')
   const [saving, setSaving] = useState(false)
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saved' | 'error'>('idle')
   const [statusAction, setStatusAction] = useState<{ status: string; label: string } | null>(null)
@@ -100,6 +103,9 @@ export function ArticleEditorPage({ articleId }: Props) {
         image: article.image,
         metaTitle: article.meta_title ?? '',
         metaDesc: article.meta_desc ?? '',
+        metaKeywords: article.meta_keyword
+          ? article.meta_keyword.split(',').map((k) => k.trim()).filter(Boolean)
+          : [],
       })
       currentIdRef.current = article.post_id
     }
@@ -148,6 +154,7 @@ export function ArticleEditorPage({ articleId }: Props) {
     image: s.image,
     meta_title: s.metaTitle || null,
     meta_desc: s.metaDesc || null,
+    meta_keyword: s.metaKeywords.length > 0 ? s.metaKeywords.join(', ') : null,
   })
 
   const handleSave = async () => {
@@ -403,6 +410,65 @@ export function ArticleEditorPage({ articleId }: Props) {
                   onChange={(e) => setState((s) => ({ ...s, metaDesc: e.target.value }))}
                   placeholder="Deskripsi SEO..."
                   style={{ marginTop: 4, fontSize: 12, minHeight: 72, resize: 'vertical' }}
+                />
+              </div>
+              <div>
+                <Label style={{ fontSize: 11, color: 'var(--sidebar-text)' }}>
+                  Long Tail Keywords
+                  <span style={{ color: 'var(--sidebar-text)', fontWeight: 400, marginLeft: 4, fontSize: 10 }}>
+                    (meta keyword saja)
+                  </span>
+                </Label>
+                {state.metaKeywords.length > 0 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4, marginBottom: 4 }}>
+                    {state.metaKeywords.map((kw, i) => (
+                      <span
+                        key={i}
+                        style={{
+                          display: 'inline-flex', alignItems: 'center', gap: 3,
+                          background: '#e2e8f0', borderRadius: 10,
+                          padding: '1px 6px', fontSize: 11,
+                          color: 'var(--sidebar-text-active)',
+                        }}
+                      >
+                        {kw}
+                        <button
+                          onClick={() => setState((s) => ({ ...s, metaKeywords: s.metaKeywords.filter((_, j) => j !== i) }))}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, padding: 0, lineHeight: 1, color: 'var(--sidebar-text)' }}
+                        >×</button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <Input
+                  value={kwInput}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ',') {
+                      e.preventDefault()
+                      const parts = kwInput.split(',').map((k) => k.trim()).filter(Boolean)
+                      if (parts.length) {
+                        setState((s) => ({ ...s, metaKeywords: [...new Set([...s.metaKeywords, ...parts])] }))
+                        setKwInput('')
+                      }
+                    }
+                    if (e.key === 'Backspace' && !kwInput && state.metaKeywords.length > 0) {
+                      setState((s) => ({ ...s, metaKeywords: s.metaKeywords.slice(0, -1) }))
+                    }
+                  }}
+                  onChange={(e) => {
+                    const val = e.target.value
+                    if (val.endsWith(',')) {
+                      const parts = val.slice(0, -1).split(',').map((k) => k.trim()).filter(Boolean)
+                      if (parts.length) {
+                        setState((s) => ({ ...s, metaKeywords: [...new Set([...s.metaKeywords, ...parts])] }))
+                        setKwInput('')
+                        return
+                      }
+                    }
+                    setKwInput(val)
+                  }}
+                  placeholder="Ketik keyword, pisahkan koma..."
+                  style={{ marginTop: 4, height: 30, fontSize: 11 }}
                 />
               </div>
             </div>

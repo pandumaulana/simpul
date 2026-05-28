@@ -23,6 +23,7 @@ export interface Article {
   published_at: string | null
   meta_title: string | null
   meta_desc: string | null
+  meta_keyword: string | null
   created_at: string
   updated_at: string
 }
@@ -52,6 +53,7 @@ export interface ArticlePayload {
   image_credit?: string | null
   meta_title?: string | null
   meta_desc?: string | null
+  meta_keyword?: string | null
   type?: string
 }
 

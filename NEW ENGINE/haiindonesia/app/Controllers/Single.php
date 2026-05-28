@@ -41,6 +41,13 @@ class Single extends BaseController
             ->orderBy('published_at', 'DESC')
             ->limit(4)->get()->getResultArray();
 
-        return $this->render('single', ['post' => $post, 'related' => $related]);
+        return $this->render('single', [
+            'post'         => $post,
+            'related'      => $related,
+            'seo_title'    => $post['meta_title']   ?: $post['title'],
+            'seo_desc'     => $post['meta_desc']    ?: $post['excerpt'],
+            'seo_keywords' => $post['meta_keyword'] ?: null,
+            'seo_image'    => $post['image'] ? base_url('storage/' . $post['image']) : null,
+        ]);
     }
 }

@@ -1,11 +1,13 @@
 <?php
-$pageTitle = $seo_title ?? $site['site_title'] ?? $site['site_name'];
-$pageDesc  = $seo_desc  ?? $site['site_desc']  ?? '';
-$pageUrl   = current_url();
-$pageImage = $seo_image ?? base_url('assets/img/og-default.jpg');
+$pageTitle    = $seo_title    ?? $site['site_title'] ?? $site['site_name'];
+$pageDesc     = $seo_desc     ?? $site['site_desc']  ?? '';
+$pageKeywords = $seo_keywords ?? null;
+$pageUrl      = current_url();
+$pageImage    = $seo_image    ?? base_url('assets/img/og-default.jpg');
 ?>
 <title><?= esc($pageTitle) ?></title>
 <meta name="description" content="<?= esc($pageDesc) ?>">
+<?php if ($pageKeywords): ?><meta name="keywords" content="<?= esc($pageKeywords) ?>"><?php endif ?>
 <link rel="canonical" href="<?= esc($pageUrl) ?>">
 
 <meta property="og:type"        content="<?= isset($post) ? 'article' : 'website' ?>">
