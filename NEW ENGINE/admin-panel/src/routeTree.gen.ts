@@ -22,14 +22,14 @@ import { Route as AuthEpaperRouteImport } from './routes/_auth/epaper'
 import { Route as AuthDashboardRouteImport } from './routes/_auth/dashboard'
 import { Route as AuthCategoriesRouteImport } from './routes/_auth/categories'
 import { Route as AuthUsersIndexRouteImport } from './routes/_auth/users/index'
+import { Route as AuthIklanIndexRouteImport } from './routes/_auth/iklan/index'
 import { Route as AuthArticlesIndexRouteImport } from './routes/_auth/articles/index'
-import { Route as AuthAdsIndexRouteImport } from './routes/_auth/ads/index'
 import { Route as AuthUsersNewRouteImport } from './routes/_auth/users/new'
+import { Route as AuthIklanNewRouteImport } from './routes/_auth/iklan/new'
 import { Route as AuthArticlesNewRouteImport } from './routes/_auth/articles/new'
-import { Route as AuthAdsNewRouteImport } from './routes/_auth/ads/new'
 import { Route as AuthUsersUserIdEditRouteImport } from './routes/_auth/users/$userId/edit'
+import { Route as AuthIklanAdsIdEditRouteImport } from './routes/_auth/iklan/$adsId/edit'
 import { Route as AuthArticlesArticleIdEditRouteImport } from './routes/_auth/articles/$articleId/edit'
-import { Route as AuthAdsAdsIdEditRouteImport } from './routes/_auth/ads/$adsId/edit'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -95,14 +95,14 @@ const AuthUsersIndexRoute = AuthUsersIndexRouteImport.update({
   path: '/users/',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthIklanIndexRoute = AuthIklanIndexRouteImport.update({
+  id: '/iklan/',
+  path: '/iklan/',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthArticlesIndexRoute = AuthArticlesIndexRouteImport.update({
   id: '/articles/',
   path: '/articles/',
-  getParentRoute: () => AuthRoute,
-} as any)
-const AuthAdsIndexRoute = AuthAdsIndexRouteImport.update({
-  id: '/ads/',
-  path: '/ads/',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthUsersNewRoute = AuthUsersNewRouteImport.update({
@@ -110,19 +110,24 @@ const AuthUsersNewRoute = AuthUsersNewRouteImport.update({
   path: '/users/new',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthIklanNewRoute = AuthIklanNewRouteImport.update({
+  id: '/iklan/new',
+  path: '/iklan/new',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthArticlesNewRoute = AuthArticlesNewRouteImport.update({
   id: '/articles/new',
   path: '/articles/new',
   getParentRoute: () => AuthRoute,
 } as any)
-const AuthAdsNewRoute = AuthAdsNewRouteImport.update({
-  id: '/ads/new',
-  path: '/ads/new',
-  getParentRoute: () => AuthRoute,
-} as any)
 const AuthUsersUserIdEditRoute = AuthUsersUserIdEditRouteImport.update({
   id: '/users/$userId/edit',
   path: '/users/$userId/edit',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthIklanAdsIdEditRoute = AuthIklanAdsIdEditRouteImport.update({
+  id: '/iklan/$adsId/edit',
+  path: '/iklan/$adsId/edit',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthArticlesArticleIdEditRoute =
@@ -131,11 +136,6 @@ const AuthArticlesArticleIdEditRoute =
     path: '/articles/$articleId/edit',
     getParentRoute: () => AuthRoute,
   } as any)
-const AuthAdsAdsIdEditRoute = AuthAdsAdsIdEditRouteImport.update({
-  id: '/ads/$adsId/edit',
-  path: '/ads/$adsId/edit',
-  getParentRoute: () => AuthRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -149,14 +149,14 @@ export interface FileRoutesByFullPath {
   '/reports': typeof AuthReportsRoute
   '/tags': typeof AuthTagsRoute
   '/videos': typeof AuthVideosRoute
-  '/ads/new': typeof AuthAdsNewRoute
   '/articles/new': typeof AuthArticlesNewRoute
+  '/iklan/new': typeof AuthIklanNewRoute
   '/users/new': typeof AuthUsersNewRoute
-  '/ads/': typeof AuthAdsIndexRoute
   '/articles/': typeof AuthArticlesIndexRoute
+  '/iklan/': typeof AuthIklanIndexRoute
   '/users/': typeof AuthUsersIndexRoute
-  '/ads/$adsId/edit': typeof AuthAdsAdsIdEditRoute
   '/articles/$articleId/edit': typeof AuthArticlesArticleIdEditRoute
+  '/iklan/$adsId/edit': typeof AuthIklanAdsIdEditRoute
   '/users/$userId/edit': typeof AuthUsersUserIdEditRoute
 }
 export interface FileRoutesByTo {
@@ -171,14 +171,14 @@ export interface FileRoutesByTo {
   '/reports': typeof AuthReportsRoute
   '/tags': typeof AuthTagsRoute
   '/videos': typeof AuthVideosRoute
-  '/ads/new': typeof AuthAdsNewRoute
   '/articles/new': typeof AuthArticlesNewRoute
+  '/iklan/new': typeof AuthIklanNewRoute
   '/users/new': typeof AuthUsersNewRoute
-  '/ads': typeof AuthAdsIndexRoute
   '/articles': typeof AuthArticlesIndexRoute
+  '/iklan': typeof AuthIklanIndexRoute
   '/users': typeof AuthUsersIndexRoute
-  '/ads/$adsId/edit': typeof AuthAdsAdsIdEditRoute
   '/articles/$articleId/edit': typeof AuthArticlesArticleIdEditRoute
+  '/iklan/$adsId/edit': typeof AuthIklanAdsIdEditRoute
   '/users/$userId/edit': typeof AuthUsersUserIdEditRoute
 }
 export interface FileRoutesById {
@@ -195,14 +195,14 @@ export interface FileRoutesById {
   '/_auth/reports': typeof AuthReportsRoute
   '/_auth/tags': typeof AuthTagsRoute
   '/_auth/videos': typeof AuthVideosRoute
-  '/_auth/ads/new': typeof AuthAdsNewRoute
   '/_auth/articles/new': typeof AuthArticlesNewRoute
+  '/_auth/iklan/new': typeof AuthIklanNewRoute
   '/_auth/users/new': typeof AuthUsersNewRoute
-  '/_auth/ads/': typeof AuthAdsIndexRoute
   '/_auth/articles/': typeof AuthArticlesIndexRoute
+  '/_auth/iklan/': typeof AuthIklanIndexRoute
   '/_auth/users/': typeof AuthUsersIndexRoute
-  '/_auth/ads/$adsId/edit': typeof AuthAdsAdsIdEditRoute
   '/_auth/articles/$articleId/edit': typeof AuthArticlesArticleIdEditRoute
+  '/_auth/iklan/$adsId/edit': typeof AuthIklanAdsIdEditRoute
   '/_auth/users/$userId/edit': typeof AuthUsersUserIdEditRoute
 }
 export interface FileRouteTypes {
@@ -219,14 +219,14 @@ export interface FileRouteTypes {
     | '/reports'
     | '/tags'
     | '/videos'
-    | '/ads/new'
     | '/articles/new'
+    | '/iklan/new'
     | '/users/new'
-    | '/ads/'
     | '/articles/'
+    | '/iklan/'
     | '/users/'
-    | '/ads/$adsId/edit'
     | '/articles/$articleId/edit'
+    | '/iklan/$adsId/edit'
     | '/users/$userId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -241,14 +241,14 @@ export interface FileRouteTypes {
     | '/reports'
     | '/tags'
     | '/videos'
-    | '/ads/new'
     | '/articles/new'
+    | '/iklan/new'
     | '/users/new'
-    | '/ads'
     | '/articles'
+    | '/iklan'
     | '/users'
-    | '/ads/$adsId/edit'
     | '/articles/$articleId/edit'
+    | '/iklan/$adsId/edit'
     | '/users/$userId/edit'
   id:
     | '__root__'
@@ -264,14 +264,14 @@ export interface FileRouteTypes {
     | '/_auth/reports'
     | '/_auth/tags'
     | '/_auth/videos'
-    | '/_auth/ads/new'
     | '/_auth/articles/new'
+    | '/_auth/iklan/new'
     | '/_auth/users/new'
-    | '/_auth/ads/'
     | '/_auth/articles/'
+    | '/_auth/iklan/'
     | '/_auth/users/'
-    | '/_auth/ads/$adsId/edit'
     | '/_auth/articles/$articleId/edit'
+    | '/_auth/iklan/$adsId/edit'
     | '/_auth/users/$userId/edit'
   fileRoutesById: FileRoutesById
 }
@@ -374,18 +374,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthUsersIndexRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/iklan/': {
+      id: '/_auth/iklan/'
+      path: '/iklan'
+      fullPath: '/iklan/'
+      preLoaderRoute: typeof AuthIklanIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/articles/': {
       id: '/_auth/articles/'
       path: '/articles'
       fullPath: '/articles/'
       preLoaderRoute: typeof AuthArticlesIndexRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_auth/ads/': {
-      id: '/_auth/ads/'
-      path: '/ads'
-      fullPath: '/ads/'
-      preLoaderRoute: typeof AuthAdsIndexRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/users/new': {
@@ -395,18 +395,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthUsersNewRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/iklan/new': {
+      id: '/_auth/iklan/new'
+      path: '/iklan/new'
+      fullPath: '/iklan/new'
+      preLoaderRoute: typeof AuthIklanNewRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/articles/new': {
       id: '/_auth/articles/new'
       path: '/articles/new'
       fullPath: '/articles/new'
       preLoaderRoute: typeof AuthArticlesNewRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_auth/ads/new': {
-      id: '/_auth/ads/new'
-      path: '/ads/new'
-      fullPath: '/ads/new'
-      preLoaderRoute: typeof AuthAdsNewRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/users/$userId/edit': {
@@ -416,18 +416,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthUsersUserIdEditRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/iklan/$adsId/edit': {
+      id: '/_auth/iklan/$adsId/edit'
+      path: '/iklan/$adsId/edit'
+      fullPath: '/iklan/$adsId/edit'
+      preLoaderRoute: typeof AuthIklanAdsIdEditRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/articles/$articleId/edit': {
       id: '/_auth/articles/$articleId/edit'
       path: '/articles/$articleId/edit'
       fullPath: '/articles/$articleId/edit'
       preLoaderRoute: typeof AuthArticlesArticleIdEditRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_auth/ads/$adsId/edit': {
-      id: '/_auth/ads/$adsId/edit'
-      path: '/ads/$adsId/edit'
-      fullPath: '/ads/$adsId/edit'
-      preLoaderRoute: typeof AuthAdsAdsIdEditRouteImport
       parentRoute: typeof AuthRoute
     }
   }
@@ -443,14 +443,14 @@ interface AuthRouteChildren {
   AuthReportsRoute: typeof AuthReportsRoute
   AuthTagsRoute: typeof AuthTagsRoute
   AuthVideosRoute: typeof AuthVideosRoute
-  AuthAdsNewRoute: typeof AuthAdsNewRoute
   AuthArticlesNewRoute: typeof AuthArticlesNewRoute
+  AuthIklanNewRoute: typeof AuthIklanNewRoute
   AuthUsersNewRoute: typeof AuthUsersNewRoute
-  AuthAdsIndexRoute: typeof AuthAdsIndexRoute
   AuthArticlesIndexRoute: typeof AuthArticlesIndexRoute
+  AuthIklanIndexRoute: typeof AuthIklanIndexRoute
   AuthUsersIndexRoute: typeof AuthUsersIndexRoute
-  AuthAdsAdsIdEditRoute: typeof AuthAdsAdsIdEditRoute
   AuthArticlesArticleIdEditRoute: typeof AuthArticlesArticleIdEditRoute
+  AuthIklanAdsIdEditRoute: typeof AuthIklanAdsIdEditRoute
   AuthUsersUserIdEditRoute: typeof AuthUsersUserIdEditRoute
 }
 
@@ -464,14 +464,14 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthReportsRoute: AuthReportsRoute,
   AuthTagsRoute: AuthTagsRoute,
   AuthVideosRoute: AuthVideosRoute,
-  AuthAdsNewRoute: AuthAdsNewRoute,
   AuthArticlesNewRoute: AuthArticlesNewRoute,
+  AuthIklanNewRoute: AuthIklanNewRoute,
   AuthUsersNewRoute: AuthUsersNewRoute,
-  AuthAdsIndexRoute: AuthAdsIndexRoute,
   AuthArticlesIndexRoute: AuthArticlesIndexRoute,
+  AuthIklanIndexRoute: AuthIklanIndexRoute,
   AuthUsersIndexRoute: AuthUsersIndexRoute,
-  AuthAdsAdsIdEditRoute: AuthAdsAdsIdEditRoute,
   AuthArticlesArticleIdEditRoute: AuthArticlesArticleIdEditRoute,
+  AuthIklanAdsIdEditRoute: AuthIklanAdsIdEditRoute,
   AuthUsersUserIdEditRoute: AuthUsersUserIdEditRoute,
 }
 
