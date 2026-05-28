@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\FlatCache;
+use App\Models\CommentModel;
 use App\Models\PostModel;
 
 class Single extends BaseController
@@ -48,14 +49,20 @@ class Single extends BaseController
             ->orderBy('view_count', 'DESC')
             ->limit(5)->get()->getResultArray();
 
+        $commentModel = new CommentModel();
+        $comments     = $commentModel->listApprovedForPost((int) $post['post_id'], 1, 30);
+        $commentCount = (int) ($post['comment_count'] ?? $comments['total']);
+
         return $this->render('single', [
-            'post'         => $post,
-            'related'      => $related,
-            'popular'      => $popular,
-            'seo_title'    => $post['meta_title']   ?: $post['title'],
-            'seo_desc'     => $post['meta_desc']    ?: $post['excerpt'],
-            'seo_keywords' => $post['meta_keyword'] ?: null,
-            'seo_image'    => $post['image'] ? base_url('storage/' . $post['image']) : null,
+            'post'          => $post,
+            'related'       => $related,
+            'popular'       => $popular,
+            'comments'      => $comments['data'],
+            'comment_count' => $commentCount,
+            'seo_title'     => $post['meta_title']   ?: $post['title'],
+            'seo_desc'      => $post['meta_desc']    ?: $post['excerpt'],
+            'seo_keywords'  => $post['meta_keyword'] ?: null,
+            'seo_image'     => $post['image'] ? base_url('storage/' . $post['image']) : null,
         ]);
     }
 }

@@ -77,6 +77,12 @@ $routes->group('admin', ['filter' => 'jwt'], static function ($routes) {
     // Activity Log
     $routes->get('activity-log', 'Api\Admin\ActivityLogController::index');
 
+    // Comments moderation
+    $routes->get('comments',               'Api\Admin\CommentsController::index');
+    $routes->patch('comments/(:num)/status', 'Api\Admin\CommentsController::status/$1');
+    $routes->delete('comments/(:num)',     'Api\Admin\CommentsController::delete/$1');
+    $routes->post('comments/bulk',         'Api\Admin\CommentsController::bulk');
+
     // AI Assist
     $routes->post('ai/assist', 'Api\Admin\AiAssistController::generate');
 
@@ -95,6 +101,8 @@ $routes->get('api/v1/posts/(:segment)', 'Api\Public\PostsController::show/$1');
 $routes->get('api/v1/categories',       'Api\Public\TaxonomyController::categories');
 $routes->get('api/v1/tags',             'Api\Public\TaxonomyController::tags');
 $routes->get('api/v1/search',           'Api\Public\TaxonomyController::search');
+$routes->get('api/v1/comments',         'Api\Public\CommentsController::index');
+$routes->post('api/v1/comments',        'Api\Public\CommentsController::create');
 
 // ── Site Frontend ─────────────────────────────────────────────
 $routes->get('/',            'Home::index');

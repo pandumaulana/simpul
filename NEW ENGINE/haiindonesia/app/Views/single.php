@@ -118,6 +118,149 @@ $catSlug   = url_title($post['category_name'] ?? 'berita', '-', true);
 </section>
 <?php endif ?>
 
+<!-- Comments section -->
+<section class="container-kabar comment-section" id="komentar" aria-labelledby="comment-heading">
+    <h2 class="section-title" id="comment-heading" style="margin-bottom:1.5rem;">
+        Komentar <?php if ($comment_count > 0): ?><span class="comment-count"><?= $comment_count ?></span><?php endif ?>
+    </h2>
+
+    <?php if (!empty($comments)): ?>
+    <div class="comment-list" id="commentList">
+        <?php foreach ($comments as $c): ?>
+        <div class="comment-item" id="comment-<?= (int) $c['comment_id'] ?>">
+            <div class="comment-avatar"><?= mb_strtoupper(mb_substr($c['author_name'], 0, 1)) ?></div>
+            <div class="comment-body">
+                <div class="comment-meta">
+                    <strong class="comment-author"><?= esc($c['author_name']) ?></strong>
+                    <time class="comment-time"><?= esc(timeAgo($c['created_at'])) ?></time>
+                </div>
+                <p class="comment-text"><?= nl2br(esc($c['content'])) ?></p>
+                <button class="comment-reply-btn" type="button" data-reply-to="<?= (int) $c['comment_id'] ?>" data-reply-name="<?= esc($c['author_name']) ?>">Balas</button>
+
+                <?php if (!empty($c['replies'])): ?>
+                <div class="comment-replies">
+                    <?php foreach ($c['replies'] as $r): ?>
+                    <div class="comment-item reply" id="comment-<?= (int) $r['comment_id'] ?>">
+                        <div class="comment-avatar comment-avatar--sm"><?= mb_strtoupper(mb_substr($r['author_name'], 0, 1)) ?></div>
+                        <div class="comment-body">
+                            <div class="comment-meta">
+                                <strong class="comment-author"><?= esc($r['author_name']) ?></strong>
+                                <time class="comment-time"><?= esc(timeAgo($r['created_at'])) ?></time>
+                            </div>
+                            <p class="comment-text"><?= nl2br(esc($r['content'])) ?></p>
+                        </div>
+                    </div>
+                    <?php endforeach ?>
+                </div>
+                <?php endif ?>
+            </div>
+        </div>
+        <?php endforeach ?>
+    </div>
+    <?php endif ?>
+
+    <!-- Comment form -->
+    <div class="comment-form-wrap" id="commentFormWrap">
+        <h3 class="comment-form-title">Tinggalkan Komentar</h3>
+        <div id="commentReplyTo" style="display:none;" class="comment-replying-to">
+            Membalas <strong id="commentReplyName"></strong>
+            <button type="button" id="cancelReply" style="margin-left:8px;background:none;border:none;cursor:pointer;color:var(--bs-secondary-color);font-size:13px;">✕ Batal</button>
+        </div>
+        <form id="commentForm" novalidate>
+            <input type="hidden" name="post_id" value="<?= (int) $post['post_id'] ?>">
+            <input type="hidden" id="commentParentId" name="parent_id" value="">
+            <div class="comment-form-row">
+                <div class="comment-form-field">
+                    <label for="cName">Nama *</label>
+                    <input type="text" id="cName" name="author_name" required maxlength="100" placeholder="Nama Anda">
+                </div>
+                <div class="comment-form-field">
+                    <label for="cEmail">Email <span style="opacity:.6">(tidak ditampilkan)</span></label>
+                    <input type="email" id="cEmail" name="author_email" maxlength="150" placeholder="email@anda.com">
+                </div>
+            </div>
+            <div class="comment-form-field">
+                <label for="cContent">Komentar *</label>
+                <textarea id="cContent" name="content" required maxlength="2000" rows="4" placeholder="Tulis komentar…"></textarea>
+            </div>
+            <div id="commentError" style="display:none;" class="comment-error"></div>
+            <div id="commentSuccess" style="display:none;" class="comment-success">
+                Komentar dikirim dan menunggu moderasi. Terima kasih!
+            </div>
+            <button type="submit" id="commentSubmit" class="btn-primary" style="margin-top:12px;">Kirim Komentar</button>
+        </form>
+    </div>
+</section>
+<script>
+(function () {
+    'use strict';
+    const form      = document.getElementById('commentForm');
+    const parentInput = document.getElementById('commentParentId');
+    const replyTo   = document.getElementById('commentReplyTo');
+    const replyName = document.getElementById('commentReplyName');
+    const cancelBtn = document.getElementById('cancelReply');
+    const errEl     = document.getElementById('commentError');
+    const successEl = document.getElementById('commentSuccess');
+    const submitBtn = document.getElementById('commentSubmit');
+
+    // Reply buttons
+    document.querySelectorAll('.comment-reply-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            parentInput.value = btn.dataset.replyTo;
+            replyName.textContent = btn.dataset.replyName;
+            replyTo.style.display = '';
+            document.getElementById('commentFormWrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            document.getElementById('cContent').focus();
+        });
+    });
+    cancelBtn?.addEventListener('click', () => {
+        parentInput.value = '';
+        replyTo.style.display = 'none';
+    });
+
+    form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errEl.style.display = 'none';
+        successEl.style.display = 'none';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Mengirim…';
+
+        const payload = {
+            post_id:      parseInt(form.post_id.value),
+            author_name:  form.author_name.value.trim(),
+            author_email: form.author_email?.value.trim() || undefined,
+            content:      form.content.value.trim(),
+            parent_id:    parentInput.value ? parseInt(parentInput.value) : undefined,
+        };
+
+        try {
+            const res = await fetch('/api/v1/comments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            if (res.ok) {
+                form.reset();
+                parentInput.value = '';
+                replyTo.style.display = 'none';
+                successEl.style.display = '';
+            } else {
+                const msgs = data.errors ? Object.values(data.errors).join(' ') : (data.error || 'Gagal mengirim komentar');
+                errEl.textContent = msgs;
+                errEl.style.display = '';
+            }
+        } catch {
+            errEl.textContent = 'Gagal mengirim. Periksa koneksi internet Anda.';
+            errEl.style.display = '';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Kirim Komentar';
+        }
+    });
+})();
+</script>
+
 <!-- Sticky share bar -->
 <div class="share-bar" role="toolbar" aria-label="Bagikan artikel">
     <button type="button" data-share>

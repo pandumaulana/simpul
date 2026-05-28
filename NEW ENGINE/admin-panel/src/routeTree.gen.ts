@@ -24,6 +24,7 @@ import { Route as AuthPagesIndexRouteImport } from './routes/_auth/pages/index'
 import { Route as AuthIklanIndexRouteImport } from './routes/_auth/iklan/index'
 import { Route as AuthGalleryIndexRouteImport } from './routes/_auth/gallery/index'
 import { Route as AuthEpaperIndexRouteImport } from './routes/_auth/epaper/index'
+import { Route as AuthCommentsIndexRouteImport } from './routes/_auth/comments/index'
 import { Route as AuthArticlesIndexRouteImport } from './routes/_auth/articles/index'
 import { Route as AuthActivityLogIndexRouteImport } from './routes/_auth/activity-log/index'
 import { Route as AuthVideosNewRouteImport } from './routes/_auth/videos/new'
@@ -115,6 +116,11 @@ const AuthGalleryIndexRoute = AuthGalleryIndexRouteImport.update({
 const AuthEpaperIndexRoute = AuthEpaperIndexRouteImport.update({
   id: '/epaper/',
   path: '/epaper/',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthCommentsIndexRoute = AuthCommentsIndexRouteImport.update({
+  id: '/comments/',
+  path: '/comments/',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthArticlesIndexRoute = AuthArticlesIndexRouteImport.update({
@@ -228,6 +234,7 @@ export interface FileRoutesByFullPath {
   '/videos/new': typeof AuthVideosNewRoute
   '/activity-log/': typeof AuthActivityLogIndexRoute
   '/articles/': typeof AuthArticlesIndexRoute
+  '/comments/': typeof AuthCommentsIndexRoute
   '/epaper/': typeof AuthEpaperIndexRoute
   '/gallery/': typeof AuthGalleryIndexRoute
   '/iklan/': typeof AuthIklanIndexRoute
@@ -262,6 +269,7 @@ export interface FileRoutesByTo {
   '/videos/new': typeof AuthVideosNewRoute
   '/activity-log': typeof AuthActivityLogIndexRoute
   '/articles': typeof AuthArticlesIndexRoute
+  '/comments': typeof AuthCommentsIndexRoute
   '/epaper': typeof AuthEpaperIndexRoute
   '/gallery': typeof AuthGalleryIndexRoute
   '/iklan': typeof AuthIklanIndexRoute
@@ -298,6 +306,7 @@ export interface FileRoutesById {
   '/_auth/videos/new': typeof AuthVideosNewRoute
   '/_auth/activity-log/': typeof AuthActivityLogIndexRoute
   '/_auth/articles/': typeof AuthArticlesIndexRoute
+  '/_auth/comments/': typeof AuthCommentsIndexRoute
   '/_auth/epaper/': typeof AuthEpaperIndexRoute
   '/_auth/gallery/': typeof AuthGalleryIndexRoute
   '/_auth/iklan/': typeof AuthIklanIndexRoute
@@ -334,6 +343,7 @@ export interface FileRouteTypes {
     | '/videos/new'
     | '/activity-log/'
     | '/articles/'
+    | '/comments/'
     | '/epaper/'
     | '/gallery/'
     | '/iklan/'
@@ -368,6 +378,7 @@ export interface FileRouteTypes {
     | '/videos/new'
     | '/activity-log'
     | '/articles'
+    | '/comments'
     | '/epaper'
     | '/gallery'
     | '/iklan'
@@ -403,6 +414,7 @@ export interface FileRouteTypes {
     | '/_auth/videos/new'
     | '/_auth/activity-log/'
     | '/_auth/articles/'
+    | '/_auth/comments/'
     | '/_auth/epaper/'
     | '/_auth/gallery/'
     | '/_auth/iklan/'
@@ -531,6 +543,13 @@ declare module '@tanstack/react-router' {
       path: '/epaper'
       fullPath: '/epaper/'
       preLoaderRoute: typeof AuthEpaperIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/comments/': {
+      id: '/_auth/comments/'
+      path: '/comments'
+      fullPath: '/comments/'
+      preLoaderRoute: typeof AuthCommentsIndexRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/articles/': {
@@ -678,6 +697,7 @@ interface AuthRouteChildren {
   AuthVideosNewRoute: typeof AuthVideosNewRoute
   AuthActivityLogIndexRoute: typeof AuthActivityLogIndexRoute
   AuthArticlesIndexRoute: typeof AuthArticlesIndexRoute
+  AuthCommentsIndexRoute: typeof AuthCommentsIndexRoute
   AuthEpaperIndexRoute: typeof AuthEpaperIndexRoute
   AuthGalleryIndexRoute: typeof AuthGalleryIndexRoute
   AuthIklanIndexRoute: typeof AuthIklanIndexRoute
@@ -711,6 +731,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthVideosNewRoute: AuthVideosNewRoute,
   AuthActivityLogIndexRoute: AuthActivityLogIndexRoute,
   AuthArticlesIndexRoute: AuthArticlesIndexRoute,
+  AuthCommentsIndexRoute: AuthCommentsIndexRoute,
   AuthEpaperIndexRoute: AuthEpaperIndexRoute,
   AuthGalleryIndexRoute: AuthGalleryIndexRoute,
   AuthIklanIndexRoute: AuthIklanIndexRoute,
