@@ -9,6 +9,7 @@ $pageImage    = $seo_image    ?? base_url('assets/img/og-default.jpg');
 <meta name="description" content="<?= esc($pageDesc) ?>">
 <?php if ($pageKeywords): ?><meta name="keywords" content="<?= esc($pageKeywords) ?>"><?php endif ?>
 <link rel="canonical" href="<?= esc($pageUrl) ?>">
+<?php if (isset($post)): ?><link rel="amphtml" href="<?= esc('https://' . $site['site_domain'] . '/amp/' . $post['slug']) ?>"><?php endif ?>
 
 <meta property="og:type"        content="<?= isset($post) ? 'article' : 'website' ?>">
 <meta property="og:title"       content="<?= esc($pageTitle) ?>">

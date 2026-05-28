@@ -103,5 +103,8 @@ $routes->get('sitemap/(:segment)\.xml',   'Sitemap::category/$1');
 $routes->get('rss\.xml',                  'Rss::index');
 $routes->get('rss/(:segment)\.xml',       'Rss::category/$1');
 
+// AMP — must be before catch-all (:segment) routes
+$routes->get('amp/(:segment)',           'Amp::index/$1');
+
 $routes->get('(:segment)',               'Category::index/$1');
 $routes->get('(:segment)/(:segment)',    'Single::index/$1/$2');
