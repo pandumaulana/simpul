@@ -1,6 +1,7 @@
 import { Link, useRouterState } from '@tanstack/react-router'
 import { useAuthStore } from '@/stores'
 import { authApi } from '@/api'
+import { usePendingCount } from '@/hooks/usePendingCount'
 
 interface NavGroup {
   label: string
@@ -32,6 +33,7 @@ const navGroups: NavGroup[] = [
       { to: '/users', icon: '👥', label: 'User' },
       { to: '/iklan', icon: '📢', label: 'Iklan' },
       { to: '/reports', icon: '📊', label: 'Laporan' },
+      { to: '/activity-log', icon: '📋', label: 'Audit Log' },
     ],
   },
   {
@@ -46,6 +48,7 @@ export function LabelPanel() {
   const { clearUser } = useAuthStore()
   const router = useRouterState()
   const currentPath = router.location.pathname
+  const pendingCount = usePendingCount()
 
   const handleLogout = async () => {
     await authApi.logout().catch(() => {})
@@ -101,6 +104,22 @@ export function LabelPanel() {
                 >
                   <span>{item.icon}</span>
                   <span style={{ flex: 1 }}>{item.label}</span>
+                  {item.to === '/articles' && pendingCount > 0 && (
+                    <span
+                      style={{
+                        fontSize: 9,
+                        fontWeight: 700,
+                        background: '#e63946',
+                        color: '#fff',
+                        padding: '1px 5px',
+                        borderRadius: 8,
+                        minWidth: 16,
+                        textAlign: 'center',
+                      }}
+                    >
+                      {pendingCount > 99 ? '99+' : pendingCount}
+                    </span>
+                  )}
                   {item.soon && (
                     <span
                       style={{

@@ -66,6 +66,7 @@ interface EditorState {
   metaTitle: string
   metaDesc: string
   metaKeywords: string[]
+  scheduledAt: string
 }
 
 interface Props {
@@ -94,6 +95,7 @@ export function ArticleEditorPage({ articleId }: Props) {
     metaTitle: '',
     metaDesc: '',
     metaKeywords: [],
+    scheduledAt: '',
   })
   const [kwInput, setKwInput] = useState('')
   const [saving, setSaving] = useState(false)
@@ -143,6 +145,9 @@ export function ArticleEditorPage({ articleId }: Props) {
         metaKeywords: article.meta_keyword
           ? article.meta_keyword.split(',').map((k) => k.trim()).filter(Boolean)
           : [],
+        scheduledAt: article.scheduled_at
+          ? article.scheduled_at.slice(0, 16)
+          : '',
       })
       currentIdRef.current = article.post_id
     }
@@ -197,6 +202,7 @@ export function ArticleEditorPage({ articleId }: Props) {
     meta_title: s.metaTitle || null,
     meta_desc: s.metaDesc || null,
     meta_keyword: s.metaKeywords.length > 0 ? s.metaKeywords.join(', ') : null,
+    scheduled_at: s.scheduledAt || null,
   })
 
   const handleSave = async () => {
@@ -562,6 +568,45 @@ export function ArticleEditorPage({ articleId }: Props) {
               </div>
             </div>
           </div>
+
+          {/* Jadwal Publish */}
+          {(currentStatus === 'draft' || currentStatus === 'pending') && (
+            <div style={{ borderTop: '1px solid var(--sidebar-border)', paddingTop: 12 }}>
+              <p style={{ margin: '0 0 8px', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--sidebar-text)', fontWeight: 600 }}>
+                Jadwal Publish
+              </p>
+              <input
+                type="datetime-local"
+                value={state.scheduledAt}
+                min={new Date().toISOString().slice(0, 16)}
+                onChange={(e) => setState((s) => ({ ...s, scheduledAt: e.target.value }))}
+                style={{
+                  width: '100%',
+                  height: 32,
+                  padding: '0 8px',
+                  fontSize: 11,
+                  border: '1px solid var(--sidebar-border)',
+                  borderRadius: 6,
+                  background: 'var(--topbar-bg)',
+                  color: 'var(--sidebar-text-active)',
+                  boxSizing: 'border-box',
+                }}
+              />
+              {state.scheduledAt && (
+                <p style={{ margin: '4px 0 0', fontSize: 10, color: '#d97706' }}>
+                  Artikel akan otomatis publish pada waktu ini
+                </p>
+              )}
+              {state.scheduledAt && (
+                <button
+                  onClick={() => setState((s) => ({ ...s, scheduledAt: '' }))}
+                  style={{ marginTop: 4, fontSize: 10, color: '#dc2626', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                >
+                  × Hapus jadwal
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

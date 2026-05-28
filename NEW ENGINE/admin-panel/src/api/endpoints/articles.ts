@@ -24,6 +24,7 @@ export interface Article {
   is_featured: number
   is_indepth: number
   published_at: string | null
+  scheduled_at: string | null
   meta_title: string | null
   meta_desc: string | null
   meta_keyword: string | null
@@ -62,6 +63,7 @@ export interface ArticlePayload {
   meta_keyword?: string | null
   type?: string
   status?: string
+  scheduled_at?: string | null
 }
 
 export const articlesApi = {

@@ -31,6 +31,19 @@ class ContentController extends ResourceController
         return $this->respond($model->listBySite($siteId, $filters));
     }
 
+    public function pendingCount(): ResponseInterface
+    {
+        $siteId = $this->authSiteId();
+        $count  = \Config\Database::connect()
+            ->table('posts')
+            ->where('site_id', $siteId)
+            ->where('status', 'pending')
+            ->where('deleted_at IS NULL')
+            ->countAllResults();
+
+        return $this->respond(['count' => $count]);
+    }
+
     public function show($id = null): ResponseInterface
     {
         $siteId = $this->authSiteId();

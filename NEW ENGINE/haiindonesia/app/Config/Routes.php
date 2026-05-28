@@ -25,6 +25,7 @@ $routes->group('admin', ['filter' => 'jwt'], static function ($routes) {
     // Content
     $routes->get('content',                    'Api\Admin\ContentController::index');
     $routes->post('content',                   'Api\Admin\ContentController::create');
+    $routes->get('content/pending-count',      'Api\Admin\ContentController::pendingCount');
     $routes->get('content/(:num)',             'Api\Admin\ContentController::show/$1');
     $routes->put('content/(:num)',             'Api\Admin\ContentController::update/$1');
     $routes->delete('content/(:num)',          'Api\Admin\ContentController::delete/$1');
@@ -70,12 +71,16 @@ $routes->group('admin', ['filter' => 'jwt'], static function ($routes) {
     $routes->delete('sites/(:num)',    'Api\Admin\SitesController::delete/$1');
     $routes->post('sites/upload-logo', 'Api\Admin\SitesController::uploadLogo');
 
+    // Activity Log
+    $routes->get('activity-log', 'Api\Admin\ActivityLogController::index');
+
     // User & Dashboard
     $routes->get('me',        'Api\Admin\MeController::show');
     $routes->get('dashboard', 'Api\Admin\DashboardController::index');
 });
 
-$routes->get('queue/process', 'Api\Queue\ProcessController::run');
+$routes->get('queue/process',             'Api\Queue\ProcessController::run');
+$routes->get('cron/publish-scheduled',   'Api\Cron\PublishController::run');
 
 // ── Site Frontend ─────────────────────────────────────────────
 $routes->get('/',            'Home::index');
