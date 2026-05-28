@@ -88,6 +88,14 @@ $routes->group('admin', ['filter' => 'jwt'], static function ($routes) {
 $routes->get('queue/process',             'Api\Queue\ProcessController::run');
 $routes->get('cron/publish-scheduled',   'Api\Cron\PublishController::run');
 
+// ── Public API v1 (no auth, CORS-enabled) ────────────────────────────────
+$routes->options('api/v1/(:any)', static function () { return ''; });
+$routes->get('api/v1/posts',            'Api\Public\PostsController::index');
+$routes->get('api/v1/posts/(:segment)', 'Api\Public\PostsController::show/$1');
+$routes->get('api/v1/categories',       'Api\Public\TaxonomyController::categories');
+$routes->get('api/v1/tags',             'Api\Public\TaxonomyController::tags');
+$routes->get('api/v1/search',           'Api\Public\TaxonomyController::search');
+
 // ── Site Frontend ─────────────────────────────────────────────
 $routes->get('/',            'Home::index');
 $routes->get('search',       'Search::index');
