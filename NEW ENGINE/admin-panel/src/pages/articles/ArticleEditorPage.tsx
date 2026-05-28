@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Editor as TinyEditor } from '@tinymce/tinymce-react'
-import { articlesApi, categoriesApi, mediaApi, type Media } from '@/api'
+import { articlesApi, categoriesApi, mediaApi, aiApi, tagsApi, type Media } from '@/api'
 import type { ArticlePayload } from '@/api'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { TagInput } from '@/components/shared/TagInput'
@@ -104,6 +104,9 @@ export function ArticleEditorPage({ articleId }: Props) {
   const [imageUploading, setImageUploading] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [mediaPage, setMediaPage] = useState(1)
+  const [aiLoading, setAiLoading] = useState<'tags' | 'keywords' | 'summarize' | null>(null)
+  const [aiError, setAiError] = useState<string | null>(null)
+  const [aiTagSuggestions, setAiTagSuggestions] = useState<string[]>([])
   const autoSaveRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const currentIdRef = useRef<number | null>(null)
   const stateRef = useRef(state)
@@ -239,6 +242,26 @@ export function ArticleEditorPage({ articleId }: Props) {
       setState(s => ({ ...s, image: uploaded.filepath }))
     } finally {
       setImageUploading(false)
+    }
+  }
+
+  const runAi = async (action: 'tags' | 'keywords' | 'summarize') => {
+    setAiLoading(action)
+    setAiError(null)
+    try {
+      const result = await aiApi.generate({ action, title: state.title, content: state.content })
+      if (action === 'summarize') {
+        setState((s) => ({ ...s, excerpt: result as string }))
+      } else if (action === 'tags') {
+        setAiTagSuggestions(result as string[])
+      } else {
+        const kws = result as string[]
+        setState((s) => ({ ...s, metaKeywords: [...new Set([...s.metaKeywords, ...kws])] }))
+      }
+    } catch {
+      setAiError(`Gagal generate ${action === 'tags' ? 'tag' : action === 'keywords' ? 'keyword' : 'ringkasan'} — cek konfigurasi AI di .env`)
+    } finally {
+      setAiLoading(null)
     }
   }
 
@@ -393,10 +416,65 @@ export function ArticleEditorPage({ articleId }: Props) {
 
           {/* Tag */}
           <div>
-            <Label style={sidebarLabel}>Tag</Label>
-            <div style={{ marginTop: 4 }}>
-              <TagInput value={state.tagIds} onChange={(ids) => setState((s) => ({ ...s, tagIds: ids }))} />
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+              <Label style={sidebarLabel}>Tag</Label>
+              <button
+                onClick={() => runAi('tags')}
+                disabled={aiLoading === 'tags' || !state.title}
+                title={!state.title ? 'Isi judul dulu' : 'Generate tag otomatis dengan AI'}
+                style={{
+                  fontSize: 10, padding: '2px 6px', border: '1px solid var(--sidebar-border)',
+                  borderRadius: 10, cursor: 'pointer', background: 'transparent',
+                  color: aiLoading === 'tags' ? 'var(--sidebar-text)' : '#7c3aed',
+                  opacity: !state.title ? 0.4 : 1,
+                }}
+              >
+                {aiLoading === 'tags' ? '...' : '✨ AI'}
+              </button>
             </div>
+            <TagInput value={state.tagIds} onChange={(ids) => setState((s) => ({ ...s, tagIds: ids }))} />
+            {aiTagSuggestions.length > 0 && (
+              <div style={{ marginTop: 6 }}>
+                <p style={{ margin: '0 0 4px', fontSize: 10, color: 'var(--sidebar-text)' }}>Saran AI (klik untuk tambah):</p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                  {aiTagSuggestions.map((name) => (
+                    <button
+                      key={name}
+                      onClick={async () => {
+                        const all = await tagsApi.list(name)
+                        const existing = all.find((t) => t.name.toLowerCase() === name.toLowerCase())
+                        let tagId: number
+                        if (existing) {
+                          tagId = existing.tag_id
+                        } else {
+                          const created = await tagsApi.create({ name })
+                          tagId = created.tag_id
+                        }
+                        setState((s) => ({
+                          ...s,
+                          tagIds: s.tagIds.includes(tagId) ? s.tagIds : [...s.tagIds, tagId],
+                        }))
+                        setAiTagSuggestions((prev) => prev.filter((n) => n !== name))
+                      }}
+                      style={{
+                        fontSize: 10, padding: '2px 7px',
+                        border: '1px solid #7c3aed44',
+                        borderRadius: 10, cursor: 'pointer',
+                        background: '#7c3aed11', color: '#7c3aed',
+                      }}
+                    >
+                      + {name}
+                    </button>
+                  ))}
+                  <button
+                    onClick={() => setAiTagSuggestions([])}
+                    style={{ fontSize: 10, padding: '2px 6px', border: 'none', background: 'none', color: 'var(--sidebar-text)', cursor: 'pointer' }}
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Penempatan artikel */}
@@ -483,6 +561,34 @@ export function ArticleEditorPage({ articleId }: Props) {
             </div>
           </div>
 
+          {/* Excerpt */}
+          <div style={{ borderTop: '1px solid var(--sidebar-border)', paddingTop: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+              <p style={{ margin: 0, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--sidebar-text)', fontWeight: 600 }}>
+                Excerpt
+              </p>
+              <button
+                onClick={() => runAi('summarize')}
+                disabled={aiLoading === 'summarize' || (!state.title && !state.content)}
+                title="Ringkas artikel otomatis dengan AI"
+                style={{
+                  fontSize: 10, padding: '2px 6px', border: '1px solid var(--sidebar-border)',
+                  borderRadius: 10, cursor: 'pointer', background: 'transparent',
+                  color: aiLoading === 'summarize' ? 'var(--sidebar-text)' : '#7c3aed',
+                  opacity: (!state.title && !state.content) ? 0.4 : 1,
+                }}
+              >
+                {aiLoading === 'summarize' ? '...' : '✨ Ringkas'}
+              </button>
+            </div>
+            <Textarea
+              value={state.excerpt}
+              onChange={(e) => setState((s) => ({ ...s, excerpt: e.target.value }))}
+              placeholder="Ringkasan singkat artikel untuk preview dan SEO..."
+              style={{ fontSize: 12, minHeight: 72, resize: 'vertical' }}
+            />
+          </div>
+
           {/* SEO */}
           <div style={{ borderTop: '1px solid var(--sidebar-border)', paddingTop: 12 }}>
             <p style={{ margin: '0 0 8px', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--sidebar-text)', fontWeight: 600 }}>
@@ -508,12 +614,25 @@ export function ArticleEditorPage({ articleId }: Props) {
                 />
               </div>
               <div>
-                <Label style={{ fontSize: 11, color: 'var(--sidebar-text)' }}>
-                  Long Tail Keywords
-                  <span style={{ color: 'var(--sidebar-text)', fontWeight: 400, marginLeft: 4, fontSize: 10 }}>
-                    (meta keyword saja)
-                  </span>
-                </Label>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+                  <Label style={{ fontSize: 11, color: 'var(--sidebar-text)' }}>
+                    Long Tail Keywords
+                    <span style={{ fontWeight: 400, marginLeft: 4, fontSize: 10 }}>(meta)</span>
+                  </Label>
+                  <button
+                    onClick={() => runAi('keywords')}
+                    disabled={aiLoading === 'keywords' || !state.title}
+                    title={!state.title ? 'Isi judul dulu' : 'Generate keyword SEO dengan AI'}
+                    style={{
+                      fontSize: 10, padding: '2px 6px', border: '1px solid var(--sidebar-border)',
+                      borderRadius: 10, cursor: 'pointer', background: 'transparent',
+                      color: aiLoading === 'keywords' ? 'var(--sidebar-text)' : '#7c3aed',
+                      opacity: !state.title ? 0.4 : 1,
+                    }}
+                  >
+                    {aiLoading === 'keywords' ? '...' : '✨ AI'}
+                  </button>
+                </div>
                 {state.metaKeywords.length > 0 && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4, marginBottom: 4 }}>
                     {state.metaKeywords.map((kw, i) => (
@@ -568,6 +687,16 @@ export function ArticleEditorPage({ articleId }: Props) {
               </div>
             </div>
           </div>
+
+          {/* AI error */}
+          {aiError && (
+            <div style={{ borderTop: '1px solid var(--sidebar-border)', paddingTop: 10 }}>
+              <p style={{ margin: 0, fontSize: 11, color: '#dc2626', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                <span>⚠ {aiError}</span>
+                <button onClick={() => setAiError(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, color: '#dc2626', padding: 0, lineHeight: 1 }}>×</button>
+              </p>
+            </div>
+          )}
 
           {/* Jadwal Publish */}
           {(currentStatus === 'draft' || currentStatus === 'pending') && (

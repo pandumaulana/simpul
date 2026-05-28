@@ -74,6 +74,9 @@ $routes->group('admin', ['filter' => 'jwt'], static function ($routes) {
     // Activity Log
     $routes->get('activity-log', 'Api\Admin\ActivityLogController::index');
 
+    // AI Assist
+    $routes->post('ai/assist', 'Api\Admin\AiAssistController::generate');
+
     // User & Dashboard
     $routes->get('me',        'Api\Admin\MeController::show');
     $routes->get('dashboard', 'Api\Admin\DashboardController::index');
