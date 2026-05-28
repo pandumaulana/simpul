@@ -58,6 +58,17 @@ class PublishController extends Controller
                 'post_id' => (int) $post['post_id'],
             ]);
 
+            $site = $db->table('sites')->select('site_domain')
+                ->where('site_id', $post['site_id'])->get()->getRowArray();
+
+            if ($site && ! empty($post['slug'])) {
+                $jobs->enqueue('notify_google', [
+                    'domain' => $site['site_domain'],
+                    'slug'   => $post['slug'],
+                    'type'   => 'URL_UPDATED',
+                ]);
+            }
+
             $published++;
         }
 

@@ -3,6 +3,7 @@
 namespace App\Controllers\Api\Queue;
 
 use App\Libraries\FlatCache;
+use App\Libraries\GoogleIndexingService;
 use App\Models\JobModel;
 use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\RESTful\ResourceController;
@@ -52,8 +53,9 @@ class ProcessController extends ResourceController
                 (int) $payload['post_id'],
                 $flatCache
             ),
-            'resize_image' => $this->handleResizeImage($payload),
-            default        => throw new \RuntimeException("Unknown job type: {$job['type']}"),
+            'notify_google' => $this->handleNotifyGoogle($payload),
+            'resize_image'  => $this->handleResizeImage($payload),
+            default         => throw new \RuntimeException("Unknown job type: {$job['type']}"),
         };
     }
 
@@ -61,6 +63,31 @@ class ProcessController extends ResourceController
     {
         $flatCache->generatePost($siteId, $postId);
         $flatCache->generateHome($siteId);
+    }
+
+    private function handleNotifyGoogle(array $payload): void
+    {
+        $keyFile = env('GOOGLE_INDEXING_KEY_FILE', '');
+        if (! $keyFile || ! file_exists($keyFile)) {
+            // Key not configured — skip silently (not an error)
+            log_message('info', '[GoogleIndexing] Key file not configured, skipping.');
+            return;
+        }
+
+        $domain = $payload['domain'] ?? '';
+        $slug   = $payload['slug']   ?? '';
+        $type   = $payload['type']   ?? 'URL_UPDATED';
+
+        if (! $domain || ! $slug) {
+            throw new \RuntimeException('notify_google payload missing domain or slug');
+        }
+
+        $url = 'https://' . rtrim($domain, '/') . '/' . ltrim($slug, '/');
+
+        $service = new GoogleIndexingService();
+        $service->notify($url, $type);
+
+        log_message('info', "[GoogleIndexing] Notified: {$url} ({$type})");
     }
 
     private function handleResizeImage(array $payload): void

@@ -112,6 +112,12 @@ class ContentController extends ResourceController
             $model->update($postId, ['tag_list' => $this->buildTagList($postId)]);
         }
 
+        if ($reqStatus === 'publish') {
+            $jobs = new JobModel();
+            $jobs->enqueue('regenerate_json', ['site_id' => $siteId, 'post_id' => $postId]);
+            $this->enqueueGoogleNotify($jobs, $siteId, $slug);
+        }
+
         return $this->respond(array_merge($data, ['post_id' => $postId]), 201);
     }
 
@@ -198,6 +204,22 @@ class ContentController extends ResourceController
         return implode(', ', array_column($rows, 'name'));
     }
 
+    private function enqueueGoogleNotify(JobModel $jobs, int $siteId, string $slug): void
+    {
+        $site = \Config\Database::connect()->table('sites')
+            ->select('site_domain')
+            ->where('site_id', $siteId)
+            ->get()->getRowArray();
+
+        if ($site && $slug) {
+            $jobs->enqueue('notify_google', [
+                'domain' => $site['site_domain'],
+                'slug'   => $slug,
+                'type'   => 'URL_UPDATED',
+            ]);
+        }
+    }
+
     public function delete($id = null): ResponseInterface
     {
         $siteId = $this->authSiteId();
@@ -274,8 +296,10 @@ class ContentController extends ResourceController
         $model->update($id, $update);
 
         if ($toStatus === 'publish') {
-            $jobs = new JobModel();
+            $jobs   = new JobModel();
+            $postNow = $model->find($id);
             $jobs->enqueue('regenerate_json', ['site_id' => $siteId, 'post_id' => (int) $id]);
+            $this->enqueueGoogleNotify($jobs, $siteId, $postNow['slug'] ?? '');
         }
 
         $log = new ActivityLogModel();
