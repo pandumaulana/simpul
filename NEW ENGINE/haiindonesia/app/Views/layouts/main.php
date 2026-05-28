@@ -58,6 +58,22 @@
 
 <?= $this->include('partials/offcanvas') ?>
 
+<!-- Search overlay (mobile + keyboard shortcut) -->
+<div class="search-overlay" data-search-overlay aria-hidden="true" role="search">
+    <div class="search-overlay-head">
+        <div class="search-inline" style="flex:1;">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="searchOverlayInput" placeholder="Cari berita…" aria-label="Cari">
+        </div>
+        <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+    </div>
+    <div class="search-overlay-body">
+        <p class="search-suggest" style="color:var(--bs-secondary-color);font-size:.875rem;">Ketik kata kunci dan tekan Enter untuk mencari</p>
+    </div>
+</div>
+
 <script src="/assets/js/main.js" defer></script>
 <script>
 // Network switcher

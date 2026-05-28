@@ -41,9 +41,17 @@ class Single extends BaseController
             ->orderBy('published_at', 'DESC')
             ->limit(4)->get()->getResultArray();
 
+        $popular = $db->table('posts')
+            ->where('site_id', $this->site['site_id'])
+            ->where('status', 'publish')
+            ->where('deleted_at IS NULL')
+            ->orderBy('view_count', 'DESC')
+            ->limit(5)->get()->getResultArray();
+
         return $this->render('single', [
             'post'         => $post,
             'related'      => $related,
+            'popular'      => $popular,
             'seo_title'    => $post['meta_title']   ?: $post['title'],
             'seo_desc'     => $post['meta_desc']    ?: $post['excerpt'],
             'seo_keywords' => $post['meta_keyword'] ?: null,

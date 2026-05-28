@@ -16,10 +16,10 @@ $socialLinks   = $site['social_links'] ?? [];
             <span style="font-size:20px;font-weight:800;color:var(--bs-primary);line-height:1;"><?= esc($site['site_name']) ?></span>
         </a>
 
-        <div class="search-inline d-none d-md-block" role="search" style="width:240px;flex-shrink:0;">
+        <form class="search-inline d-none d-md-block" action="/search" method="get" role="search" style="width:240px;flex-shrink:0;">
             <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="search" placeholder="Cari berita…" aria-label="Cari" data-search-open>
-        </div>
+            <input type="search" name="q" placeholder="Cari berita…" aria-label="Cari">
+        </form>
 
         <button class="icon-btn d-md-none" type="button" data-search-open aria-label="Cari">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>

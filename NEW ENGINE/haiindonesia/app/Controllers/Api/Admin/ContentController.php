@@ -91,6 +91,7 @@ class ContentController extends ResourceController
             'image_caption' => $body['image_caption'] ?? ($body['image'] ? $title : null),
             'image_credit'  => $body['image_credit'] ?? null,
             'category_id'   => $body['category_id'] ?? null,
+            'category_name' => $body['category_id'] ? (\Config\Database::connect()->table('categories')->select('name')->where('category_id', $body['category_id'])->get()->getRowArray()['name'] ?? null) : null,
             'type'         => $body['type'] ?? 'konten',
             'status'       => $reqStatus,
             'published_at' => $reqStatus === 'publish' ? date('Y-m-d H:i:s') : null,
@@ -108,6 +109,7 @@ class ContentController extends ResourceController
 
         if (! empty($body['tag_ids'])) {
             $model->syncTags($postId, $body['tag_ids']);
+            $model->update($postId, ['tag_list' => $this->buildTagList($postId)]);
         }
 
         return $this->respond(array_merge($data, ['post_id' => $postId]), 201);
@@ -152,6 +154,9 @@ class ContentController extends ResourceController
             'image_caption' => $body['image_caption'] ?? ($post['image_caption'] ?: ($body['image'] ?? $post['image'] ? ($body['title'] ?? $post['title']) : null)),
             'image_credit'  => $body['image_credit'] ?? $post['image_credit'],
             'category_id'   => $body['category_id'] ?? $post['category_id'],
+            'category_name' => isset($body['category_id'])
+                ? ($body['category_id'] ? (\Config\Database::connect()->table('categories')->select('name')->where('category_id', $body['category_id'])->get()->getRowArray()['name'] ?? null) : null)
+                : $post['category_name'],
             'status'       => $newStatus,
             'is_headline'  => isset($body['is_headline']) ? (int) $body['is_headline'] : $post['is_headline'],
             'is_featured'  => isset($body['is_featured']) ? (int) $body['is_featured'] : $post['is_featured'],
@@ -177,9 +182,20 @@ class ContentController extends ResourceController
 
         if (isset($body['tag_ids'])) {
             $model->syncTags((int) $id, $body['tag_ids']);
+            $model->update($id, ['tag_list' => $this->buildTagList((int) $id)]);
         }
 
         return $this->respond($model->find($id));
+    }
+
+    private function buildTagList(int $postId): string
+    {
+        $rows = \Config\Database::connect()->table('tags t')
+            ->join('post_tags pt', 'pt.tag_id = t.tag_id')
+            ->where('pt.post_id', $postId)
+            ->select('t.name')
+            ->get()->getResultArray();
+        return implode(', ', array_column($rows, 'name'));
     }
 
     public function delete($id = null): ResponseInterface

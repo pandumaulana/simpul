@@ -42,6 +42,13 @@ class Tag extends BaseController
             ->where('p.deleted_at IS NULL')
             ->countAllResults();
 
-        return $this->render('tag', compact('tag', 'posts', 'total', 'page', 'limit'));
+        $popular = $db->table('posts')
+            ->where('site_id', $siteId)
+            ->where('status', 'publish')
+            ->where('deleted_at IS NULL')
+            ->orderBy('view_count', 'DESC')
+            ->limit(5)->get()->getResultArray();
+
+        return $this->render('tag', compact('tag', 'posts', 'total', 'page', 'limit', 'popular'));
     }
 }

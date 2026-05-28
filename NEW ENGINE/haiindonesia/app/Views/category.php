@@ -14,41 +14,43 @@ $seo_desc  = $cat['description'] ?? '';
         </header>
 
         <?php if (!empty($posts)): ?>
-        <div class="news-grid">
+        <ul class="news-list">
             <?php foreach ($posts as $p): ?>
-            <article class="news-item">
-                <?php if (!empty($p['image'])): ?>
-                <a href="/<?= esc($cat['slug'] ?? '') ?>/<?= esc($p['slug']) ?>" class="news-thumb">
-                    <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
-                </a>
-                <?php endif ?>
-                <div class="news-body">
-                    <h3 class="news-title">
-                        <a href="/<?= esc($cat['slug'] ?? '') ?>/<?= esc($p['slug']) ?>"><?= esc($p['title']) ?></a>
-                    </h3>
-                    <?php if (!empty($p['excerpt'])): ?>
-                    <p class="news-excerpt"><?= esc($p['excerpt']) ?></p>
+            <li>
+                <div class="news-item">
+                    <?php if (!empty($p['image'])): ?>
+                    <a href="/<?= esc($cat['slug'] ?? '') ?>/<?= esc($p['slug']) ?>" class="news-thumb">
+                        <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
+                    </a>
+                    <?php else: ?>
+                    <div class="news-thumb"></div>
                     <?php endif ?>
-                    <time class="news-time" datetime="<?= esc($p['published_at'] ?? '') ?>"><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></time>
+                    <div class="news-body">
+                        <h3 class="news-title">
+                            <a href="/<?= esc($cat['slug'] ?? '') ?>/<?= esc($p['slug']) ?>"><?= esc($p['title']) ?></a>
+                        </h3>
+                        <?php if (!empty($p['excerpt'])): ?>
+                        <p class="news-excerpt"><?= esc($p['excerpt']) ?></p>
+                        <?php endif ?>
+                        <div class="news-meta">
+                            <time datetime="<?= esc($p['published_at'] ?? '') ?>"><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></time>
+                        </div>
+                    </div>
                 </div>
-            </article>
+            </li>
             <?php endforeach ?>
-        </div>
+        </ul>
 
         <?php
         $totalPages = ceil(($total ?? 0) / ($perPage ?? 12));
         if ($totalPages > 1): ?>
         <nav class="pagination" aria-label="Navigasi halaman">
             <?php if ($page > 1): ?>
-            <a href="?page=<?= $page - 1 ?>" class="page-btn" aria-label="Halaman sebelumnya">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
-            </a>
+            <a href="?page=<?= $page - 1 ?>" class="page-btn" aria-label="Sebelumnya">&#8249;</a>
             <?php endif ?>
             <span class="page-info">Halaman <?= $page ?> dari <?= $totalPages ?></span>
             <?php if ($page < $totalPages): ?>
-            <a href="?page=<?= $page + 1 ?>" class="page-btn" aria-label="Halaman berikutnya">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
-            </a>
+            <a href="?page=<?= $page + 1 ?>" class="page-btn" aria-label="Berikutnya">&#8250;</a>
             <?php endif ?>
         </nav>
         <?php endif ?>
@@ -59,5 +61,21 @@ $seo_desc  = $cat['description'] ?? '';
 
     </div>
 
-    <aside class="sidebar d-none d-lg-block"></aside>
+    <aside class="sidebar d-none d-lg-block" aria-label="Sidebar">
+        <?= $this->include('partials/ad', ['position' => 'sidebar_top']) ?>
+
+        <?php if (!empty($popular)): ?>
+        <div class="sidebar-widget">
+            <h3 class="widget-title">Terpopuler</h3>
+            <ol class="popular-list">
+                <?php foreach ($popular as $i => $p): ?>
+                <li>
+                    <span class="popular-num"><?= $i + 1 ?></span>
+                    <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>"><?= esc($p['title']) ?></a>
+                </li>
+                <?php endforeach ?>
+            </ol>
+        </div>
+        <?php endif ?>
+    </aside>
 </div>

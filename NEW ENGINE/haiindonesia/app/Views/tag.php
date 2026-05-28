@@ -10,24 +10,30 @@ $seo_desc  = '';
         </header>
 
         <?php if (!empty($posts)): ?>
-        <div class="news-grid">
+        <ul class="news-list">
             <?php foreach ($posts as $p): ?>
-            <article class="news-item">
-                <?php if (!empty($p['image'])): ?>
-                <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>" class="news-thumb">
-                    <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
-                </a>
-                <?php endif ?>
-                <div class="news-body">
-                    <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>" class="news-cat"><?= esc($p['category_name'] ?? '') ?></a>
-                    <h3 class="news-title">
-                        <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>"><?= esc($p['title']) ?></a>
-                    </h3>
-                    <time class="news-time" datetime="<?= esc($p['published_at'] ?? '') ?>"><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></time>
+            <li>
+                <div class="news-item">
+                    <?php if (!empty($p['image'])): ?>
+                    <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>" class="news-thumb">
+                        <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
+                    </a>
+                    <?php else: ?>
+                    <div class="news-thumb"></div>
+                    <?php endif ?>
+                    <div class="news-body">
+                        <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>" class="news-cat"><?= esc($p['category_name'] ?? '') ?></a>
+                        <h3 class="news-title">
+                            <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>"><?= esc($p['title']) ?></a>
+                        </h3>
+                        <div class="news-meta">
+                            <time datetime="<?= esc($p['published_at'] ?? '') ?>"><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></time>
+                        </div>
+                    </div>
                 </div>
-            </article>
+            </li>
             <?php endforeach ?>
-        </div>
+        </ul>
 
         <?php
         $totalPages = ceil($total / $limit);
@@ -44,5 +50,22 @@ $seo_desc  = '';
         <?php endif ?>
 
     </div>
-    <aside class="sidebar d-none d-lg-block"></aside>
+
+    <aside class="sidebar d-none d-lg-block" aria-label="Sidebar">
+        <?= $this->include('partials/ad', ['position' => 'sidebar_top']) ?>
+
+        <?php if (!empty($popular)): ?>
+        <div class="sidebar-widget">
+            <h3 class="widget-title">Terpopuler</h3>
+            <ol class="popular-list">
+                <?php foreach ($popular as $i => $p): ?>
+                <li>
+                    <span class="popular-num"><?= $i + 1 ?></span>
+                    <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>"><?= esc($p['title']) ?></a>
+                </li>
+                <?php endforeach ?>
+            </ol>
+        </div>
+        <?php endif ?>
+    </aside>
 </div>

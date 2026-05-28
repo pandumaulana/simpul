@@ -91,6 +91,13 @@
             document.body.style.overflow = '';
         };
 
+        // Submit overlay search on Enter
+        input?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && input.value.trim()) {
+                window.location.href = '/search?q=' + encodeURIComponent(input.value.trim());
+            }
+        });
+
         $$('[data-search-open]').forEach(b => b.addEventListener('click', open));
         $$('[data-search-close]').forEach(b => b.addEventListener('click', close));
         document.addEventListener('keydown', (e) => {
