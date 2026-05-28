@@ -1,6 +1,6 @@
 <div class="offcanvas-backdrop" data-offcanvas-backdrop aria-hidden="true"></div>
 
-<aside class="offcanvas-panel" data-offcanvas aria-hidden="true" aria-label="Menu navigasi">
+<aside class="offcanvas-kabar" data-offcanvas aria-hidden="true" aria-label="Menu navigasi">
     <div class="offcanvas-head">
         <span style="font-size:18px;font-weight:800;color:var(--bs-primary);"><?= esc($site['site_name']) ?></span>
         <button class="icon-btn" type="button" data-offcanvas-close aria-label="Tutup menu">
