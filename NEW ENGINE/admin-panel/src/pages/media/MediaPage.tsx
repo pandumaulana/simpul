@@ -12,18 +12,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 const MAX_SIZE_MB = 10
 
-function getThumbUrl(media: Media): string | null {
+function getThumbUrl(media: Media): string {
+  const base = import.meta.env.VITE_STORAGE_URL ?? '/storage'
   try {
-    const sizes = JSON.parse(media.sizes ?? '{}')
-    const base = import.meta.env.VITE_STORAGE_URL ?? '/storage'
-    return sizes.thumb
-      ? `${base}/${sizes.thumb}`
-      : sizes.original
-      ? `${base}/${sizes.original}`
-      : null
-  } catch {
-    return null
-  }
+    if (media.sizes) {
+      const sizes = JSON.parse(media.sizes)
+      if (sizes.thumb) return `${base}/${sizes.thumb}`
+      if (sizes.original) return `${base}/${sizes.original}`
+    }
+  } catch {}
+  return `${base}/${media.filepath}`
 }
 
 function formatBytes(bytes: number) {
@@ -179,9 +177,7 @@ export function MediaPage() {
                 padding: 16,
               }}
             >
-              {mediaList.map((item) => {
-                const thumb = getThumbUrl(item)
-                return (
+              {mediaList.map((item) => (
                   <div
                     key={item.media_id}
                     style={{
@@ -200,31 +196,22 @@ export function MediaPage() {
                         background: '#e2e8f0',
                       }}
                     >
-                      {thumb ? (
-                        <img
-                          src={thumb}
-                          alt={item.alt_text ?? item.filename}
-                          style={{
-                            position: 'absolute',
-                            inset: 0,
-                            width: '100%',
-                            height: '100%',
-                            objectFit: 'cover',
-                          }}
-                        />
-                      ) : (
-                        <span
-                          style={{
-                            position: 'absolute',
-                            top: '50%',
-                            left: '50%',
-                            transform: 'translate(-50%, -50%)',
-                            fontSize: 28,
-                          }}
-                        >
-                          🖼
-                        </span>
-                      )}
+                      <img
+                        src={getThumbUrl(item)}
+                        alt={item.alt_text ?? item.filename}
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                        }}
+                        onError={(e) => {
+                          const t = e.target as HTMLImageElement
+                          t.style.display = 'none'
+                          t.parentElement!.innerHTML = '<span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:28px">🖼</span>'
+                        }}
+                      />
                     </div>
 
                     {/* Info */}
@@ -279,8 +266,7 @@ export function MediaPage() {
                       </div>
                     </div>
                   </div>
-                )
-              })}
+              ))}
             </div>
           )}
 

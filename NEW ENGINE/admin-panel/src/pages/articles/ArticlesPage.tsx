@@ -94,19 +94,31 @@ export function ArticlesPage() {
       key: 'title',
       header: 'Judul',
       render: (row) => (
-        <div>
-          <Link
-            to="/articles/$articleId/edit"
-            params={{ articleId: String(row.post_id) }}
-            style={{ textDecoration: 'none', color: 'var(--sidebar-text-active)', fontWeight: 500 }}
-          >
-            {row.title}
-          </Link>
-          {row.category_name && (
-            <div style={{ fontSize: 11, color: 'var(--sidebar-text)', marginTop: 2 }}>
-              {row.category_name}
-            </div>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+          {row.image ? (
+            <img
+              src={`${import.meta.env.VITE_STORAGE_URL ?? '/storage'}/${row.image}`}
+              alt=""
+              style={{ width: 56, height: 40, objectFit: 'cover', borderRadius: 4, flexShrink: 0, background: '#e2e8f0' }}
+              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
+            />
+          ) : (
+            <div style={{ width: 56, height: 40, borderRadius: 4, background: '#e2e8f0', flexShrink: 0 }} />
           )}
+          <div>
+            <Link
+              to="/articles/$articleId/edit"
+              params={{ articleId: String(row.post_id) }}
+              style={{ textDecoration: 'none', color: 'var(--sidebar-text-active)', fontWeight: 500 }}
+            >
+              {row.title}
+            </Link>
+            {row.category_name && (
+              <div style={{ fontSize: 11, color: 'var(--sidebar-text)', marginTop: 2 }}>
+                {row.category_name}
+              </div>
+            )}
+          </div>
         </div>
       ),
     },
