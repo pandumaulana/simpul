@@ -65,6 +65,57 @@ class DashboardController extends ResourceController
             ->get()
             ->getResultArray();
 
+        // Publish trend: articles published per day for last 30 days
+        $trendStart = date('Y-m-d', strtotime('-29 days'));
+        $trendRows  = $db->table('posts')
+            ->select('DATE(published_at) AS day, COUNT(*) AS count')
+            ->where('site_id', $siteId)
+            ->where('deleted_at IS NULL')
+            ->where('status', 'publish')
+            ->where('published_at >=', $trendStart . ' 00:00:00')
+            ->groupBy('DATE(published_at)')
+            ->orderBy('day', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        // Build a full 30-day array (fill missing days with 0)
+        $trendMap = array_column($trendRows, 'count', 'day');
+        $trend = [];
+        for ($i = 29; $i >= 0; $i--) {
+            $day = date('Y-m-d', strtotime("-{$i} days"));
+            $trend[] = [
+                'day'   => date('d/m', strtotime($day)),
+                'count' => (int) ($trendMap[$day] ?? 0),
+            ];
+        }
+
+        // Status distribution for donut chart
+        $archiveCount = (int) ($counts['archive'] ?? 0);
+        $statusDist   = [
+            ['name' => 'Draft',   'value' => $draft],
+            ['name' => 'Pending', 'value' => $pending],
+            ['name' => 'Publish', 'value' => (int) ($counts['publish'] ?? 0)],
+            ['name' => 'Archive', 'value' => $archiveCount],
+        ];
+
+        // Top 5 categories by published article count
+        $topCategories = $db->table('posts p')
+            ->select('c.name AS category, COUNT(*) AS count')
+            ->join('categories c', 'c.category_id = p.category_id', 'inner')
+            ->where('p.site_id', $siteId)
+            ->where('p.deleted_at IS NULL')
+            ->where('p.status', 'publish')
+            ->groupBy('p.category_id')
+            ->orderBy('count', 'DESC')
+            ->limit(5)
+            ->get()
+            ->getResultArray();
+
+        $topCategories = array_map(fn($r) => [
+            'category' => $r['category'],
+            'count'    => (int) $r['count'],
+        ], $topCategories);
+
         return $this->respond([
             'stats' => [
                 'total'                => $total,
@@ -74,6 +125,9 @@ class DashboardController extends ResourceController
             ],
             'recent_articles' => $recentArticles,
             'recent_media'    => $recentMedia,
+            'publish_trend'   => $trend,
+            'status_dist'     => $statusDist,
+            'top_categories'  => $topCategories,
         ]);
     }
 }

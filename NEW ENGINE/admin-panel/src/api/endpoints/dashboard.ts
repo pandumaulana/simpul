@@ -21,10 +21,28 @@ export interface RecentMedia {
   sizes: string
 }
 
+export interface TrendPoint {
+  day: string
+  count: number
+}
+
+export interface StatusDistPoint {
+  name: string
+  value: number
+}
+
+export interface TopCategory {
+  category: string
+  count: number
+}
+
 export interface DashboardData {
   stats: DashboardStats
   recent_articles: RecentArticle[]
   recent_media: RecentMedia[]
+  publish_trend: TrendPoint[]
+  status_dist: StatusDistPoint[]
+  top_categories: TopCategory[]
 }
 
 export const dashboardApi = {
