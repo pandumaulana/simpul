@@ -44,6 +44,14 @@ $routes->group('admin', ['filter' => 'jwt'], static function ($routes) {
     $routes->delete('users/(:num)',              'Api\Admin\UserController::delete/$1');
     $routes->post('users/(:num)/reset-password', 'Api\Admin\UserController::resetPassword/$1');
 
+    // Reports
+    $routes->get('reports/by-site',     'Api\Admin\ReportsController::bySite');
+    $routes->get('reports/by-author',   'Api\Admin\ReportsController::byAuthor');
+    $routes->get('reports/by-editor',   'Api\Admin\ReportsController::byEditor');
+    $routes->get('reports/by-content',  'Api\Admin\ReportsController::byContent');
+    $routes->get('reports/by-category', 'Api\Admin\ReportsController::byCategory');
+    $routes->get('reports/export',      'Api\Admin\ReportsController::export');
+
     // Ads
     $routes->get('ads',                    'Api\Admin\AdsController::index');
     $routes->post('ads',                   'Api\Admin\AdsController::create');

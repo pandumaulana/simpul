@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { ComingSoon } from '@/components/shared/ComingSoon'
+import { ReportsPage } from '@/pages/reports/ReportsPage'
 
 export const Route = createFileRoute('/_auth/reports')({
-  component: () => <ComingSoon title="Laporan" />,
+  component: ReportsPage,
 })

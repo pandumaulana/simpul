@@ -31,7 +31,7 @@ const navGroups: NavGroup[] = [
     items: [
       { to: '/users', icon: '👥', label: 'User' },
       { to: '/iklan', icon: '📢', label: 'Iklan' },
-      { to: '/reports', icon: '📊', label: 'Laporan', soon: true },
+      { to: '/reports', icon: '📊', label: 'Laporan' },
     ],
   },
 ]
