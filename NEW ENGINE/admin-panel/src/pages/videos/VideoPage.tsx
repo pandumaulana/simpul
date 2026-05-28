@@ -31,7 +31,7 @@ export function VideoPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ['videos', page, search, statusFilter],
-    queryFn: () => articlesApi.list({ page, q: search || undefined, status: statusFilter || undefined, type: 'video' } as any),
+    queryFn: () => articlesApi.list({ page, q: search || undefined, status: statusFilter || undefined, type: 'video' }),
   })
 
   const deleteMutation = useMutation({

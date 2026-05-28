@@ -31,7 +31,7 @@ export function EpaperPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ['epaper', page, search, statusFilter],
-    queryFn: () => articlesApi.list({ page, q: search || undefined, status: statusFilter || undefined, type: 'epaper' } as any),
+    queryFn: () => articlesApi.list({ page, q: search || undefined, status: statusFilter || undefined, type: 'epaper' }),
   })
 
   const deleteMutation = useMutation({

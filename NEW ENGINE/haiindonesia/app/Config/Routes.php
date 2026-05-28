@@ -97,6 +97,8 @@ $routes->group('admin', ['filter' => 'jwt'], static function ($routes) {
 
 $routes->get('queue/process',             'Api\Queue\ProcessController::run');
 $routes->get('cron/publish-scheduled',   'Api\Cron\PublishController::run');
+$routes->get('cron/force-generate',      'Api\Cron\RegenerateController::run');
+$routes->get('cron/cleanup-logs',        'Api\Cron\CleanupController::run');
 
 // ── Public API v1 (no auth, CORS-enabled) ────────────────────────────────
 $routes->options('api/v1/(:any)', static function () { return ''; });

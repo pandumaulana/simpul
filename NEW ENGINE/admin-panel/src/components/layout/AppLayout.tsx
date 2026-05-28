@@ -3,9 +3,11 @@ import { useUIStore } from '@/stores'
 import { IconBar } from './IconBar'
 import { LabelPanel } from './LabelPanel'
 import { ThemeToggle } from './ThemeToggle'
+import { usePendingToast } from '@/hooks/usePendingToast'
 
 export function AppLayout() {
   const { sidebarCollapsed } = useUIStore()
+  usePendingToast()
 
   return (
     <div

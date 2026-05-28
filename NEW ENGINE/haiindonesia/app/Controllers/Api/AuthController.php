@@ -14,6 +14,17 @@ class AuthController extends ResourceController
 
     public function login(): ResponseInterface
     {
+        // Rate limit: 5 attempts per IP per 15 minutes
+        $throttler = \Config\Services::throttler();
+        $ip        = $this->request->getIPAddress();
+        if (! $throttler->check('login_' . $ip, 5, MINUTE * 15)) {
+            $wait = $throttler->getTokentime();
+            return $this->respond([
+                'error'      => 'too_many_attempts',
+                'retry_after' => $wait,
+            ], 429);
+        }
+
         $body  = $this->request->getJSON(true) ?? [];
         $email = trim($body['email'] ?? '');
         $pass  = $body['password'] ?? '';
@@ -28,6 +39,9 @@ class AuthController extends ResourceController
         if (! $user || ! password_verify($pass, $user['password'])) {
             return $this->respond(['error' => 'invalid_credentials'], 401);
         }
+
+        // Reset throttle on successful login
+        $throttler->check('login_success_' . $ip, 1, SECOND);
 
         $siteIds = $userModel->getSiteIds((int) $user['user_id']);
         $jwt     = new JwtHelper();

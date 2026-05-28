@@ -30,7 +30,7 @@ export function GalleryPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ['gallery', page, search, statusFilter],
-    queryFn: () => articlesApi.list({ page, q: search || undefined, status: statusFilter || undefined, type: 'gallery' } as any),
+    queryFn: () => articlesApi.list({ page, q: search || undefined, status: statusFilter || undefined, type: 'gallery' }),
   })
 
   const deleteMutation = useMutation({

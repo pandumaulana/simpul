@@ -44,6 +44,7 @@ export interface ArticleListParams {
   status?: string
   category_id?: number
   q?: string
+  type?: string
 }
 
 export interface ArticlePayload {

@@ -24,7 +24,7 @@ export function PagesPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ['pages', page, search, statusFilter],
-    queryFn: () => articlesApi.list({ page, q: search || undefined, status: statusFilter || undefined, type: 'halaman' } as any),
+    queryFn: () => articlesApi.list({ page, q: search || undefined, status: statusFilter || undefined, type: 'halaman' }),
   })
 
   const deleteMutation = useMutation({
