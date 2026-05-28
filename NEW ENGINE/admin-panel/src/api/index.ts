@@ -11,3 +11,5 @@ export type { Article, ArticleListResponse, ArticleListParams, ArticlePayload } 
 export type { Category, CategoryPayload } from './endpoints/categories'
 export type { Tag, TagPayload } from './endpoints/tags'
 export type { Media, MediaListResponse, MediaUpdatePayload } from './endpoints/media'
+export { usersApi } from './endpoints/users'
+export type { User, UserPayload, UserListParams } from './endpoints/users'

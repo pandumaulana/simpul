@@ -13,7 +13,6 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthVideosRouteImport } from './routes/_auth/videos'
-import { Route as AuthUsersRouteImport } from './routes/_auth/users'
 import { Route as AuthTagsRouteImport } from './routes/_auth/tags'
 import { Route as AuthReportsRouteImport } from './routes/_auth/reports'
 import { Route as AuthPagesRouteImport } from './routes/_auth/pages'
@@ -23,8 +22,11 @@ import { Route as AuthEpaperRouteImport } from './routes/_auth/epaper'
 import { Route as AuthDashboardRouteImport } from './routes/_auth/dashboard'
 import { Route as AuthCategoriesRouteImport } from './routes/_auth/categories'
 import { Route as AuthAdsRouteImport } from './routes/_auth/ads'
+import { Route as AuthUsersIndexRouteImport } from './routes/_auth/users/index'
 import { Route as AuthArticlesIndexRouteImport } from './routes/_auth/articles/index'
+import { Route as AuthUsersNewRouteImport } from './routes/_auth/users/new'
 import { Route as AuthArticlesNewRouteImport } from './routes/_auth/articles/new'
+import { Route as AuthUsersUserIdEditRouteImport } from './routes/_auth/users/$userId/edit'
 import { Route as AuthArticlesArticleIdEditRouteImport } from './routes/_auth/articles/$articleId/edit'
 
 const LoginRoute = LoginRouteImport.update({
@@ -44,11 +46,6 @@ const IndexRoute = IndexRouteImport.update({
 const AuthVideosRoute = AuthVideosRouteImport.update({
   id: '/videos',
   path: '/videos',
-  getParentRoute: () => AuthRoute,
-} as any)
-const AuthUsersRoute = AuthUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthTagsRoute = AuthTagsRouteImport.update({
@@ -96,14 +93,29 @@ const AuthAdsRoute = AuthAdsRouteImport.update({
   path: '/ads',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthUsersIndexRoute = AuthUsersIndexRouteImport.update({
+  id: '/users/',
+  path: '/users/',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthArticlesIndexRoute = AuthArticlesIndexRouteImport.update({
   id: '/articles/',
   path: '/articles/',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthUsersNewRoute = AuthUsersNewRouteImport.update({
+  id: '/users/new',
+  path: '/users/new',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthArticlesNewRoute = AuthArticlesNewRouteImport.update({
   id: '/articles/new',
   path: '/articles/new',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthUsersUserIdEditRoute = AuthUsersUserIdEditRouteImport.update({
+  id: '/users/$userId/edit',
+  path: '/users/$userId/edit',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthArticlesArticleIdEditRoute =
@@ -125,11 +137,13 @@ export interface FileRoutesByFullPath {
   '/pages': typeof AuthPagesRoute
   '/reports': typeof AuthReportsRoute
   '/tags': typeof AuthTagsRoute
-  '/users': typeof AuthUsersRoute
   '/videos': typeof AuthVideosRoute
   '/articles/new': typeof AuthArticlesNewRoute
+  '/users/new': typeof AuthUsersNewRoute
   '/articles/': typeof AuthArticlesIndexRoute
+  '/users/': typeof AuthUsersIndexRoute
   '/articles/$articleId/edit': typeof AuthArticlesArticleIdEditRoute
+  '/users/$userId/edit': typeof AuthUsersUserIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -143,11 +157,13 @@ export interface FileRoutesByTo {
   '/pages': typeof AuthPagesRoute
   '/reports': typeof AuthReportsRoute
   '/tags': typeof AuthTagsRoute
-  '/users': typeof AuthUsersRoute
   '/videos': typeof AuthVideosRoute
   '/articles/new': typeof AuthArticlesNewRoute
+  '/users/new': typeof AuthUsersNewRoute
   '/articles': typeof AuthArticlesIndexRoute
+  '/users': typeof AuthUsersIndexRoute
   '/articles/$articleId/edit': typeof AuthArticlesArticleIdEditRoute
+  '/users/$userId/edit': typeof AuthUsersUserIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -163,11 +179,13 @@ export interface FileRoutesById {
   '/_auth/pages': typeof AuthPagesRoute
   '/_auth/reports': typeof AuthReportsRoute
   '/_auth/tags': typeof AuthTagsRoute
-  '/_auth/users': typeof AuthUsersRoute
   '/_auth/videos': typeof AuthVideosRoute
   '/_auth/articles/new': typeof AuthArticlesNewRoute
+  '/_auth/users/new': typeof AuthUsersNewRoute
   '/_auth/articles/': typeof AuthArticlesIndexRoute
+  '/_auth/users/': typeof AuthUsersIndexRoute
   '/_auth/articles/$articleId/edit': typeof AuthArticlesArticleIdEditRoute
+  '/_auth/users/$userId/edit': typeof AuthUsersUserIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -183,11 +201,13 @@ export interface FileRouteTypes {
     | '/pages'
     | '/reports'
     | '/tags'
-    | '/users'
     | '/videos'
     | '/articles/new'
+    | '/users/new'
     | '/articles/'
+    | '/users/'
     | '/articles/$articleId/edit'
+    | '/users/$userId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -201,11 +221,13 @@ export interface FileRouteTypes {
     | '/pages'
     | '/reports'
     | '/tags'
-    | '/users'
     | '/videos'
     | '/articles/new'
+    | '/users/new'
     | '/articles'
+    | '/users'
     | '/articles/$articleId/edit'
+    | '/users/$userId/edit'
   id:
     | '__root__'
     | '/'
@@ -220,11 +242,13 @@ export interface FileRouteTypes {
     | '/_auth/pages'
     | '/_auth/reports'
     | '/_auth/tags'
-    | '/_auth/users'
     | '/_auth/videos'
     | '/_auth/articles/new'
+    | '/_auth/users/new'
     | '/_auth/articles/'
+    | '/_auth/users/'
     | '/_auth/articles/$articleId/edit'
+    | '/_auth/users/$userId/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -261,13 +285,6 @@ declare module '@tanstack/react-router' {
       path: '/videos'
       fullPath: '/videos'
       preLoaderRoute: typeof AuthVideosRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_auth/users': {
-      id: '/_auth/users'
-      path: '/users'
-      fullPath: '/users'
-      preLoaderRoute: typeof AuthUsersRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/tags': {
@@ -333,6 +350,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthAdsRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/users/': {
+      id: '/_auth/users/'
+      path: '/users'
+      fullPath: '/users/'
+      preLoaderRoute: typeof AuthUsersIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/articles/': {
       id: '/_auth/articles/'
       path: '/articles'
@@ -340,11 +364,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthArticlesIndexRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/users/new': {
+      id: '/_auth/users/new'
+      path: '/users/new'
+      fullPath: '/users/new'
+      preLoaderRoute: typeof AuthUsersNewRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/articles/new': {
       id: '/_auth/articles/new'
       path: '/articles/new'
       fullPath: '/articles/new'
       preLoaderRoute: typeof AuthArticlesNewRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/users/$userId/edit': {
+      id: '/_auth/users/$userId/edit'
+      path: '/users/$userId/edit'
+      fullPath: '/users/$userId/edit'
+      preLoaderRoute: typeof AuthUsersUserIdEditRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/articles/$articleId/edit': {
@@ -367,11 +405,13 @@ interface AuthRouteChildren {
   AuthPagesRoute: typeof AuthPagesRoute
   AuthReportsRoute: typeof AuthReportsRoute
   AuthTagsRoute: typeof AuthTagsRoute
-  AuthUsersRoute: typeof AuthUsersRoute
   AuthVideosRoute: typeof AuthVideosRoute
   AuthArticlesNewRoute: typeof AuthArticlesNewRoute
+  AuthUsersNewRoute: typeof AuthUsersNewRoute
   AuthArticlesIndexRoute: typeof AuthArticlesIndexRoute
+  AuthUsersIndexRoute: typeof AuthUsersIndexRoute
   AuthArticlesArticleIdEditRoute: typeof AuthArticlesArticleIdEditRoute
+  AuthUsersUserIdEditRoute: typeof AuthUsersUserIdEditRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
@@ -384,11 +424,13 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthPagesRoute: AuthPagesRoute,
   AuthReportsRoute: AuthReportsRoute,
   AuthTagsRoute: AuthTagsRoute,
-  AuthUsersRoute: AuthUsersRoute,
   AuthVideosRoute: AuthVideosRoute,
   AuthArticlesNewRoute: AuthArticlesNewRoute,
+  AuthUsersNewRoute: AuthUsersNewRoute,
   AuthArticlesIndexRoute: AuthArticlesIndexRoute,
+  AuthUsersIndexRoute: AuthUsersIndexRoute,
   AuthArticlesArticleIdEditRoute: AuthArticlesArticleIdEditRoute,
+  AuthUsersUserIdEditRoute: AuthUsersUserIdEditRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)

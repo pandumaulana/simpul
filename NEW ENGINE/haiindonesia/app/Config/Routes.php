@@ -36,6 +36,17 @@ $routes->group('admin', ['filter' => 'jwt'], static function ($routes) {
     $routes->put('media/(:num)',    'Api\Admin\MediaController::update/$1');
     $routes->delete('media/(:num)', 'Api\Admin\MediaController::delete/$1');
 
+    // Users (superadmin only)
+    $routes->get('users',                        'Api\Admin\UserController::index');
+    $routes->post('users',                       'Api\Admin\UserController::create');
+    $routes->get('users/(:num)',                 'Api\Admin\UserController::show/$1');
+    $routes->put('users/(:num)',                 'Api\Admin\UserController::update/$1');
+    $routes->delete('users/(:num)',              'Api\Admin\UserController::delete/$1');
+    $routes->post('users/(:num)/reset-password', 'Api\Admin\UserController::resetPassword/$1');
+
+    // Sites list (for assignments)
+    $routes->get('sites', 'Api\Admin\SitesController::index');
+
     // User & Dashboard
     $routes->get('me',        'Api\Admin\MeController::show');
     $routes->get('dashboard', 'Api\Admin\DashboardController::index');

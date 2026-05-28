@@ -29,7 +29,7 @@ const navGroups: NavGroup[] = [
   {
     label: 'PENGELOLAAN',
     items: [
-      { to: '/users', icon: '👥', label: 'User', soon: true },
+      { to: '/users', icon: '👥', label: 'User' },
       { to: '/ads', icon: '📢', label: 'Iklan', soon: true },
       { to: '/reports', icon: '📊', label: 'Laporan', soon: true },
     ],
