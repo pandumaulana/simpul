@@ -20,10 +20,10 @@ const navGroups: NavGroup[] = [
   {
     label: 'TIPE KONTEN',
     items: [
-      { to: '/gallery', icon: '🖼', label: 'Gallery', soon: true },
-      { to: '/videos', icon: '🎬', label: 'Video', soon: true },
-      { to: '/epaper', icon: '📄', label: 'E-paper', soon: true },
-      { to: '/pages', icon: '📝', label: 'Halaman Statis', soon: true },
+      { to: '/gallery', icon: '🖼', label: 'Gallery' },
+      { to: '/videos', icon: '🎬', label: 'Video' },
+      { to: '/epaper', icon: '📄', label: 'E-paper' },
+      { to: '/pages', icon: '📝', label: 'Halaman Statis' },
     ],
   },
   {

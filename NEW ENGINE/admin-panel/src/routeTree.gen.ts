@@ -12,23 +12,31 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthVideosRouteImport } from './routes/_auth/videos'
 import { Route as AuthTagsRouteImport } from './routes/_auth/tags'
 import { Route as AuthReportsRouteImport } from './routes/_auth/reports'
-import { Route as AuthPagesRouteImport } from './routes/_auth/pages'
 import { Route as AuthMediaRouteImport } from './routes/_auth/media'
-import { Route as AuthGalleryRouteImport } from './routes/_auth/gallery'
-import { Route as AuthEpaperRouteImport } from './routes/_auth/epaper'
 import { Route as AuthDashboardRouteImport } from './routes/_auth/dashboard'
 import { Route as AuthCategoriesRouteImport } from './routes/_auth/categories'
+import { Route as AuthVideosIndexRouteImport } from './routes/_auth/videos/index'
 import { Route as AuthUsersIndexRouteImport } from './routes/_auth/users/index'
+import { Route as AuthPagesIndexRouteImport } from './routes/_auth/pages/index'
 import { Route as AuthIklanIndexRouteImport } from './routes/_auth/iklan/index'
+import { Route as AuthGalleryIndexRouteImport } from './routes/_auth/gallery/index'
+import { Route as AuthEpaperIndexRouteImport } from './routes/_auth/epaper/index'
 import { Route as AuthArticlesIndexRouteImport } from './routes/_auth/articles/index'
+import { Route as AuthVideosNewRouteImport } from './routes/_auth/videos/new'
 import { Route as AuthUsersNewRouteImport } from './routes/_auth/users/new'
+import { Route as AuthPagesNewRouteImport } from './routes/_auth/pages/new'
 import { Route as AuthIklanNewRouteImport } from './routes/_auth/iklan/new'
+import { Route as AuthGalleryNewRouteImport } from './routes/_auth/gallery/new'
+import { Route as AuthEpaperNewRouteImport } from './routes/_auth/epaper/new'
 import { Route as AuthArticlesNewRouteImport } from './routes/_auth/articles/new'
+import { Route as AuthVideosVideoIdEditRouteImport } from './routes/_auth/videos/$videoId/edit'
 import { Route as AuthUsersUserIdEditRouteImport } from './routes/_auth/users/$userId/edit'
+import { Route as AuthPagesPageIdEditRouteImport } from './routes/_auth/pages/$pageId/edit'
 import { Route as AuthIklanAdsIdEditRouteImport } from './routes/_auth/iklan/$adsId/edit'
+import { Route as AuthGalleryGalleryIdEditRouteImport } from './routes/_auth/gallery/$galleryId/edit'
+import { Route as AuthEpaperEpaperIdEditRouteImport } from './routes/_auth/epaper/$epaperId/edit'
 import { Route as AuthArticlesArticleIdEditRouteImport } from './routes/_auth/articles/$articleId/edit'
 
 const LoginRoute = LoginRouteImport.update({
@@ -45,11 +53,6 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthVideosRoute = AuthVideosRouteImport.update({
-  id: '/videos',
-  path: '/videos',
-  getParentRoute: () => AuthRoute,
-} as any)
 const AuthTagsRoute = AuthTagsRouteImport.update({
   id: '/tags',
   path: '/tags',
@@ -60,24 +63,9 @@ const AuthReportsRoute = AuthReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => AuthRoute,
 } as any)
-const AuthPagesRoute = AuthPagesRouteImport.update({
-  id: '/pages',
-  path: '/pages',
-  getParentRoute: () => AuthRoute,
-} as any)
 const AuthMediaRoute = AuthMediaRouteImport.update({
   id: '/media',
   path: '/media',
-  getParentRoute: () => AuthRoute,
-} as any)
-const AuthGalleryRoute = AuthGalleryRouteImport.update({
-  id: '/gallery',
-  path: '/gallery',
-  getParentRoute: () => AuthRoute,
-} as any)
-const AuthEpaperRoute = AuthEpaperRouteImport.update({
-  id: '/epaper',
-  path: '/epaper',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthDashboardRoute = AuthDashboardRouteImport.update({
@@ -90,9 +78,19 @@ const AuthCategoriesRoute = AuthCategoriesRouteImport.update({
   path: '/categories',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthVideosIndexRoute = AuthVideosIndexRouteImport.update({
+  id: '/videos/',
+  path: '/videos/',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthUsersIndexRoute = AuthUsersIndexRouteImport.update({
   id: '/users/',
   path: '/users/',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthPagesIndexRoute = AuthPagesIndexRouteImport.update({
+  id: '/pages/',
+  path: '/pages/',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthIklanIndexRoute = AuthIklanIndexRouteImport.update({
@@ -100,9 +98,24 @@ const AuthIklanIndexRoute = AuthIklanIndexRouteImport.update({
   path: '/iklan/',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthGalleryIndexRoute = AuthGalleryIndexRouteImport.update({
+  id: '/gallery/',
+  path: '/gallery/',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthEpaperIndexRoute = AuthEpaperIndexRouteImport.update({
+  id: '/epaper/',
+  path: '/epaper/',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthArticlesIndexRoute = AuthArticlesIndexRouteImport.update({
   id: '/articles/',
   path: '/articles/',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthVideosNewRoute = AuthVideosNewRouteImport.update({
+  id: '/videos/new',
+  path: '/videos/new',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthUsersNewRoute = AuthUsersNewRouteImport.update({
@@ -110,9 +123,24 @@ const AuthUsersNewRoute = AuthUsersNewRouteImport.update({
   path: '/users/new',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthPagesNewRoute = AuthPagesNewRouteImport.update({
+  id: '/pages/new',
+  path: '/pages/new',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthIklanNewRoute = AuthIklanNewRouteImport.update({
   id: '/iklan/new',
   path: '/iklan/new',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthGalleryNewRoute = AuthGalleryNewRouteImport.update({
+  id: '/gallery/new',
+  path: '/gallery/new',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthEpaperNewRoute = AuthEpaperNewRouteImport.update({
+  id: '/epaper/new',
+  path: '/epaper/new',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthArticlesNewRoute = AuthArticlesNewRouteImport.update({
@@ -120,14 +148,35 @@ const AuthArticlesNewRoute = AuthArticlesNewRouteImport.update({
   path: '/articles/new',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthVideosVideoIdEditRoute = AuthVideosVideoIdEditRouteImport.update({
+  id: '/videos/$videoId/edit',
+  path: '/videos/$videoId/edit',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthUsersUserIdEditRoute = AuthUsersUserIdEditRouteImport.update({
   id: '/users/$userId/edit',
   path: '/users/$userId/edit',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthPagesPageIdEditRoute = AuthPagesPageIdEditRouteImport.update({
+  id: '/pages/$pageId/edit',
+  path: '/pages/$pageId/edit',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthIklanAdsIdEditRoute = AuthIklanAdsIdEditRouteImport.update({
   id: '/iklan/$adsId/edit',
   path: '/iklan/$adsId/edit',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthGalleryGalleryIdEditRoute =
+  AuthGalleryGalleryIdEditRouteImport.update({
+    id: '/gallery/$galleryId/edit',
+    path: '/gallery/$galleryId/edit',
+    getParentRoute: () => AuthRoute,
+  } as any)
+const AuthEpaperEpaperIdEditRoute = AuthEpaperEpaperIdEditRouteImport.update({
+  id: '/epaper/$epaperId/edit',
+  path: '/epaper/$epaperId/edit',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthArticlesArticleIdEditRoute =
@@ -142,44 +191,60 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/categories': typeof AuthCategoriesRoute
   '/dashboard': typeof AuthDashboardRoute
-  '/epaper': typeof AuthEpaperRoute
-  '/gallery': typeof AuthGalleryRoute
   '/media': typeof AuthMediaRoute
-  '/pages': typeof AuthPagesRoute
   '/reports': typeof AuthReportsRoute
   '/tags': typeof AuthTagsRoute
-  '/videos': typeof AuthVideosRoute
   '/articles/new': typeof AuthArticlesNewRoute
+  '/epaper/new': typeof AuthEpaperNewRoute
+  '/gallery/new': typeof AuthGalleryNewRoute
   '/iklan/new': typeof AuthIklanNewRoute
+  '/pages/new': typeof AuthPagesNewRoute
   '/users/new': typeof AuthUsersNewRoute
+  '/videos/new': typeof AuthVideosNewRoute
   '/articles/': typeof AuthArticlesIndexRoute
+  '/epaper/': typeof AuthEpaperIndexRoute
+  '/gallery/': typeof AuthGalleryIndexRoute
   '/iklan/': typeof AuthIklanIndexRoute
+  '/pages/': typeof AuthPagesIndexRoute
   '/users/': typeof AuthUsersIndexRoute
+  '/videos/': typeof AuthVideosIndexRoute
   '/articles/$articleId/edit': typeof AuthArticlesArticleIdEditRoute
+  '/epaper/$epaperId/edit': typeof AuthEpaperEpaperIdEditRoute
+  '/gallery/$galleryId/edit': typeof AuthGalleryGalleryIdEditRoute
   '/iklan/$adsId/edit': typeof AuthIklanAdsIdEditRoute
+  '/pages/$pageId/edit': typeof AuthPagesPageIdEditRoute
   '/users/$userId/edit': typeof AuthUsersUserIdEditRoute
+  '/videos/$videoId/edit': typeof AuthVideosVideoIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/categories': typeof AuthCategoriesRoute
   '/dashboard': typeof AuthDashboardRoute
-  '/epaper': typeof AuthEpaperRoute
-  '/gallery': typeof AuthGalleryRoute
   '/media': typeof AuthMediaRoute
-  '/pages': typeof AuthPagesRoute
   '/reports': typeof AuthReportsRoute
   '/tags': typeof AuthTagsRoute
-  '/videos': typeof AuthVideosRoute
   '/articles/new': typeof AuthArticlesNewRoute
+  '/epaper/new': typeof AuthEpaperNewRoute
+  '/gallery/new': typeof AuthGalleryNewRoute
   '/iklan/new': typeof AuthIklanNewRoute
+  '/pages/new': typeof AuthPagesNewRoute
   '/users/new': typeof AuthUsersNewRoute
+  '/videos/new': typeof AuthVideosNewRoute
   '/articles': typeof AuthArticlesIndexRoute
+  '/epaper': typeof AuthEpaperIndexRoute
+  '/gallery': typeof AuthGalleryIndexRoute
   '/iklan': typeof AuthIklanIndexRoute
+  '/pages': typeof AuthPagesIndexRoute
   '/users': typeof AuthUsersIndexRoute
+  '/videos': typeof AuthVideosIndexRoute
   '/articles/$articleId/edit': typeof AuthArticlesArticleIdEditRoute
+  '/epaper/$epaperId/edit': typeof AuthEpaperEpaperIdEditRoute
+  '/gallery/$galleryId/edit': typeof AuthGalleryGalleryIdEditRoute
   '/iklan/$adsId/edit': typeof AuthIklanAdsIdEditRoute
+  '/pages/$pageId/edit': typeof AuthPagesPageIdEditRoute
   '/users/$userId/edit': typeof AuthUsersUserIdEditRoute
+  '/videos/$videoId/edit': typeof AuthVideosVideoIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -188,22 +253,30 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_auth/categories': typeof AuthCategoriesRoute
   '/_auth/dashboard': typeof AuthDashboardRoute
-  '/_auth/epaper': typeof AuthEpaperRoute
-  '/_auth/gallery': typeof AuthGalleryRoute
   '/_auth/media': typeof AuthMediaRoute
-  '/_auth/pages': typeof AuthPagesRoute
   '/_auth/reports': typeof AuthReportsRoute
   '/_auth/tags': typeof AuthTagsRoute
-  '/_auth/videos': typeof AuthVideosRoute
   '/_auth/articles/new': typeof AuthArticlesNewRoute
+  '/_auth/epaper/new': typeof AuthEpaperNewRoute
+  '/_auth/gallery/new': typeof AuthGalleryNewRoute
   '/_auth/iklan/new': typeof AuthIklanNewRoute
+  '/_auth/pages/new': typeof AuthPagesNewRoute
   '/_auth/users/new': typeof AuthUsersNewRoute
+  '/_auth/videos/new': typeof AuthVideosNewRoute
   '/_auth/articles/': typeof AuthArticlesIndexRoute
+  '/_auth/epaper/': typeof AuthEpaperIndexRoute
+  '/_auth/gallery/': typeof AuthGalleryIndexRoute
   '/_auth/iklan/': typeof AuthIklanIndexRoute
+  '/_auth/pages/': typeof AuthPagesIndexRoute
   '/_auth/users/': typeof AuthUsersIndexRoute
+  '/_auth/videos/': typeof AuthVideosIndexRoute
   '/_auth/articles/$articleId/edit': typeof AuthArticlesArticleIdEditRoute
+  '/_auth/epaper/$epaperId/edit': typeof AuthEpaperEpaperIdEditRoute
+  '/_auth/gallery/$galleryId/edit': typeof AuthGalleryGalleryIdEditRoute
   '/_auth/iklan/$adsId/edit': typeof AuthIklanAdsIdEditRoute
+  '/_auth/pages/$pageId/edit': typeof AuthPagesPageIdEditRoute
   '/_auth/users/$userId/edit': typeof AuthUsersUserIdEditRoute
+  '/_auth/videos/$videoId/edit': typeof AuthVideosVideoIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -212,44 +285,60 @@ export interface FileRouteTypes {
     | '/login'
     | '/categories'
     | '/dashboard'
-    | '/epaper'
-    | '/gallery'
     | '/media'
-    | '/pages'
     | '/reports'
     | '/tags'
-    | '/videos'
     | '/articles/new'
+    | '/epaper/new'
+    | '/gallery/new'
     | '/iklan/new'
+    | '/pages/new'
     | '/users/new'
+    | '/videos/new'
     | '/articles/'
+    | '/epaper/'
+    | '/gallery/'
     | '/iklan/'
+    | '/pages/'
     | '/users/'
+    | '/videos/'
     | '/articles/$articleId/edit'
+    | '/epaper/$epaperId/edit'
+    | '/gallery/$galleryId/edit'
     | '/iklan/$adsId/edit'
+    | '/pages/$pageId/edit'
     | '/users/$userId/edit'
+    | '/videos/$videoId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/login'
     | '/categories'
     | '/dashboard'
-    | '/epaper'
-    | '/gallery'
     | '/media'
-    | '/pages'
     | '/reports'
     | '/tags'
-    | '/videos'
     | '/articles/new'
+    | '/epaper/new'
+    | '/gallery/new'
     | '/iklan/new'
+    | '/pages/new'
     | '/users/new'
+    | '/videos/new'
     | '/articles'
+    | '/epaper'
+    | '/gallery'
     | '/iklan'
+    | '/pages'
     | '/users'
+    | '/videos'
     | '/articles/$articleId/edit'
+    | '/epaper/$epaperId/edit'
+    | '/gallery/$galleryId/edit'
     | '/iklan/$adsId/edit'
+    | '/pages/$pageId/edit'
     | '/users/$userId/edit'
+    | '/videos/$videoId/edit'
   id:
     | '__root__'
     | '/'
@@ -257,22 +346,30 @@ export interface FileRouteTypes {
     | '/login'
     | '/_auth/categories'
     | '/_auth/dashboard'
-    | '/_auth/epaper'
-    | '/_auth/gallery'
     | '/_auth/media'
-    | '/_auth/pages'
     | '/_auth/reports'
     | '/_auth/tags'
-    | '/_auth/videos'
     | '/_auth/articles/new'
+    | '/_auth/epaper/new'
+    | '/_auth/gallery/new'
     | '/_auth/iklan/new'
+    | '/_auth/pages/new'
     | '/_auth/users/new'
+    | '/_auth/videos/new'
     | '/_auth/articles/'
+    | '/_auth/epaper/'
+    | '/_auth/gallery/'
     | '/_auth/iklan/'
+    | '/_auth/pages/'
     | '/_auth/users/'
+    | '/_auth/videos/'
     | '/_auth/articles/$articleId/edit'
+    | '/_auth/epaper/$epaperId/edit'
+    | '/_auth/gallery/$galleryId/edit'
     | '/_auth/iklan/$adsId/edit'
+    | '/_auth/pages/$pageId/edit'
     | '/_auth/users/$userId/edit'
+    | '/_auth/videos/$videoId/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -304,13 +401,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_auth/videos': {
-      id: '/_auth/videos'
-      path: '/videos'
-      fullPath: '/videos'
-      preLoaderRoute: typeof AuthVideosRouteImport
-      parentRoute: typeof AuthRoute
-    }
     '/_auth/tags': {
       id: '/_auth/tags'
       path: '/tags'
@@ -325,32 +415,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthReportsRouteImport
       parentRoute: typeof AuthRoute
     }
-    '/_auth/pages': {
-      id: '/_auth/pages'
-      path: '/pages'
-      fullPath: '/pages'
-      preLoaderRoute: typeof AuthPagesRouteImport
-      parentRoute: typeof AuthRoute
-    }
     '/_auth/media': {
       id: '/_auth/media'
       path: '/media'
       fullPath: '/media'
       preLoaderRoute: typeof AuthMediaRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_auth/gallery': {
-      id: '/_auth/gallery'
-      path: '/gallery'
-      fullPath: '/gallery'
-      preLoaderRoute: typeof AuthGalleryRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_auth/epaper': {
-      id: '/_auth/epaper'
-      path: '/epaper'
-      fullPath: '/epaper'
-      preLoaderRoute: typeof AuthEpaperRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/dashboard': {
@@ -367,11 +436,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCategoriesRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/videos/': {
+      id: '/_auth/videos/'
+      path: '/videos'
+      fullPath: '/videos/'
+      preLoaderRoute: typeof AuthVideosIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/users/': {
       id: '/_auth/users/'
       path: '/users'
       fullPath: '/users/'
       preLoaderRoute: typeof AuthUsersIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/pages/': {
+      id: '/_auth/pages/'
+      path: '/pages'
+      fullPath: '/pages/'
+      preLoaderRoute: typeof AuthPagesIndexRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/iklan/': {
@@ -381,11 +464,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthIklanIndexRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/gallery/': {
+      id: '/_auth/gallery/'
+      path: '/gallery'
+      fullPath: '/gallery/'
+      preLoaderRoute: typeof AuthGalleryIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/epaper/': {
+      id: '/_auth/epaper/'
+      path: '/epaper'
+      fullPath: '/epaper/'
+      preLoaderRoute: typeof AuthEpaperIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/articles/': {
       id: '/_auth/articles/'
       path: '/articles'
       fullPath: '/articles/'
       preLoaderRoute: typeof AuthArticlesIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/videos/new': {
+      id: '/_auth/videos/new'
+      path: '/videos/new'
+      fullPath: '/videos/new'
+      preLoaderRoute: typeof AuthVideosNewRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/users/new': {
@@ -395,11 +499,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthUsersNewRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/pages/new': {
+      id: '/_auth/pages/new'
+      path: '/pages/new'
+      fullPath: '/pages/new'
+      preLoaderRoute: typeof AuthPagesNewRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/iklan/new': {
       id: '/_auth/iklan/new'
       path: '/iklan/new'
       fullPath: '/iklan/new'
       preLoaderRoute: typeof AuthIklanNewRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/gallery/new': {
+      id: '/_auth/gallery/new'
+      path: '/gallery/new'
+      fullPath: '/gallery/new'
+      preLoaderRoute: typeof AuthGalleryNewRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/epaper/new': {
+      id: '/_auth/epaper/new'
+      path: '/epaper/new'
+      fullPath: '/epaper/new'
+      preLoaderRoute: typeof AuthEpaperNewRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/articles/new': {
@@ -409,6 +534,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthArticlesNewRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/videos/$videoId/edit': {
+      id: '/_auth/videos/$videoId/edit'
+      path: '/videos/$videoId/edit'
+      fullPath: '/videos/$videoId/edit'
+      preLoaderRoute: typeof AuthVideosVideoIdEditRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/users/$userId/edit': {
       id: '/_auth/users/$userId/edit'
       path: '/users/$userId/edit'
@@ -416,11 +548,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthUsersUserIdEditRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/pages/$pageId/edit': {
+      id: '/_auth/pages/$pageId/edit'
+      path: '/pages/$pageId/edit'
+      fullPath: '/pages/$pageId/edit'
+      preLoaderRoute: typeof AuthPagesPageIdEditRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/iklan/$adsId/edit': {
       id: '/_auth/iklan/$adsId/edit'
       path: '/iklan/$adsId/edit'
       fullPath: '/iklan/$adsId/edit'
       preLoaderRoute: typeof AuthIklanAdsIdEditRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/gallery/$galleryId/edit': {
+      id: '/_auth/gallery/$galleryId/edit'
+      path: '/gallery/$galleryId/edit'
+      fullPath: '/gallery/$galleryId/edit'
+      preLoaderRoute: typeof AuthGalleryGalleryIdEditRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/epaper/$epaperId/edit': {
+      id: '/_auth/epaper/$epaperId/edit'
+      path: '/epaper/$epaperId/edit'
+      fullPath: '/epaper/$epaperId/edit'
+      preLoaderRoute: typeof AuthEpaperEpaperIdEditRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/articles/$articleId/edit': {
@@ -436,43 +589,59 @@ declare module '@tanstack/react-router' {
 interface AuthRouteChildren {
   AuthCategoriesRoute: typeof AuthCategoriesRoute
   AuthDashboardRoute: typeof AuthDashboardRoute
-  AuthEpaperRoute: typeof AuthEpaperRoute
-  AuthGalleryRoute: typeof AuthGalleryRoute
   AuthMediaRoute: typeof AuthMediaRoute
-  AuthPagesRoute: typeof AuthPagesRoute
   AuthReportsRoute: typeof AuthReportsRoute
   AuthTagsRoute: typeof AuthTagsRoute
-  AuthVideosRoute: typeof AuthVideosRoute
   AuthArticlesNewRoute: typeof AuthArticlesNewRoute
+  AuthEpaperNewRoute: typeof AuthEpaperNewRoute
+  AuthGalleryNewRoute: typeof AuthGalleryNewRoute
   AuthIklanNewRoute: typeof AuthIklanNewRoute
+  AuthPagesNewRoute: typeof AuthPagesNewRoute
   AuthUsersNewRoute: typeof AuthUsersNewRoute
+  AuthVideosNewRoute: typeof AuthVideosNewRoute
   AuthArticlesIndexRoute: typeof AuthArticlesIndexRoute
+  AuthEpaperIndexRoute: typeof AuthEpaperIndexRoute
+  AuthGalleryIndexRoute: typeof AuthGalleryIndexRoute
   AuthIklanIndexRoute: typeof AuthIklanIndexRoute
+  AuthPagesIndexRoute: typeof AuthPagesIndexRoute
   AuthUsersIndexRoute: typeof AuthUsersIndexRoute
+  AuthVideosIndexRoute: typeof AuthVideosIndexRoute
   AuthArticlesArticleIdEditRoute: typeof AuthArticlesArticleIdEditRoute
+  AuthEpaperEpaperIdEditRoute: typeof AuthEpaperEpaperIdEditRoute
+  AuthGalleryGalleryIdEditRoute: typeof AuthGalleryGalleryIdEditRoute
   AuthIklanAdsIdEditRoute: typeof AuthIklanAdsIdEditRoute
+  AuthPagesPageIdEditRoute: typeof AuthPagesPageIdEditRoute
   AuthUsersUserIdEditRoute: typeof AuthUsersUserIdEditRoute
+  AuthVideosVideoIdEditRoute: typeof AuthVideosVideoIdEditRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
   AuthCategoriesRoute: AuthCategoriesRoute,
   AuthDashboardRoute: AuthDashboardRoute,
-  AuthEpaperRoute: AuthEpaperRoute,
-  AuthGalleryRoute: AuthGalleryRoute,
   AuthMediaRoute: AuthMediaRoute,
-  AuthPagesRoute: AuthPagesRoute,
   AuthReportsRoute: AuthReportsRoute,
   AuthTagsRoute: AuthTagsRoute,
-  AuthVideosRoute: AuthVideosRoute,
   AuthArticlesNewRoute: AuthArticlesNewRoute,
+  AuthEpaperNewRoute: AuthEpaperNewRoute,
+  AuthGalleryNewRoute: AuthGalleryNewRoute,
   AuthIklanNewRoute: AuthIklanNewRoute,
+  AuthPagesNewRoute: AuthPagesNewRoute,
   AuthUsersNewRoute: AuthUsersNewRoute,
+  AuthVideosNewRoute: AuthVideosNewRoute,
   AuthArticlesIndexRoute: AuthArticlesIndexRoute,
+  AuthEpaperIndexRoute: AuthEpaperIndexRoute,
+  AuthGalleryIndexRoute: AuthGalleryIndexRoute,
   AuthIklanIndexRoute: AuthIklanIndexRoute,
+  AuthPagesIndexRoute: AuthPagesIndexRoute,
   AuthUsersIndexRoute: AuthUsersIndexRoute,
+  AuthVideosIndexRoute: AuthVideosIndexRoute,
   AuthArticlesArticleIdEditRoute: AuthArticlesArticleIdEditRoute,
+  AuthEpaperEpaperIdEditRoute: AuthEpaperEpaperIdEditRoute,
+  AuthGalleryGalleryIdEditRoute: AuthGalleryGalleryIdEditRoute,
   AuthIklanAdsIdEditRoute: AuthIklanAdsIdEditRoute,
+  AuthPagesPageIdEditRoute: AuthPagesPageIdEditRoute,
   AuthUsersUserIdEditRoute: AuthUsersUserIdEditRoute,
+  AuthVideosVideoIdEditRoute: AuthVideosVideoIdEditRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)

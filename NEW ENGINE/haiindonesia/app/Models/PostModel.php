@@ -52,6 +52,11 @@ class PostModel extends Model
         if (! empty($filters['q'])) {
             $countBuilder->like('title', $filters['q']);
         }
+        if (! empty($filters['type'])) {
+            $countBuilder->where('type', $filters['type']);
+        } else {
+            $countBuilder->where('type', 'konten');
+        }
         $total = $countBuilder->countAllResults();
 
         // Build data query
@@ -72,6 +77,11 @@ class PostModel extends Model
         }
         if (! empty($filters['q'])) {
             $dataBuilder->like('title', $filters['q']);
+        }
+        if (! empty($filters['type'])) {
+            $dataBuilder->where('type', $filters['type']);
+        } else {
+            $dataBuilder->where('type', 'konten');
         }
 
         return [

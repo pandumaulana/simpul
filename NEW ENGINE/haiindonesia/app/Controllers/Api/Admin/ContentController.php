@@ -61,6 +61,10 @@ class ContentController extends ResourceController
 
         $slug = $this->uniqueSlug($siteId, $title);
 
+        $reqStatus = in_array($body['status'] ?? '', ['draft', 'pending', 'publish'], true)
+            ? $body['status']
+            : 'draft';
+
         $data = [
             'site_id'      => $siteId,
             'author_id'    => $userId,
@@ -69,9 +73,11 @@ class ContentController extends ResourceController
             'slug'         => $slug,
             'content'      => $body['content'] ?? null,
             'excerpt'      => $body['excerpt'] ?? null,
+            'image'        => $body['image'] ?? null,
             'category_id'  => $body['category_id'] ?? null,
             'type'         => $body['type'] ?? 'konten',
-            'status'       => 'draft',
+            'status'       => $reqStatus,
+            'published_at' => $reqStatus === 'publish' ? date('Y-m-d H:i:s') : null,
             'is_headline'  => (int) ($body['is_headline'] ?? 0),
             'is_featured'  => (int) ($body['is_featured'] ?? 0),
             'is_indepth'   => (int) ($body['is_indepth'] ?? 0),
@@ -117,12 +123,18 @@ class ContentController extends ResourceController
             $slug = $this->uniqueSlug($siteId, $body['title'], (int) $id);
         }
 
-        $model->update($id, [
+        $newStatus = isset($body['status']) && in_array($body['status'], ['draft', 'pending', 'publish', 'archive'], true)
+            ? $body['status']
+            : $post['status'];
+
+        $updateData = [
             'title'        => $body['title'] ?? $post['title'],
             'slug'         => $slug,
             'content'      => $body['content'] ?? $post['content'],
             'excerpt'      => $body['excerpt'] ?? $post['excerpt'],
+            'image'        => array_key_exists('image', $body) ? $body['image'] : $post['image'],
             'category_id'  => $body['category_id'] ?? $post['category_id'],
+            'status'       => $newStatus,
             'is_headline'  => isset($body['is_headline']) ? (int) $body['is_headline'] : $post['is_headline'],
             'is_featured'  => isset($body['is_featured']) ? (int) $body['is_featured'] : $post['is_featured'],
             'is_indepth'   => isset($body['is_indepth']) ? (int) $body['is_indepth'] : $post['is_indepth'],
@@ -130,7 +142,13 @@ class ContentController extends ResourceController
             'meta_desc'    => $body['meta_desc'] ?? $post['meta_desc'],
             'meta_keyword' => $body['meta_keyword'] ?? $post['meta_keyword'],
             'scheduled_at' => $body['scheduled_at'] ?? $post['scheduled_at'],
-        ]);
+        ];
+
+        if ($newStatus === 'publish' && $post['status'] !== 'publish') {
+            $updateData['published_at'] = date('Y-m-d H:i:s');
+        }
+
+        $model->update($id, $updateData);
 
         if (isset($body['tag_ids'])) {
             $model->syncTags((int) $id, $body['tag_ids']);
@@ -255,5 +273,37 @@ class ContentController extends ResourceController
         }
         // Fallback: append timestamp if slug loop exhausted
         return $base . '-' . time();
+    }
+
+    // PDF upload for e-paper
+    public function uploadPdf(): ResponseInterface
+    {
+        $file = $this->request->getFile('file');
+
+        if (! $file || ! $file->isValid()) {
+            return $this->respond(['error' => 'no_file_uploaded'], 422);
+        }
+
+        $mimeType = $file->getMimeType();
+        $fileSize = $file->getSize();
+
+        if ($mimeType !== 'application/pdf') {
+            return $this->respond(['error' => 'only_pdf_allowed'], 422);
+        }
+        if ($fileSize > 30 * 1024 * 1024) {
+            return $this->respond(['error' => 'file_too_large', 'max_mb' => 30], 422);
+        }
+
+        $storagePath = rtrim(env('STORAGE_PATH', WRITEPATH . 'uploads'), '/');
+        $destDir     = $storagePath . '/epaper';
+
+        if (! is_dir($destDir)) {
+            mkdir($destDir, 0755, true);
+        }
+
+        $hashedName = bin2hex(random_bytes(8)) . '.pdf';
+        $file->move($destDir, $hashedName);
+
+        return $this->respond(['path' => 'epaper/' . $hashedName], 201);
     }
 }

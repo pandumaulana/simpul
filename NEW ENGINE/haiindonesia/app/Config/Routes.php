@@ -29,6 +29,7 @@ $routes->group('admin', ['filter' => 'jwt'], static function ($routes) {
     $routes->put('content/(:num)',             'Api\Admin\ContentController::update/$1');
     $routes->delete('content/(:num)',          'Api\Admin\ContentController::delete/$1');
     $routes->patch('content/(:num)/status',   'Api\Admin\ContentController::changeStatus/$1');
+    $routes->post('content/upload-pdf',       'Api\Admin\ContentController::uploadPdf');
 
     // Media
     $routes->get('media',           'Api\Admin\MediaController::index');
