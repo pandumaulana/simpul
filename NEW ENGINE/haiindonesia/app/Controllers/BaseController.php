@@ -13,6 +13,7 @@ abstract class BaseController extends Controller
 {
     protected array $site       = [];
     protected array $categories = [];
+    protected array $ads        = [];
 
     public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger): void
     {
@@ -49,12 +50,41 @@ abstract class BaseController extends Controller
                                      ->where('parent_id', null)
                                      ->orderBy('sort_order', 'ASC')
                                      ->findAll();
+
+        $this->ads = $this->loadAds($site['site_id']);
+    }
+
+    private function loadAds(int $siteId): array
+    {
+        $today = date('Y-m-d');
+        $rows  = \Config\Database::connect()
+            ->table('ads')
+            ->where('site_id', $siteId)
+            ->where('status', 'active')
+            ->where('deleted_at IS NULL')
+            ->groupStart()
+                ->where('start_date IS NULL')
+                ->orWhere('start_date <=', $today)
+            ->groupEnd()
+            ->groupStart()
+                ->where('end_date IS NULL')
+                ->orWhere('end_date >=', $today)
+            ->groupEnd()
+            ->get()->getResultArray();
+
+        // Group by position for easy lookup in views
+        $grouped = [];
+        foreach ($rows as $row) {
+            $grouped[$row['position']][] = $row;
+        }
+        return $grouped;
     }
 
     protected function render(string $view, array $data = []): string
     {
         $data['site']       = $this->site;
         $data['categories'] = $this->categories;
+        $data['ads']        = $this->ads;
         return view('layouts/main', array_merge($data, ['_content_view' => $view]));
     }
 }

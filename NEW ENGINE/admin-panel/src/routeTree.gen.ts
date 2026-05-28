@@ -21,13 +21,15 @@ import { Route as AuthGalleryRouteImport } from './routes/_auth/gallery'
 import { Route as AuthEpaperRouteImport } from './routes/_auth/epaper'
 import { Route as AuthDashboardRouteImport } from './routes/_auth/dashboard'
 import { Route as AuthCategoriesRouteImport } from './routes/_auth/categories'
-import { Route as AuthAdsRouteImport } from './routes/_auth/ads'
 import { Route as AuthUsersIndexRouteImport } from './routes/_auth/users/index'
 import { Route as AuthArticlesIndexRouteImport } from './routes/_auth/articles/index'
+import { Route as AuthAdsIndexRouteImport } from './routes/_auth/ads/index'
 import { Route as AuthUsersNewRouteImport } from './routes/_auth/users/new'
 import { Route as AuthArticlesNewRouteImport } from './routes/_auth/articles/new'
+import { Route as AuthAdsNewRouteImport } from './routes/_auth/ads/new'
 import { Route as AuthUsersUserIdEditRouteImport } from './routes/_auth/users/$userId/edit'
 import { Route as AuthArticlesArticleIdEditRouteImport } from './routes/_auth/articles/$articleId/edit'
+import { Route as AuthAdsAdsIdEditRouteImport } from './routes/_auth/ads/$adsId/edit'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -88,11 +90,6 @@ const AuthCategoriesRoute = AuthCategoriesRouteImport.update({
   path: '/categories',
   getParentRoute: () => AuthRoute,
 } as any)
-const AuthAdsRoute = AuthAdsRouteImport.update({
-  id: '/ads',
-  path: '/ads',
-  getParentRoute: () => AuthRoute,
-} as any)
 const AuthUsersIndexRoute = AuthUsersIndexRouteImport.update({
   id: '/users/',
   path: '/users/',
@@ -103,6 +100,11 @@ const AuthArticlesIndexRoute = AuthArticlesIndexRouteImport.update({
   path: '/articles/',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthAdsIndexRoute = AuthAdsIndexRouteImport.update({
+  id: '/ads/',
+  path: '/ads/',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthUsersNewRoute = AuthUsersNewRouteImport.update({
   id: '/users/new',
   path: '/users/new',
@@ -111,6 +113,11 @@ const AuthUsersNewRoute = AuthUsersNewRouteImport.update({
 const AuthArticlesNewRoute = AuthArticlesNewRouteImport.update({
   id: '/articles/new',
   path: '/articles/new',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthAdsNewRoute = AuthAdsNewRouteImport.update({
+  id: '/ads/new',
+  path: '/ads/new',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthUsersUserIdEditRoute = AuthUsersUserIdEditRouteImport.update({
@@ -124,11 +131,15 @@ const AuthArticlesArticleIdEditRoute =
     path: '/articles/$articleId/edit',
     getParentRoute: () => AuthRoute,
   } as any)
+const AuthAdsAdsIdEditRoute = AuthAdsAdsIdEditRouteImport.update({
+  id: '/ads/$adsId/edit',
+  path: '/ads/$adsId/edit',
+  getParentRoute: () => AuthRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/ads': typeof AuthAdsRoute
   '/categories': typeof AuthCategoriesRoute
   '/dashboard': typeof AuthDashboardRoute
   '/epaper': typeof AuthEpaperRoute
@@ -138,17 +149,19 @@ export interface FileRoutesByFullPath {
   '/reports': typeof AuthReportsRoute
   '/tags': typeof AuthTagsRoute
   '/videos': typeof AuthVideosRoute
+  '/ads/new': typeof AuthAdsNewRoute
   '/articles/new': typeof AuthArticlesNewRoute
   '/users/new': typeof AuthUsersNewRoute
+  '/ads/': typeof AuthAdsIndexRoute
   '/articles/': typeof AuthArticlesIndexRoute
   '/users/': typeof AuthUsersIndexRoute
+  '/ads/$adsId/edit': typeof AuthAdsAdsIdEditRoute
   '/articles/$articleId/edit': typeof AuthArticlesArticleIdEditRoute
   '/users/$userId/edit': typeof AuthUsersUserIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/ads': typeof AuthAdsRoute
   '/categories': typeof AuthCategoriesRoute
   '/dashboard': typeof AuthDashboardRoute
   '/epaper': typeof AuthEpaperRoute
@@ -158,10 +171,13 @@ export interface FileRoutesByTo {
   '/reports': typeof AuthReportsRoute
   '/tags': typeof AuthTagsRoute
   '/videos': typeof AuthVideosRoute
+  '/ads/new': typeof AuthAdsNewRoute
   '/articles/new': typeof AuthArticlesNewRoute
   '/users/new': typeof AuthUsersNewRoute
+  '/ads': typeof AuthAdsIndexRoute
   '/articles': typeof AuthArticlesIndexRoute
   '/users': typeof AuthUsersIndexRoute
+  '/ads/$adsId/edit': typeof AuthAdsAdsIdEditRoute
   '/articles/$articleId/edit': typeof AuthArticlesArticleIdEditRoute
   '/users/$userId/edit': typeof AuthUsersUserIdEditRoute
 }
@@ -170,7 +186,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteWithChildren
   '/login': typeof LoginRoute
-  '/_auth/ads': typeof AuthAdsRoute
   '/_auth/categories': typeof AuthCategoriesRoute
   '/_auth/dashboard': typeof AuthDashboardRoute
   '/_auth/epaper': typeof AuthEpaperRoute
@@ -180,10 +195,13 @@ export interface FileRoutesById {
   '/_auth/reports': typeof AuthReportsRoute
   '/_auth/tags': typeof AuthTagsRoute
   '/_auth/videos': typeof AuthVideosRoute
+  '/_auth/ads/new': typeof AuthAdsNewRoute
   '/_auth/articles/new': typeof AuthArticlesNewRoute
   '/_auth/users/new': typeof AuthUsersNewRoute
+  '/_auth/ads/': typeof AuthAdsIndexRoute
   '/_auth/articles/': typeof AuthArticlesIndexRoute
   '/_auth/users/': typeof AuthUsersIndexRoute
+  '/_auth/ads/$adsId/edit': typeof AuthAdsAdsIdEditRoute
   '/_auth/articles/$articleId/edit': typeof AuthArticlesArticleIdEditRoute
   '/_auth/users/$userId/edit': typeof AuthUsersUserIdEditRoute
 }
@@ -192,7 +210,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
-    | '/ads'
     | '/categories'
     | '/dashboard'
     | '/epaper'
@@ -202,17 +219,19 @@ export interface FileRouteTypes {
     | '/reports'
     | '/tags'
     | '/videos'
+    | '/ads/new'
     | '/articles/new'
     | '/users/new'
+    | '/ads/'
     | '/articles/'
     | '/users/'
+    | '/ads/$adsId/edit'
     | '/articles/$articleId/edit'
     | '/users/$userId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/login'
-    | '/ads'
     | '/categories'
     | '/dashboard'
     | '/epaper'
@@ -222,10 +241,13 @@ export interface FileRouteTypes {
     | '/reports'
     | '/tags'
     | '/videos'
+    | '/ads/new'
     | '/articles/new'
     | '/users/new'
+    | '/ads'
     | '/articles'
     | '/users'
+    | '/ads/$adsId/edit'
     | '/articles/$articleId/edit'
     | '/users/$userId/edit'
   id:
@@ -233,7 +255,6 @@ export interface FileRouteTypes {
     | '/'
     | '/_auth'
     | '/login'
-    | '/_auth/ads'
     | '/_auth/categories'
     | '/_auth/dashboard'
     | '/_auth/epaper'
@@ -243,10 +264,13 @@ export interface FileRouteTypes {
     | '/_auth/reports'
     | '/_auth/tags'
     | '/_auth/videos'
+    | '/_auth/ads/new'
     | '/_auth/articles/new'
     | '/_auth/users/new'
+    | '/_auth/ads/'
     | '/_auth/articles/'
     | '/_auth/users/'
+    | '/_auth/ads/$adsId/edit'
     | '/_auth/articles/$articleId/edit'
     | '/_auth/users/$userId/edit'
   fileRoutesById: FileRoutesById
@@ -343,13 +367,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCategoriesRouteImport
       parentRoute: typeof AuthRoute
     }
-    '/_auth/ads': {
-      id: '/_auth/ads'
-      path: '/ads'
-      fullPath: '/ads'
-      preLoaderRoute: typeof AuthAdsRouteImport
-      parentRoute: typeof AuthRoute
-    }
     '/_auth/users/': {
       id: '/_auth/users/'
       path: '/users'
@@ -362,6 +379,13 @@ declare module '@tanstack/react-router' {
       path: '/articles'
       fullPath: '/articles/'
       preLoaderRoute: typeof AuthArticlesIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/ads/': {
+      id: '/_auth/ads/'
+      path: '/ads'
+      fullPath: '/ads/'
+      preLoaderRoute: typeof AuthAdsIndexRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/users/new': {
@@ -378,6 +402,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthArticlesNewRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/ads/new': {
+      id: '/_auth/ads/new'
+      path: '/ads/new'
+      fullPath: '/ads/new'
+      preLoaderRoute: typeof AuthAdsNewRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/users/$userId/edit': {
       id: '/_auth/users/$userId/edit'
       path: '/users/$userId/edit'
@@ -392,11 +423,17 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthArticlesArticleIdEditRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/ads/$adsId/edit': {
+      id: '/_auth/ads/$adsId/edit'
+      path: '/ads/$adsId/edit'
+      fullPath: '/ads/$adsId/edit'
+      preLoaderRoute: typeof AuthAdsAdsIdEditRouteImport
+      parentRoute: typeof AuthRoute
+    }
   }
 }
 
 interface AuthRouteChildren {
-  AuthAdsRoute: typeof AuthAdsRoute
   AuthCategoriesRoute: typeof AuthCategoriesRoute
   AuthDashboardRoute: typeof AuthDashboardRoute
   AuthEpaperRoute: typeof AuthEpaperRoute
@@ -406,16 +443,18 @@ interface AuthRouteChildren {
   AuthReportsRoute: typeof AuthReportsRoute
   AuthTagsRoute: typeof AuthTagsRoute
   AuthVideosRoute: typeof AuthVideosRoute
+  AuthAdsNewRoute: typeof AuthAdsNewRoute
   AuthArticlesNewRoute: typeof AuthArticlesNewRoute
   AuthUsersNewRoute: typeof AuthUsersNewRoute
+  AuthAdsIndexRoute: typeof AuthAdsIndexRoute
   AuthArticlesIndexRoute: typeof AuthArticlesIndexRoute
   AuthUsersIndexRoute: typeof AuthUsersIndexRoute
+  AuthAdsAdsIdEditRoute: typeof AuthAdsAdsIdEditRoute
   AuthArticlesArticleIdEditRoute: typeof AuthArticlesArticleIdEditRoute
   AuthUsersUserIdEditRoute: typeof AuthUsersUserIdEditRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
-  AuthAdsRoute: AuthAdsRoute,
   AuthCategoriesRoute: AuthCategoriesRoute,
   AuthDashboardRoute: AuthDashboardRoute,
   AuthEpaperRoute: AuthEpaperRoute,
@@ -425,10 +464,13 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthReportsRoute: AuthReportsRoute,
   AuthTagsRoute: AuthTagsRoute,
   AuthVideosRoute: AuthVideosRoute,
+  AuthAdsNewRoute: AuthAdsNewRoute,
   AuthArticlesNewRoute: AuthArticlesNewRoute,
   AuthUsersNewRoute: AuthUsersNewRoute,
+  AuthAdsIndexRoute: AuthAdsIndexRoute,
   AuthArticlesIndexRoute: AuthArticlesIndexRoute,
   AuthUsersIndexRoute: AuthUsersIndexRoute,
+  AuthAdsAdsIdEditRoute: AuthAdsAdsIdEditRoute,
   AuthArticlesArticleIdEditRoute: AuthArticlesArticleIdEditRoute,
   AuthUsersUserIdEditRoute: AuthUsersUserIdEditRoute,
 }
