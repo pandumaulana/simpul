@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { articlesApi, type Article } from '@/api'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { DataTable, type Column } from '@/components/shared/DataTable'
@@ -52,6 +52,7 @@ function formatDate(iso: string) {
 
 export function ArticlesPage() {
   const qc = useQueryClient()
+  const navigate = useNavigate()
   const { user } = useAuthStore()
   const role = user?.role ?? 'viewer'
 
@@ -60,6 +61,7 @@ export function ArticlesPage() {
   const [searchInput, setSearchInput] = useState('')
   const [page, setPage] = useState(1)
   const [deleteTarget, setDeleteTarget] = useState<Article | null>(null)
+  const [cloningId, setCloningId] = useState<number | null>(null)
 
   const { data, isLoading } = useQuery({
     queryKey: ['articles', { status: statusFilter, q: search, page }],
@@ -80,6 +82,16 @@ export function ArticlesPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['articles'] })
     },
+  })
+
+  const cloneMutation = useMutation({
+    mutationFn: (id: number) => articlesApi.clone(id),
+    onSuccess: (cloned) => {
+      qc.invalidateQueries({ queryKey: ['articles'] })
+      setCloningId(null)
+      navigate({ to: '/articles/$articleId/edit', params: { articleId: String(cloned.post_id) } })
+    },
+    onError: () => setCloningId(null),
   })
 
   const handleSearch = () => {
@@ -166,6 +178,15 @@ export function ArticlesPage() {
                 >
                   Edit
                 </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setCloningId(row.post_id)
+                  cloneMutation.mutate(row.post_id)
+                }}
+                disabled={cloningId === row.post_id}
+              >
+                {cloningId === row.post_id ? 'Menyalin...' : 'Duplikat'}
               </DropdownMenuItem>
 
               {transitions.length > 0 && <DropdownMenuSeparator />}

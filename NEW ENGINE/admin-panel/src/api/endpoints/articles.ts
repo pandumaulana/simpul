@@ -66,6 +66,16 @@ export interface ArticlePayload {
   scheduled_at?: string | null
 }
 
+export interface ArticleRevision {
+  revision_id: number
+  post_id: number
+  user_id: number
+  user_name: string
+  title: string
+  note: string
+  created_at: string
+}
+
 export const articlesApi = {
   list: (params?: ArticleListParams) =>
     api.get<ArticleListResponse>('/admin/content', { params }).then((r) => r.data),
@@ -83,4 +93,13 @@ export const articlesApi = {
 
   changeStatus: (id: number, status: string) =>
     api.patch<Article>(`/admin/content/${id}/status`, { status }).then((r) => r.data),
+
+  revisions: (id: number) =>
+    api.get<ArticleRevision[]>(`/admin/content/${id}/revisions`).then((r) => r.data),
+
+  restoreRevision: (id: number, revId: number) =>
+    api.post<Article>(`/admin/content/${id}/revisions/${revId}/restore`).then((r) => r.data),
+
+  clone: (id: number) =>
+    api.post<Article>(`/admin/content/${id}/clone`).then((r) => r.data),
 }

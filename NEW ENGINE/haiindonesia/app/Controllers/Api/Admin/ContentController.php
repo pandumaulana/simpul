@@ -5,6 +5,7 @@ namespace App\Controllers\Api\Admin;
 use App\Models\ActivityLogModel;
 use App\Models\JobModel;
 use App\Models\PostModel;
+use App\Models\PostRevisionModel;
 use App\Models\UserModel;
 use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\RESTful\ResourceController;
@@ -165,6 +166,13 @@ class ContentController extends ResourceController
             $updateData['published_at'] = date('Y-m-d H:i:s');
         }
 
+        // Save revision before overwriting (skip auto-saves marked with auto_save=true)
+        if (empty($body['auto_save'])) {
+            $revModel = new PostRevisionModel();
+            $note = $body['revision_note'] ?? ($newStatus !== $post['status'] ? "Status: {$post['status']} → {$newStatus}" : '');
+            $revModel->saveRevision((int) $id, $userId, $post, $note);
+        }
+
         $model->update($id, $updateData);
 
         if (isset($body['tag_ids'])) {
@@ -290,6 +298,101 @@ class ContentController extends ResourceController
         }
         // Fallback: append timestamp if slug loop exhausted
         return $base . '-' . time();
+    }
+
+    public function revisions($id = null): ResponseInterface
+    {
+        $siteId = $this->authSiteId();
+        $model  = new PostModel();
+        $post   = $model->where('site_id', $siteId)->find($id);
+
+        if (! $post) {
+            return $this->respond(['error' => 'not_found'], 404);
+        }
+
+        $revModel  = new PostRevisionModel();
+        $revisions = $revModel->listForPost((int) $id);
+        return $this->respond($revisions);
+    }
+
+    public function restoreRevision($id = null, $revId = null): ResponseInterface
+    {
+        $siteId = $this->authSiteId();
+        $userId = $this->authUserId();
+        $model  = new PostModel();
+        $post   = $model->where('site_id', $siteId)->find($id);
+
+        if (! $post) {
+            return $this->respond(['error' => 'not_found'], 404);
+        }
+
+        $revModel = new PostRevisionModel();
+        $revision = $revModel->find($revId);
+
+        if (! $revision || (int) $revision['post_id'] !== (int) $id) {
+            return $this->respond(['error' => 'revision_not_found'], 404);
+        }
+
+        // Save current state as a revision before overwriting
+        $revModel->saveRevision((int) $id, $userId, $post, 'Before restore to revision #' . $revId);
+
+        $model->update($id, [
+            'title'   => $revision['title'],
+            'content' => $revision['content'],
+            'excerpt' => $revision['excerpt'],
+        ]);
+
+        return $this->respond($model->find($id));
+    }
+
+    public function clone($id = null): ResponseInterface
+    {
+        $siteId = $this->authSiteId();
+        $userId = $this->authUserId();
+        $model  = new PostModel();
+        $post   = $model->where('site_id', $siteId)->find($id);
+
+        if (! $post) {
+            return $this->respond(['error' => 'not_found'], 404);
+        }
+
+        $userModel  = new UserModel();
+        $userDetail = $userModel->getWithDetails($userId);
+
+        $newTitle = 'Salinan: ' . $post['title'];
+        $newSlug  = $this->uniqueSlug($siteId, $newTitle);
+
+        $cloneData = [
+            'site_id'       => $siteId,
+            'author_id'     => $userId,
+            'author_name'   => $userDetail['full_name'] ?? '',
+            'title'         => $newTitle,
+            'slug'          => $newSlug,
+            'content'       => $post['content'],
+            'excerpt'       => $post['excerpt'],
+            'image'         => $post['image'],
+            'image_caption' => $post['image_caption'],
+            'image_credit'  => $post['image_credit'],
+            'category_id'   => $post['category_id'],
+            'type'          => $post['type'],
+            'status'        => 'draft',
+            'published_at'  => null,
+            'is_headline'   => 0,
+            'is_featured'   => 0,
+            'is_indepth'    => 0,
+            'meta_title'    => $post['meta_title'],
+            'meta_desc'     => $post['meta_desc'],
+            'meta_keyword'  => $post['meta_keyword'],
+            'scheduled_at'  => null,
+        ];
+
+        $newId  = (int) $model->insert($cloneData);
+        $tagIds = $model->getTagIds((int) $id);
+        if (! empty($tagIds)) {
+            $model->syncTags($newId, $tagIds);
+        }
+
+        return $this->respond(array_merge($cloneData, ['post_id' => $newId]), 201);
     }
 
     // PDF upload for e-paper

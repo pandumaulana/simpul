@@ -107,6 +107,8 @@ export function ArticleEditorPage({ articleId }: Props) {
   const [aiLoading, setAiLoading] = useState<'tags' | 'keywords' | 'summarize' | null>(null)
   const [aiError, setAiError] = useState<string | null>(null)
   const [aiTagSuggestions, setAiTagSuggestions] = useState<string[]>([])
+  const [revDialogOpen, setRevDialogOpen] = useState(false)
+  const [restoringRevId, setRestoringRevId] = useState<number | null>(null)
   const autoSaveRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const currentIdRef = useRef<number | null>(null)
   const stateRef = useRef(state)
@@ -188,6 +190,30 @@ export function ArticleEditorPage({ articleId }: Props) {
       qc.invalidateQueries({ queryKey: ['articles'] })
       setStatusAction(null)
     },
+  })
+
+  const { data: revisions = [], refetch: refetchRevisions } = useQuery({
+    queryKey: ['revisions', articleId],
+    queryFn: () => articlesApi.revisions(Number(articleId)),
+    enabled: revDialogOpen && !!articleId,
+  })
+
+  const restoreMutation = useMutation({
+    mutationFn: ({ revId }: { revId: number }) =>
+      articlesApi.restoreRevision(Number(articleId), revId),
+    onSuccess: (restored) => {
+      setState((s) => ({
+        ...s,
+        title: restored.title,
+        content: restored.content,
+        excerpt: restored.excerpt ?? '',
+      }))
+      qc.invalidateQueries({ queryKey: ['article', articleId] })
+      refetchRevisions()
+      setRestoringRevId(null)
+      setRevDialogOpen(false)
+    },
+    onError: () => setRestoringRevId(null),
   })
 
   const buildPayload = (s: EditorState): ArticlePayload => ({
@@ -317,6 +343,17 @@ export function ArticleEditorPage({ articleId }: Props) {
         )}
         {saveStatus === 'error' && (
           <span style={{ fontSize: 12, color: '#dc2626' }}>Gagal menyimpan</span>
+        )}
+
+        {!isNew && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setRevDialogOpen(true)}
+            style={{ fontSize: 12 }}
+          >
+            Riwayat
+          </Button>
         )}
 
         <Button
@@ -753,6 +790,62 @@ export function ArticleEditorPage({ articleId }: Props) {
         onCancel={() => setStatusAction(null)}
         loading={changeStatusMutation.isPending}
       />
+
+      {/* Revision history dialog */}
+      <Dialog open={revDialogOpen} onOpenChange={setRevDialogOpen}>
+        <DialogContent style={{ maxWidth: 600, maxHeight: '80vh', display: 'flex', flexDirection: 'column' }}>
+          <DialogHeader>
+            <DialogTitle>Riwayat Revisi</DialogTitle>
+          </DialogHeader>
+          <div style={{ overflowY: 'auto', flex: 1, paddingTop: 8 }}>
+            {revisions.length === 0 ? (
+              <div style={{ padding: '24px 0', textAlign: 'center', color: 'var(--sidebar-text)', fontSize: 13 }}>
+                Belum ada revisi tersimpan
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {revisions.map((rev) => (
+                  <div
+                    key={rev.revision_id}
+                    style={{
+                      display: 'flex', alignItems: 'flex-start', gap: 12,
+                      padding: '10px 12px', borderRadius: 6,
+                      background: 'var(--sidebar-label-bg)',
+                      border: '1px solid var(--sidebar-border)',
+                    }}
+                  >
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--sidebar-text-active)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {rev.title || '(tanpa judul)'}
+                      </p>
+                      <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--sidebar-text)' }}>
+                        {rev.user_name} &middot; {new Date(rev.created_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
+                        {rev.note ? ` · ${rev.note}` : ''}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setRestoringRevId(rev.revision_id)
+                        restoreMutation.mutate({ revId: rev.revision_id })
+                      }}
+                      disabled={restoringRevId === rev.revision_id}
+                      style={{
+                        flexShrink: 0, fontSize: 11, padding: '4px 10px',
+                        border: '1px solid var(--sidebar-border)', borderRadius: 6,
+                        background: 'var(--topbar-bg)', cursor: 'pointer',
+                        color: 'var(--sidebar-text-active)',
+                        opacity: restoringRevId === rev.revision_id ? 0.5 : 1,
+                      }}
+                    >
+                      {restoringRevId === rev.revision_id ? 'Memulihkan...' : 'Pulihkan'}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Media picker dialog */}
       <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
