@@ -96,8 +96,10 @@ $seo_desc  = $site['site_desc'] ?? '';
         </div><!-- /.left-column -->
 
         <!-- ===== SIDEBAR (desktop) ===== -->
-        <?php if (!empty($popular) || !empty($featured)): ?>
+        <?php if (!empty($popular) || !empty($featured) || !empty($ads['sidebar_top'])): ?>
         <aside aria-label="Sidebar" class="d-none d-lg-block" style="padding-top: 1.5rem;">
+
+            <?= $this->include('partials/ad', ['position' => 'sidebar_top']) ?>
 
             <?php if (!empty($popular)): ?>
             <section aria-labelledby="trending-heading">

@@ -60,5 +60,7 @@ $seo_desc  = '';
         <?php endif ?>
 
     </div>
-    <aside class="sidebar d-none d-lg-block"></aside>
+    <aside class="sidebar d-none d-lg-block">
+        <?= $this->include('partials/ad', ['position' => 'sidebar_top']) ?>
+    </aside>
 </div>
