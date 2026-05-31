@@ -16,6 +16,13 @@ class ProcessController extends ResourceController
 
     public function run(): ResponseInterface
     {
+        $secret   = env('CRON_SECRET', '');
+        $provided = $this->request->getHeaderLine('X-Cron-Secret')
+                    ?: $this->request->getGet('secret');
+        if (empty($secret) || $provided !== $secret) {
+            return $this->respond(['error' => 'forbidden'], 403);
+        }
+
         $jobs      = new JobModel();
         $flatCache = new FlatCache();
         $processed = 0;

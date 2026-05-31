@@ -22,7 +22,7 @@ class PublishController extends Controller
         $provided = $this->request->getHeaderLine('X-Cron-Secret')
                     ?: $this->request->getGet('secret');
 
-        if ($secret && $provided !== $secret) {
+        if (empty($secret) || $provided !== $secret) {
             return $this->response->setStatusCode(403)
                 ->setJSON(['error' => 'forbidden']);
         }

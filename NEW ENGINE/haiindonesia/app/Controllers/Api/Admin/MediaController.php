@@ -13,6 +13,12 @@ class MediaController extends ResourceController
 
     private const ALLOWED_MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
     private const MAX_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
+    private const MIME_EXT = [
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+        'image/webp' => 'webp',
+        'image/gif'  => 'gif',
+    ];
 
     private function authSiteId(): int
     {
@@ -63,7 +69,9 @@ class MediaController extends ResourceController
             mkdir($destDir, 0755, true);
         }
 
-        $hashedName = bin2hex(random_bytes(16)) . '.' . $file->getClientExtension();
+        // Derive extension from validated MIME type — never trust client filename
+        $ext        = self::MIME_EXT[$mimeType] ?? 'bin';
+        $hashedName = bin2hex(random_bytes(16)) . '.' . $ext;
         $file->move($destDir, $hashedName);
 
         $fullPath  = $destDir . '/' . $hashedName;

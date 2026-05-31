@@ -78,8 +78,8 @@ class MeController extends ResourceController
         $newPass     = $body['new_password']     ?? '';
         $confirm     = $body['confirm_password'] ?? '';
 
-        if (! $current || strlen($newPass) < 8) {
-            return $this->respond(['error' => 'Password baru minimal 8 karakter'], 422);
+        if (! $current || ! $this->isStrongPassword($newPass)) {
+            return $this->respond(['error' => 'Password baru minimal 8 karakter, mengandung huruf besar, huruf kecil, angka, dan karakter spesial'], 422);
         }
         if ($newPass !== $confirm) {
             return $this->respond(['error' => 'Konfirmasi password tidak cocok'], 422);
@@ -94,6 +94,15 @@ class MeController extends ResourceController
         $model->update($userId, ['password' => password_hash($newPass, PASSWORD_BCRYPT)]);
 
         return $this->respond(['message' => 'Password berhasil diubah']);
+    }
+
+    private function isStrongPassword(string $pass): bool
+    {
+        return strlen($pass) >= 8
+            && preg_match('/[A-Z]/', $pass)
+            && preg_match('/[a-z]/', $pass)
+            && preg_match('/[0-9]/', $pass)
+            && preg_match('/[^A-Za-z0-9]/', $pass);
     }
 
     /** POST /me/upload-photo — multipart form upload */

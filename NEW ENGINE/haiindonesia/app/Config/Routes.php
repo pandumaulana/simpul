@@ -102,13 +102,15 @@ $routes->get('cron/cleanup-logs',        'Api\Cron\CleanupController::run');
 
 // ── Public API v1 (no auth, CORS-enabled) ────────────────────────────────
 $routes->options('api/v1/(:any)', static function () { return ''; });
-$routes->get('api/v1/posts',            'Api\Public\PostsController::index');
-$routes->get('api/v1/posts/(:segment)', 'Api\Public\PostsController::show/$1');
-$routes->get('api/v1/categories',       'Api\Public\TaxonomyController::categories');
-$routes->get('api/v1/tags',             'Api\Public\TaxonomyController::tags');
-$routes->get('api/v1/search',           'Api\Public\TaxonomyController::search');
-$routes->get('api/v1/comments',         'Api\Public\CommentsController::index');
-$routes->post('api/v1/comments',        'Api\Public\CommentsController::create');
+$routes->group('api/v1', ['filter' => \App\Filters\PublicApiRateLimit::class], static function ($routes) {
+    $routes->get('posts',            'Api\Public\PostsController::index');
+    $routes->get('posts/(:segment)', 'Api\Public\PostsController::show/$1');
+    $routes->get('categories',       'Api\Public\TaxonomyController::categories');
+    $routes->get('tags',             'Api\Public\TaxonomyController::tags');
+    $routes->get('search',           'Api\Public\TaxonomyController::search');
+    $routes->get('comments',         'Api\Public\CommentsController::index');
+    $routes->post('comments',        'Api\Public\CommentsController::create');
+});
 
 // ── Site Frontend ─────────────────────────────────────────────
 $routes->get('/',            'Home::index');

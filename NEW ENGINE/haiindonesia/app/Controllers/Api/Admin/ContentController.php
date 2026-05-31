@@ -2,6 +2,7 @@
 
 namespace App\Controllers\Api\Admin;
 
+use App\Libraries\HtmlSanitizer;
 use App\Models\ActivityLogModel;
 use App\Models\JobModel;
 use App\Models\PostModel;
@@ -101,7 +102,7 @@ class ContentController extends ResourceController
             'author_name'  => $userDetail['full_name'] ?? '',
             'title'        => $title,
             'slug'         => $slug,
-            'content'      => $body['content'] ?? null,
+            'content'      => HtmlSanitizer::clean($body['content'] ?? null),
             'excerpt'      => $body['excerpt'] ?? null,
             'image'         => $body['image'] ?? null,
             'image_caption' => $body['image_caption'] ?? ($body['image'] ? $title : null),
