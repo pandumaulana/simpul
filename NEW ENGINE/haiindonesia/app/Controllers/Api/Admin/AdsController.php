@@ -68,14 +68,14 @@ class AdsController extends ResourceController
 
     public function show($id = null): ResponseInterface
     {
-        $siteId = $this->authSiteId();
-        $db     = \Config\Database::connect();
+        $db = \Config\Database::connect();
+        $q  = $db->table('ads')->where('ads_id', $id)->where('deleted_at IS NULL');
 
-        $ad = $db->table('ads')
-            ->where('ads_id', $id)
-            ->where('site_id', $siteId)
-            ->where('deleted_at IS NULL')
-            ->get()->getRowArray();
+        if ($this->authRole() !== 'superadmin') {
+            $q->where('site_id', $this->authSiteId());
+        }
+
+        $ad = $q->get()->getRowArray();
 
         if (! $ad) {
             return $this->respond(['error' => 'not_found'], 404);
@@ -158,14 +158,14 @@ class AdsController extends ResourceController
             return $this->respond(['error' => 'forbidden'], 403);
         }
 
-        $siteId = $this->authSiteId();
-        $db     = \Config\Database::connect();
+        $isSuperadmin = $this->authRole() === 'superadmin';
+        $db           = \Config\Database::connect();
 
-        $ad = $db->table('ads')
-            ->where('ads_id', $id)
-            ->where('site_id', $siteId)
-            ->where('deleted_at IS NULL')
-            ->get()->getRowArray();
+        $q = $db->table('ads')->where('ads_id', $id)->where('deleted_at IS NULL');
+        if (! $isSuperadmin) {
+            $q->where('site_id', $this->authSiteId());
+        }
+        $ad = $q->get()->getRowArray();
 
         if (! $ad) {
             return $this->respond(['error' => 'not_found'], 404);
@@ -177,6 +177,12 @@ class AdsController extends ResourceController
             : ($this->request->getJSON(true) ?? []);
 
         $data = [];
+
+        // Superadmin can reassign an ad to a different site
+        if ($isSuperadmin && ! empty($body['site_id'])) {
+            $data['site_id'] = (int) $body['site_id'];
+        }
+
         foreach (['title', 'position', 'type', 'link', 'script', 'status'] as $field) {
             if (isset($body[$field])) {
                 $data[$field] = $body[$field];
@@ -215,14 +221,12 @@ class AdsController extends ResourceController
             return $this->respond(['error' => 'forbidden'], 403);
         }
 
-        $siteId = $this->authSiteId();
-        $db     = \Config\Database::connect();
-
-        $ad = $db->table('ads')
-            ->where('ads_id', $id)
-            ->where('site_id', $siteId)
-            ->where('deleted_at IS NULL')
-            ->get()->getRowArray();
+        $db = \Config\Database::connect();
+        $q  = $db->table('ads')->where('ads_id', $id)->where('deleted_at IS NULL');
+        if ($this->authRole() !== 'superadmin') {
+            $q->where('site_id', $this->authSiteId());
+        }
+        $ad = $q->get()->getRowArray();
 
         if (! $ad) {
             return $this->respond(['error' => 'not_found'], 404);
@@ -238,14 +242,12 @@ class AdsController extends ResourceController
             return $this->respond(['error' => 'forbidden'], 403);
         }
 
-        $siteId = $this->authSiteId();
-        $db     = \Config\Database::connect();
-
-        $ad = $db->table('ads')
-            ->where('ads_id', $id)
-            ->where('site_id', $siteId)
-            ->where('deleted_at IS NULL')
-            ->get()->getRowArray();
+        $db = \Config\Database::connect();
+        $q  = $db->table('ads')->where('ads_id', $id)->where('deleted_at IS NULL');
+        if ($this->authRole() !== 'superadmin') {
+            $q->where('site_id', $this->authSiteId());
+        }
+        $ad = $q->get()->getRowArray();
 
         if (! $ad) {
             return $this->respond(['error' => 'not_found'], 404);
