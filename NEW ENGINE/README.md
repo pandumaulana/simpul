@@ -161,6 +161,94 @@ Migrates: categories, tags, users, media, posts (with Yoast/RankMath SEO meta), 
 
 ---
 
+## Production Server Checklist
+
+Steps that must be done manually on the server after deployment.
+
+### 1. Environment
+
+Edit `haiindonesia/.env`:
+
+```ini
+CI_ENVIRONMENT = production
+
+# Generate a strong random secret (min 32 chars)
+CRON_SECRET = your-random-secret-here
+
+JWT_SECRET  = your-jwt-secret-here
+```
+
+Generate a secret:
+```bash
+openssl rand -hex 32
+```
+
+### 2. Block PHP Execution in Upload Folder
+
+`public/storage` is a symlink — the `.htaccess` in the repo cannot follow it. Create it manually in the real upload directory:
+
+```bash
+cat > /var/www/html/writable/uploads/.htaccess << 'EOF'
+Options -Indexes -ExecCGI
+<FilesMatch "\.(php\d*|phtml|phar|cgi|pl|py|sh|bash)$">
+    Require all denied
+</FilesMatch>
+EOF
+```
+
+### 3. Storage Symlink
+
+```bash
+cd haiindonesia/public
+ln -s ../../writable/uploads storage
+```
+
+### 4. Cron Jobs
+
+Add to crontab (`crontab -e`):
+
+```cron
+# Publish scheduled articles (every minute)
+* * * * * curl -s -H "X-Cron-Secret: YOUR_SECRET" https://yourdomain.com/cron/publish-scheduled
+
+# Process async queue (every minute)
+* * * * * curl -s -H "X-Cron-Secret: YOUR_SECRET" https://yourdomain.com/queue/process
+
+# Daily cache regeneration (1am)
+0 1 * * * curl -s -H "X-Cron-Secret: YOUR_SECRET" https://yourdomain.com/cron/force-generate
+
+# Weekly log cleanup (Sunday 3am)
+0 3 * * 0 curl -s -H "X-Cron-Secret: YOUR_SECRET" https://yourdomain.com/cron/cleanup-logs
+```
+
+### 5. Folder Permissions
+
+```bash
+chmod -R 755 haiindonesia/writable
+chmod -R 755 haiindonesia/public/storage
+```
+
+### 6. Enable Apache Modules
+
+```bash
+sudo a2enmod rewrite headers
+sudo systemctl restart apache2
+```
+
+> `mod_rewrite` is required for routing. `mod_headers` is required for security headers (CSP, HSTS, etc.).
+
+### 7. Verify Security Headers
+
+After deployment, check headers at [securityheaders.com](https://securityheaders.com) or:
+
+```bash
+curl -I https://yourdomain.com
+```
+
+Expected headers: `X-Frame-Options`, `X-Content-Type-Options`, `Content-Security-Policy`, `Referrer-Policy`, `Strict-Transport-Security`.
+
+---
+
 ## Directory Structure
 
 ```
