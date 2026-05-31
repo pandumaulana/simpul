@@ -16,28 +16,21 @@ $seo_desc  = $cat['description'] ?? '';
         <?php if (!empty($posts)): ?>
         <ul class="news-list">
             <?php foreach ($posts as $p): ?>
-            <li>
-                <div class="news-item">
+            <li><a class="news-item" href="/<?= esc($cat['slug'] ?? '') ?>/<?= esc($p['slug']) ?>">
+                <figure class="news-thumb">
                     <?php if (!empty($p['image'])): ?>
-                    <a href="/<?= esc($cat['slug'] ?? '') ?>/<?= esc($p['slug']) ?>" class="news-thumb">
-                        <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
-                    </a>
-                    <?php else: ?>
-                    <div class="news-thumb"></div>
+                    <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
                     <?php endif ?>
-                    <div class="news-body">
-                        <h3 class="news-title">
-                            <a href="/<?= esc($cat['slug'] ?? '') ?>/<?= esc($p['slug']) ?>"><?= esc($p['title']) ?></a>
-                        </h3>
-                        <?php if (!empty($p['excerpt'])): ?>
-                        <p class="news-excerpt"><?= esc($p['excerpt']) ?></p>
-                        <?php endif ?>
-                        <div class="news-meta">
-                            <time datetime="<?= esc($p['published_at'] ?? '') ?>"><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></time>
-                        </div>
-                    </div>
+                </figure>
+                <div class="news-body">
+                    <span class="news-eyebrow"><?= esc($p['category_name'] ?? $cat['name'] ?? '') ?></span>
+                    <h3 class="news-title"><?= esc($p['title']) ?></h3>
+                    <?php if (!empty($p['excerpt'])): ?>
+                    <p class="news-excerpt"><?= esc($p['excerpt']) ?></p>
+                    <?php endif ?>
+                    <p class="news-meta"><time datetime="<?= esc($p['published_at'] ?? '') ?>"><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></time></p>
                 </div>
-            </li>
+            </a></li>
             <?php endforeach ?>
         </ul>
 
@@ -65,17 +58,22 @@ $seo_desc  = $cat['description'] ?? '';
         <?= $this->include('partials/ad', ['position' => 'sidebar_top']) ?>
 
         <?php if (!empty($popular)): ?>
-        <div class="sidebar-widget">
-            <h3 class="widget-title">Terpopuler</h3>
-            <ol class="popular-list">
-                <?php foreach ($popular as $i => $p): ?>
-                <li>
-                    <span class="popular-num"><?= $i + 1 ?></span>
-                    <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>"><?= esc($p['title']) ?></a>
-                </li>
+        <section aria-labelledby="trending-cat-heading">
+            <header class="section-header" style="padding-top: 0;">
+                <h2 class="section-title" id="trending-cat-heading">Trending</h2>
+            </header>
+            <ol class="news-list news-list--numbered">
+                <?php foreach ($popular as $p): ?>
+                <li><a class="news-item" href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>">
+                    <div class="news-body">
+                        <span class="news-eyebrow"><?= esc($p['category_name'] ?? '') ?></span>
+                        <h3 class="news-title"><?= esc($p['title']) ?></h3>
+                        <p class="news-meta"><span><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?><?= !empty($p['view_count']) ? ' • ' . number_format($p['view_count']) . ' dibaca' : '' ?></span></p>
+                    </div>
+                </a></li>
                 <?php endforeach ?>
             </ol>
-        </div>
+        </section>
         <?php endif ?>
     </aside>
 </div>

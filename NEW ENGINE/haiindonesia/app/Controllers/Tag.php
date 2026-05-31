@@ -14,7 +14,6 @@ class Tag extends BaseController
         $tag = $db->table('tags')
             ->where('site_id', $siteId)
             ->where('slug', $tagSlug)
-            ->where('deleted_at IS NULL')
             ->get()->getRowArray();
 
         if (! $tag) {
@@ -22,7 +21,7 @@ class Tag extends BaseController
         }
 
         $page  = max(1, (int) ($this->request->getGet('page') ?? 1));
-        $limit = 12;
+        $limit = 10;
 
         $posts = $db->table('posts p')
             ->join('post_tags pt', 'pt.post_id = p.post_id')

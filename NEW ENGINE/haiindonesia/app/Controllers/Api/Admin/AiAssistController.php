@@ -18,7 +18,7 @@ class AiAssistController extends ResourceController
 {
     protected $format = 'json';
 
-    private const ACTIONS = ['tags', 'keywords', 'summarize'];
+    private const ACTIONS = ['tags', 'keywords', 'summarize', 'meta_title', 'meta_desc'];
 
     public function generate(): ResponseInterface
     {
@@ -66,6 +66,18 @@ class AiAssistController extends ResourceController
             'summarize' =>
                 "Buat ringkasan artikel berikut dalam 2-3 kalimat Bahasa Indonesia yang natural.\n" .
                 "Gunakan sebagai excerpt berita. Kembalikan HANYA teks ringkasan, tanpa label, tanpa tanda kutip.\n\n" .
+                "Judul: {$title}\nKonten: {$snippet}",
+
+            'meta_title' =>
+                "Buat SEO title untuk artikel berita berikut dalam Bahasa Indonesia.\n" .
+                "Maksimal 60 karakter, menarik, mengandung keyword utama.\n" .
+                "Kembalikan HANYA teks judul, tanpa label, tanpa tanda kutip, tanpa penjelasan.\n\n" .
+                "Judul: {$title}\nKonten: {$snippet}",
+
+            'meta_desc' =>
+                "Buat meta description untuk artikel berita berikut dalam Bahasa Indonesia.\n" .
+                "Antara 120-155 karakter, informatif, mengandung keyword utama, ajak pembaca klik.\n" .
+                "Kembalikan HANYA teks deskripsi, tanpa label, tanpa tanda kutip, tanpa penjelasan.\n\n" .
                 "Judul: {$title}\nKonten: {$snippet}",
 
             default => '',
@@ -160,8 +172,7 @@ class AiAssistController extends ResourceController
     {
         $raw = trim($raw);
 
-        if ($action === 'summarize') {
-            // Strip markdown code fences if AI wrapped it
+        if (in_array($action, ['summarize', 'meta_title', 'meta_desc'], true)) {
             $raw = preg_replace('/^```[a-z]*\n?/i', '', $raw);
             $raw = preg_replace('/\n?```$/', '', $raw);
             return trim($raw);

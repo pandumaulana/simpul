@@ -16,7 +16,7 @@ class AuthController extends ResourceController
     {
         // Rate limit: 5 attempts per IP per 15 minutes
         $throttler = \Config\Services::throttler();
-        $ip        = $this->request->getIPAddress();
+        $ip        = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $this->request->getIPAddress());
         if (! $throttler->check('login_' . $ip, 5, MINUTE * 15)) {
             $wait = $throttler->getTokentime();
             return $this->respond([
@@ -41,7 +41,7 @@ class AuthController extends ResourceController
         }
 
         // Reset throttle on successful login
-        $throttler->check('login_success_' . $ip, 1, SECOND);
+        $throttler->check('login_success_' . $ip, 1, 1);
 
         $siteIds = $userModel->getSiteIds((int) $user['user_id']);
         $jwt     = new JwtHelper();

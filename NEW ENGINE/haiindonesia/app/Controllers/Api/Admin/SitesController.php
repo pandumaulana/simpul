@@ -2,6 +2,7 @@
 
 namespace App\Controllers\Api\Admin;
 
+use App\Libraries\FlatCache;
 use App\Models\SiteModel;
 use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\RESTful\ResourceController;
@@ -18,6 +19,14 @@ class SitesController extends ResourceController
         return (int) ($ids[0] ?? 0);
     }
 
+    private function decodeSocial(array $site): array
+    {
+        if (isset($site['site_social']) && is_string($site['site_social'])) {
+            $site['site_social'] = json_decode($site['site_social'], true) ?? null;
+        }
+        return $site;
+    }
+
     public function index(): ResponseInterface
     {
         $model = new SiteModel();
@@ -29,7 +38,7 @@ class SitesController extends ResourceController
             $sites  = $model->find($siteId) ? [$model->find($siteId)] : [];
         }
 
-        return $this->respond($sites);
+        return $this->respond(array_map([$this, 'decodeSocial'], $sites));
     }
 
     public function show($id = null): ResponseInterface
@@ -45,7 +54,7 @@ class SitesController extends ResourceController
             return $this->respond(['error' => 'forbidden'], 403);
         }
 
-        return $this->respond($site);
+        return $this->respond($this->decodeSocial($site));
     }
 
     public function create(): ResponseInterface
@@ -89,6 +98,7 @@ class SitesController extends ResourceController
         ];
 
         $siteId = $model->insert($data);
+        (new FlatCache())->generateNetwork();
 
         return $this->respond(array_merge($data, ['site_id' => $siteId]), 201);
     }
@@ -139,8 +149,9 @@ class SitesController extends ResourceController
         }
 
         $model->update($id, $data);
+        (new FlatCache())->generateNetwork();
 
-        return $this->respond($model->find($id));
+        return $this->respond($this->decodeSocial($model->find($id)));
     }
 
     public function delete($id = null): ResponseInterface
@@ -157,6 +168,7 @@ class SitesController extends ResourceController
         }
 
         $model->delete($id);
+        (new FlatCache())->generateNetwork();
 
         return $this->respond(['message' => 'deleted']);
     }

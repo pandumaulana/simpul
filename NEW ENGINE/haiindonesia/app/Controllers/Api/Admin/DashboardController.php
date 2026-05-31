@@ -57,7 +57,7 @@ class DashboardController extends ResourceController
 
         // Recent media (5 most recent)
         $recentMedia = $db->table('media')
-            ->select('media_id, filename, sizes')
+            ->select('media_id, filename, filepath, sizes')
             ->where('site_id', $siteId)
             ->where('deleted_at IS NULL')
             ->orderBy('media_id', 'DESC')

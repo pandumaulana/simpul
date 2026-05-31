@@ -1,7 +1,25 @@
 <?php
 $seo_title = 'Tag: ' . ($tag['name'] ?? '') . ' — ' . $site['site_name'];
 $seo_desc  = '';
+$siteBase  = 'https://' . $site['site_domain'];
+$tagUrl    = $siteBase . '/tag/' . ($tag['slug'] ?? '');
 ?>
+<script type="application/ld+json"><?= json_encode([
+    '@context'   => 'https://schema.org',
+    '@type'      => 'CollectionPage',
+    'name'       => 'Tag: ' . ($tag['name'] ?? ''),
+    'url'        => $tagUrl,
+    'inLanguage' => 'id-ID',
+    'isPartOf'   => ['@type' => 'WebSite', 'name' => $site['site_name'], 'url' => $siteBase],
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+<script type="application/ld+json"><?= json_encode([
+    '@context'        => 'https://schema.org',
+    '@type'           => 'BreadcrumbList',
+    'itemListElement' => [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda',              'item' => $siteBase . '/'],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Tag: ' . ($tag['name'] ?? ''), 'item' => $tagUrl],
+    ],
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 <div class="container-kabar layout-main">
     <div class="content-area">
 

@@ -18,9 +18,9 @@ export interface Site {
   site_phone: string | null
   site_social: {
     twitter?: string
-    ig?: string
-    fb?: string
-    yt?: string
+    instagram?: string
+    facebook?: string
+    youtube?: string
     tiktok?: string
   } | null
   site_ga_id: string | null

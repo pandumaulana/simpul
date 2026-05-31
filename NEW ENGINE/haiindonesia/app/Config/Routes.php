@@ -112,8 +112,12 @@ $routes->post('api/v1/comments',        'Api\Public\CommentsController::create')
 
 // ── Site Frontend ─────────────────────────────────────────────
 $routes->get('/',            'Home::index');
+$routes->get('robots\.txt',  'RobotsTxt::index');
+$routes->get('llms\.txt',    'LlmsTxt::index');
+$routes->get('ai\.txt',      'AiTxt::index');
 $routes->get('search',       'Search::index');
-$routes->get('tag/(:segment)', 'Tag::index/$1');
+$routes->get('tag/(:segment)',  'Tag::index/$1');
+$routes->get('author/(:num)',   'Author::index/$1');
 
 // Sitemap
 $routes->get('sitemap\.xml',              'Sitemap::index');

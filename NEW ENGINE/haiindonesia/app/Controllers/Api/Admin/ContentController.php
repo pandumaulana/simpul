@@ -24,9 +24,25 @@ class ContentController extends ResourceController
         return (int) ($ids[0] ?? 0);
     }
 
+    // Superadmin can pass ?site_id=X to switch context
+    private function resolveSiteId(): int
+    {
+        $role    = $this->authRole();
+        $ids     = (array) ($_SERVER['ANS_SITE_IDS'] ?? [0]);
+        $default = (int) ($ids[0] ?? 0);
+
+        if ($role !== 'superadmin') return $default;
+
+        $requested = (int) ($this->request->getGet('site_id') ?? 0);
+        if ($requested && in_array($requested, array_map('intval', $ids))) {
+            return $requested;
+        }
+        return $default;
+    }
+
     public function index(): ResponseInterface
     {
-        $siteId  = $this->authSiteId();
+        $siteId  = $this->resolveSiteId();
         $filters = $this->request->getGet() ?? [];
         $model   = new PostModel();
         return $this->respond($model->listBySite($siteId, $filters));
@@ -94,7 +110,9 @@ class ContentController extends ResourceController
             'category_name' => $body['category_id'] ? (\Config\Database::connect()->table('categories')->select('name')->where('category_id', $body['category_id'])->get()->getRowArray()['name'] ?? null) : null,
             'type'         => $body['type'] ?? 'konten',
             'status'       => $reqStatus,
-            'published_at' => $reqStatus === 'publish' ? date('Y-m-d H:i:s') : null,
+            'published_at' => $reqStatus === 'publish'
+                ? (! empty($body['published_at']) ? date('Y-m-d H:i:s', strtotime($body['published_at'])) : date('Y-m-d H:i:s'))
+                : null,
             'is_headline'  => (int) ($body['is_headline'] ?? 0),
             'is_featured'  => (int) ($body['is_featured'] ?? 0),
             'is_indepth'   => (int) ($body['is_indepth'] ?? 0),
@@ -173,8 +191,10 @@ class ContentController extends ResourceController
             'scheduled_at' => $body['scheduled_at'] ?? $post['scheduled_at'],
         ];
 
-        if ($newStatus === 'publish' && $post['status'] !== 'publish') {
-            $updateData['published_at'] = date('Y-m-d H:i:s');
+        if ($newStatus === 'publish') {
+            $updateData['published_at'] = ! empty($body['published_at'])
+                ? date('Y-m-d H:i:s', strtotime($body['published_at']))
+                : ($post['published_at'] ?? date('Y-m-d H:i:s'));
         }
 
         // Save revision before overwriting (skip auto-saves marked with auto_save=true)

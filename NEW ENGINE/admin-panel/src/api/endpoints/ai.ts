@@ -1,6 +1,6 @@
 import { api } from '../axios'
 
-export type AiAction = 'tags' | 'keywords' | 'summarize'
+export type AiAction = 'tags' | 'keywords' | 'summarize' | 'meta_title' | 'meta_desc'
 
 interface AiRequest {
   action: AiAction

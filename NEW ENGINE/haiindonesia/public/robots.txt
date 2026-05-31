@@ -1,0 +1,23 @@
+User-agent: *
+Disallow: /admin
+Disallow: /api/
+Disallow: /writable/
+Disallow: /search?
+Disallow: /tag/*/page/
+Disallow: /?page=
+
+# AI crawlers — izinkan untuk GEO
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Googlebot-Extended
+Allow: /
+
+# Sitemap
+Sitemap: https://DOMAIN_PLACEHOLDER/sitemap.xml

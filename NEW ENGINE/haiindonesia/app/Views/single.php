@@ -19,10 +19,12 @@ $catSlug   = url_title($post['category_name'] ?? 'berita', '-', true);
             <?php endif ?>
             <div class="article-byline">
                 <?php if (!empty($post['author_name'])): ?>
-                <span class="avatar" aria-hidden="true"><?= mb_strtoupper(mb_substr($post['author_name'], 0, 1)) ?></span>
-                <span itemprop="author" itemscope itemtype="https://schema.org/Person">
-                    <strong itemprop="name"><?= esc($post['author_name']) ?></strong>
-                </span>
+                <a href="/author/<?= (int) $post['author_id'] ?>" class="article-byline-author">
+                    <span class="avatar" aria-hidden="true"><?= mb_strtoupper(mb_substr($post['author_name'], 0, 1)) ?></span>
+                    <span itemprop="author" itemscope itemtype="https://schema.org/Person">
+                        <strong itemprop="name"><?= esc($post['author_name']) ?></strong>
+                    </span>
+                </a>
                 <?php endif ?>
                 <?php if (!empty($post['published_at'])): ?>
                 <time itemprop="datePublished" datetime="<?= esc($post['published_at']) ?>">
@@ -52,7 +54,37 @@ $catSlug   = url_title($post['category_name'] ?? 'berita', '-', true);
         <?php endif ?>
 
         <div class="article-body" itemprop="articleBody">
-            <?= $post['content'] ?>
+            <?php
+            // Inject "Baca Juga" after paragraph 4 and 9
+            $bacaJuga    = $baca_juga ?? [];
+            $insertAfter = [3 => 0, 8 => 1]; // 0-indexed paragraph → baca_juga index
+            $parts       = preg_split('/(<\/p>)/i', $post['content'], -1, PREG_SPLIT_DELIM_CAPTURE);
+            $pIdx        = -1;
+
+            for ($i = 0; $i < count($parts); $i++) {
+                echo $parts[$i];
+                // Every closing </p> is at odd positions after the split
+                if (isset($parts[$i]) && strtolower($parts[$i]) === '</p>') {
+                    $pIdx++;
+                    if (isset($insertAfter[$pIdx])) {
+                        $article = $bacaJuga[$insertAfter[$pIdx]] ?? null;
+                        if ($article):
+                            $bjCatSlug = url_title($article['category_name'] ?? 'berita', '-', true);
+                        ?>
+                        <aside class="baca-juga">
+                            <span class="baca-juga-label">Baca Juga</span>
+                            <a href="/<?= esc($bjCatSlug) ?>/<?= esc($article['slug']) ?>" class="baca-juga-link">
+                                <?php if (!empty($article['image'])): ?>
+                                <img src="<?= esc(storage_url($article['image'])) ?>" alt="<?= esc($article['title']) ?>" loading="lazy">
+                                <?php endif ?>
+                                <span><?= esc($article['title']) ?></span>
+                            </a>
+                        </aside>
+                        <?php endif;
+                    }
+                }
+            }
+            ?>
         </div>
 
         <?php if (!empty($post['tag_list'])): ?>
@@ -72,47 +104,96 @@ $catSlug   = url_title($post['category_name'] ?? 'berita', '-', true);
         <?= $this->include('partials/ad', ['position' => 'sidebar_top']) ?>
 
         <?php if (!empty($popular)): ?>
-        <div class="sidebar-widget">
-            <h3 class="widget-title">Terpopuler</h3>
-            <ol class="popular-list">
-                <?php foreach ($popular as $i => $p): ?>
-                <li>
-                    <span class="popular-num"><?= $i + 1 ?></span>
-                    <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>"><?= esc($p['title']) ?></a>
-                </li>
+        <section aria-labelledby="trending-single-heading">
+            <header class="section-header" style="padding-top: 0;">
+                <h2 class="section-title" id="trending-single-heading">Trending</h2>
+            </header>
+            <ol class="news-list news-list--numbered">
+                <?php foreach ($popular as $p): ?>
+                <li><a class="news-item" href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>">
+                    <div class="news-body">
+                        <span class="news-eyebrow"><?= esc($p['category_name'] ?? '') ?></span>
+                        <h3 class="news-title"><?= esc($p['title']) ?></h3>
+                        <p class="news-meta"><span><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?><?= !empty($p['view_count']) ? ' • ' . number_format($p['view_count']) . ' dibaca' : '' ?></span></p>
+                    </div>
+                </a></li>
                 <?php endforeach ?>
             </ol>
-        </div>
+        </section>
         <?php endif ?>
     </aside>
 </div>
 
+<?php if (!empty($author_detail) && !empty($author_detail['bio'])): ?>
+<div class="container-kabar">
+    <div class="single-author-bio">
+        <a href="/author/<?= (int) $post['author_id'] ?>" class="single-author-bio-link">
+            <?php if (!empty($author_detail['profile_picture'])): ?>
+            <img
+                src="<?= esc(storage_url($author_detail['profile_picture'])) ?>"
+                alt="<?= esc($author_detail['full_name'] ?? '') ?>"
+                class="single-author-avatar"
+                loading="lazy"
+            >
+            <?php else: ?>
+            <span class="single-author-avatar single-author-avatar--placeholder">
+                <?= mb_strtoupper(mb_substr($post['author_name'] ?? 'A', 0, 1)) ?>
+            </span>
+            <?php endif ?>
+        </a>
+        <div class="single-author-info">
+            <p class="single-author-label">Ditulis oleh</p>
+            <a href="/author/<?= (int) $post['author_id'] ?>" class="single-author-name">
+                <?= esc($author_detail['full_name'] ?: $author_detail['display_name'] ?: $post['author_name']) ?>
+            </a>
+            <p class="single-author-desc"><?= esc($author_detail['bio']) ?></p>
+            <?php
+            $social = $author_detail['social_media'] ?? [];
+            $socialLinks = array_filter([
+                'twitter'   => $social['twitter']   ?? null,
+                'instagram' => $social['instagram'] ?? null,
+                'facebook'  => $social['facebook']  ?? null,
+            ]);
+            ?>
+            <?php if (!empty($socialLinks)): ?>
+            <div class="single-author-social">
+                <?php foreach ($socialLinks as $platform => $url): ?>
+                <a href="<?= esc($url) ?>" target="_blank" rel="noopener noreferrer" class="author-social-link" aria-label="<?= esc($platform) ?>">
+                    <?php if ($platform === 'twitter'): ?>
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    <?php elseif ($platform === 'instagram'): ?>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                    <?php elseif ($platform === 'facebook'): ?>
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                    <?php endif ?>
+                </a>
+                <?php endforeach ?>
+            </div>
+            <?php endif ?>
+        </div>
+    </div>
+</div>
+<?php endif ?>
+
 <?php if (!empty($related)): ?>
 <section class="container-kabar" aria-labelledby="related-heading" style="padding-bottom: 3rem;">
-    <div class="section-header">
+    <header class="section-header">
         <h2 class="section-title" id="related-heading">Berita Terkait</h2>
-    </div>
-    <ul class="news-list">
+    </header>
+    <ul class="news-list feed-list">
         <?php foreach ($related as $r): ?>
-        <li>
-            <div class="news-item">
+        <li><a class="news-item" href="/<?= esc($catSlug) ?>/<?= esc($r['slug']) ?>">
+            <figure class="news-thumb">
                 <?php if (!empty($r['image'])): ?>
-                <a href="/<?= esc($catSlug) ?>/<?= esc($r['slug']) ?>" class="news-thumb">
-                    <img src="<?= esc(storage_url($r['image'])) ?>" alt="<?= esc($r['title']) ?>" loading="lazy">
-                </a>
-                <?php else: ?>
-                <div class="news-thumb"></div>
+                <img src="<?= esc(storage_url($r['image'])) ?>" alt="<?= esc($r['title']) ?>" loading="lazy">
                 <?php endif ?>
-                <div class="news-body">
-                    <h3 class="news-title">
-                        <a href="/<?= esc($catSlug) ?>/<?= esc($r['slug']) ?>"><?= esc($r['title']) ?></a>
-                    </h3>
-                    <div class="news-meta">
-                        <time datetime="<?= esc($r['published_at'] ?? '') ?>"><?= esc(timeAgo($r['published_at'] ?? $r['created_at'])) ?></time>
-                    </div>
-                </div>
+            </figure>
+            <div class="news-body">
+                <span class="news-eyebrow"><?= esc($r['category_name'] ?? $post['category_name'] ?? '') ?></span>
+                <h3 class="news-title"><?= esc($r['title']) ?></h3>
+                <p class="news-meta"><time datetime="<?= esc($r['published_at'] ?? '') ?>"><?= esc(timeAgo($r['published_at'] ?? $r['created_at'])) ?></time></p>
             </div>
-        </li>
+        </a></li>
         <?php endforeach ?>
     </ul>
 </section>

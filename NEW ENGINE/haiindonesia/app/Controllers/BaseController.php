@@ -14,6 +14,7 @@ abstract class BaseController extends Controller
     protected array $site       = [];
     protected array $categories = [];
     protected array $ads        = [];
+    protected array $jaringan   = [];
 
     public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger): void
     {
@@ -52,6 +53,11 @@ abstract class BaseController extends Controller
                                      ->findAll();
 
         $this->ads = $this->loadAds($site['site_id']);
+
+        $this->jaringan = $siteModel->where('site_status', 'active')
+                                    ->where('site_id !=', $site['site_id'])
+                                    ->orderBy('site_name', 'ASC')
+                                    ->findAll();
     }
 
     private function loadAds(int $siteId): array
@@ -85,6 +91,7 @@ abstract class BaseController extends Controller
         $data['site']       = $this->site;
         $data['categories'] = $this->categories;
         $data['ads']        = $this->ads;
+        $data['jaringan']   = $this->jaringan;
         return view('layouts/main', array_merge($data, ['_content_view' => $view]));
     }
 }

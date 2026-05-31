@@ -331,16 +331,20 @@ export function DashboardPage() {
               <span style={{ color: 'var(--sidebar-text)', fontSize: 13 }}>Belum ada media</span>
             ) : (
               recentMedia.map((item) => {
+                const storagePath = import.meta.env.VITE_STORAGE_URL ?? '/storage'
                 let thumbUrl: string | null = null
                 try {
                   const sizes = JSON.parse(item.sizes ?? '{}')
-                  const storagePath = import.meta.env.VITE_STORAGE_URL ?? '/storage'
                   thumbUrl = sizes.thumb
                     ? `${storagePath}/${sizes.thumb}`
                     : sizes.original
                     ? `${storagePath}/${sizes.original}`
+                    : item.filepath
+                    ? `${storagePath}/${item.filepath}`
                     : null
-                } catch {}
+                } catch {
+                  thumbUrl = item.filepath ? `${storagePath}/${item.filepath}` : null
+                }
                 return (
                   <div
                     key={item.media_id}

@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
+import React, { useState, useRef } from 'react'
 import type { KeyboardEvent } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { tagsApi } from '@/api'
 import type { Tag } from '@/api'
 import { Input } from '@/components/ui/input'
@@ -12,6 +12,9 @@ interface Props {
 
 export function TagInput({ value, onChange }: Props) {
   const [input, setInput] = useState('')
+  const qc = useQueryClient()
+  const valueRef = useRef(value)
+  valueRef.current = value
 
   const { data: allTags = [] } = useQuery({
     queryKey: ['tags', ''],
@@ -24,14 +27,20 @@ export function TagInput({ value, onChange }: Props) {
     enabled: input.length > 0,
   })
 
-  const selectedTags = allTags.filter((t) => value.includes(t.tag_id))
+  // Merge allTags + searchResults so selected tags from search are always visible
+  const knownTags: Tag[] = [...allTags]
+  for (const t of searchResults) {
+    if (!knownTags.some((k) => k.tag_id === t.tag_id)) knownTags.push(t)
+  }
+
+  const selectedTags = knownTags.filter((t) => value.includes(t.tag_id))
   const suggestions = input.length > 0
     ? searchResults.filter((t) => !value.includes(t.tag_id))
     : []
 
   const addTag = (tag: Tag) => {
-    if (!value.includes(tag.tag_id)) {
-      onChange([...value, tag.tag_id])
+    if (!valueRef.current.includes(tag.tag_id)) {
+      onChange([...valueRef.current, tag.tag_id])
     }
     setInput('')
   }
@@ -43,12 +52,24 @@ export function TagInput({ value, onChange }: Props) {
   const addTagByName = async (name: string, currentIds: number[]): Promise<number[]> => {
     const trimmed = name.trim()
     if (!trimmed) return currentIds
-    const existing = allTags.find((t) => t.name.toLowerCase() === trimmed.toLowerCase())
+    // Check in merged known tags first
+    const existing = knownTags.find((t) => t.name.toLowerCase() === trimmed.toLowerCase())
     if (existing) {
       return currentIds.includes(existing.tag_id) ? currentIds : [...currentIds, existing.tag_id]
     }
+    // Also try a fresh API search before creating
     try {
+      const found = await tagsApi.list(trimmed)
+      const match = found.find((t) => t.name.toLowerCase() === trimmed.toLowerCase())
+      if (match) {
+        qc.setQueryData<Tag[]>(['tags', ''], (prev = []) =>
+          prev.some((t) => t.tag_id === match.tag_id) ? prev : [...prev, match]
+        )
+        return currentIds.includes(match.tag_id) ? currentIds : [...currentIds, match.tag_id]
+      }
       const newTag = await tagsApi.create({ name: trimmed })
+      // Add to cache so it appears immediately in selectedTags
+      qc.setQueryData<Tag[]>(['tags', ''], (prev = []) => [...prev, newTag])
       return [...currentIds, newTag.tag_id]
     } catch {
       return currentIds
@@ -59,7 +80,7 @@ export function TagInput({ value, onChange }: Props) {
     if ((e.key === 'Enter' || e.key === ',') && input.trim()) {
       e.preventDefault()
       const parts = input.split(',').map((s) => s.trim()).filter(Boolean)
-      let ids = [...value]
+      let ids = [...valueRef.current]
       for (const part of parts) {
         ids = await addTagByName(part, ids)
       }
@@ -73,18 +94,17 @@ export function TagInput({ value, onChange }: Props) {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value
-    // Trigger bulk add immediately when comma is typed at end
     if (val.endsWith(',')) {
       const parts = val.slice(0, -1).split(',').map((s) => s.trim()).filter(Boolean)
       if (parts.length > 0) {
-        Promise.resolve().then(async () => {
-          let ids = [...value]
+        setInput('')
+        ;(async () => {
+          let ids = [...valueRef.current]
           for (const part of parts) {
             ids = await addTagByName(part, ids)
           }
           onChange(ids)
-          setInput('')
-        })
+        })()
         return
       }
     }

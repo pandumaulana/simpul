@@ -16,6 +16,7 @@ export interface Article {
   author_name: string
   editor_name: string | null
   category_name: string | null
+  category_slug: string | null
   tag_list: string | null
   tag_ids: number[]
   type: string
@@ -45,6 +46,7 @@ export interface ArticleListParams {
   category_id?: number
   q?: string
   type?: string
+  site_id?: number
 }
 
 export interface ArticlePayload {
@@ -65,6 +67,7 @@ export interface ArticlePayload {
   type?: string
   status?: string
   scheduled_at?: string | null
+  published_at?: string | null
 }
 
 export interface ArticleRevision {

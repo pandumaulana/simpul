@@ -37,6 +37,7 @@ class Sitemap extends Controller
     {
         $siteId = $this->site['site_id'];
         $base   = base_url();
+        $db     = \Config\Database::connect();
 
         $catModel = new CategoryModel();
         $cats = $catModel->where('site_id', $siteId)
@@ -44,13 +45,34 @@ class Sitemap extends Controller
                          ->where('deleted_at IS NULL')
                          ->findAll();
 
-        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        // Latest post date for lastmod
+        $latestRow = $db->table('posts')
+            ->selectMax('updated_at', 'latest')
+            ->where('site_id', $siteId)
+            ->where('status', 'publish')
+            ->where('deleted_at IS NULL')
+            ->get()->getRowArray();
+        $globalLastmod = $latestRow['latest']
+            ? date('Y-m-d', strtotime($latestRow['latest']))
+            : date('Y-m-d');
+
+        $xml  = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
         $xml .= '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-        $xml .= '  <sitemap><loc>' . esc($base . 'sitemap/news.xml', 'xml') . '</loc></sitemap>' . "\n";
-        $xml .= '  <sitemap><loc>' . esc($base . 'sitemap/posts.xml', 'xml') . '</loc></sitemap>' . "\n";
+        $xml .= "  <sitemap><loc>" . esc($base . 'sitemap/news.xml', 'xml') . "</loc><lastmod>{$globalLastmod}</lastmod></sitemap>\n";
+        $xml .= "  <sitemap><loc>" . esc($base . 'sitemap/posts.xml', 'xml') . "</loc><lastmod>{$globalLastmod}</lastmod></sitemap>\n";
 
         foreach ($cats as $cat) {
-            $xml .= '  <sitemap><loc>' . esc($base . 'sitemap/' . $cat['slug'] . '.xml', 'xml') . '</loc></sitemap>' . "\n";
+            $catLastRow = $db->table('posts')
+                ->selectMax('updated_at', 'latest')
+                ->where('site_id', $siteId)
+                ->where('category_id', $cat['category_id'])
+                ->where('status', 'publish')
+                ->where('deleted_at IS NULL')
+                ->get()->getRowArray();
+            $catLastmod = $catLastRow['latest']
+                ? date('Y-m-d', strtotime($catLastRow['latest']))
+                : $globalLastmod;
+            $xml .= "  <sitemap><loc>" . esc($base . 'sitemap/' . $cat['slug'] . '.xml', 'xml') . "</loc><lastmod>{$catLastmod}</lastmod></sitemap>\n";
         }
 
         $xml .= '</sitemapindex>';
@@ -110,7 +132,7 @@ class Sitemap extends Controller
 
         $db = \Config\Database::connect();
         $posts = $db->table('posts')
-            ->select('slug, published_at, updated_at, category_name')
+            ->select('slug, published_at, updated_at, category_name, image, title')
             ->where('site_id', $siteId)
             ->where('status', 'publish')
             ->where('type', 'konten')
@@ -120,7 +142,8 @@ class Sitemap extends Controller
             ->get()->getResultArray();
 
         $xml  = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
+        $xml .= ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
 
         foreach ($posts as $p) {
             $catSlug = url_title($p['category_name'] ?? 'berita', '-', true);
@@ -132,6 +155,13 @@ class Sitemap extends Controller
             $xml .= "    <lastmod>{$lastmod}</lastmod>\n";
             $xml .= "    <changefreq>monthly</changefreq>\n";
             $xml .= "    <priority>0.7</priority>\n";
+            if (!empty($p['image'])) {
+                $imgUrl = base_url('storage/' . $p['image']);
+                $xml .= "    <image:image>\n";
+                $xml .= '      <image:loc>' . esc($imgUrl, 'xml') . '</image:loc>' . "\n";
+                $xml .= '      <image:title>' . esc($p['title'], 'xml') . '</image:title>' . "\n";
+                $xml .= "    </image:image>\n";
+            }
             $xml .= "  </url>\n";
         }
 
@@ -147,7 +177,7 @@ class Sitemap extends Controller
 
         $db = \Config\Database::connect();
         $posts = $db->table('posts')
-            ->select('slug, published_at, updated_at, category_name')
+            ->select('slug, published_at, updated_at, category_name, image, title')
             ->where('site_id', $siteId)
             ->where('status', 'publish')
             ->where('type', 'konten')
@@ -158,7 +188,8 @@ class Sitemap extends Controller
             ->get()->getResultArray();
 
         $xml  = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
+        $xml .= ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
 
         foreach ($posts as $p) {
             $catSlug = url_title($p['category_name'] ?? 'berita', '-', true);
@@ -170,6 +201,13 @@ class Sitemap extends Controller
             $xml .= "    <lastmod>{$lastmod}</lastmod>\n";
             $xml .= "    <changefreq>daily</changefreq>\n";
             $xml .= "    <priority>0.8</priority>\n";
+            if (!empty($p['image'])) {
+                $imgUrl = base_url('storage/' . $p['image']);
+                $xml .= "    <image:image>\n";
+                $xml .= '      <image:loc>' . esc($imgUrl, 'xml') . '</image:loc>' . "\n";
+                $xml .= '      <image:title>' . esc($p['title'], 'xml') . '</image:title>' . "\n";
+                $xml .= "    </image:image>\n";
+            }
             $xml .= "  </url>\n";
         }
 

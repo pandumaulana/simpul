@@ -3,142 +3,220 @@ $seo_title = $site['site_title'] ?? $site['site_name'];
 $seo_desc  = $site['site_desc'] ?? '';
 ?>
 
-<?php if (!empty($headline)): ?>
-<!-- ── HERO CAROUSEL ── -->
-<section class="hero-carousel" aria-label="Berita utama" data-carousel>
-    <?php foreach ($headline as $i => $h): ?>
-    <article class="hero-slide<?= $i === 0 ? ' is-active' : '' ?>" aria-hidden="<?= $i === 0 ? 'false' : 'true' ?>">
-        <?php if (!empty($h['image'])): ?>
-        <img src="<?= esc(storage_url($h['image'])) ?>" alt="<?= esc($h['title']) ?>" loading="<?= $i === 0 ? 'eager' : 'lazy' ?>">
-        <?php endif ?>
-        <div class="hero-overlay">
-            <a href="/<?= esc($h['category_name'] ? url_title($h['category_name'], '-', true) : 'berita') ?>/<?= esc($h['slug']) ?>" class="hero-eyebrow"><?= esc($h['category_name'] ?? '') ?></a>
-            <h2 class="hero-title">
-                <a href="/<?= esc($h['category_name'] ? url_title($h['category_name'], '-', true) : 'berita') ?>/<?= esc($h['slug']) ?>"><?= esc($h['title']) ?></a>
-            </h2>
-        </div>
-    </article>
-    <?php endforeach ?>
+<div class="container-kabar">
 
-    <button class="hero-arrow prev" data-carousel-prev aria-label="Sebelumnya">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
-    </button>
-    <button class="hero-arrow next" data-carousel-next aria-label="Berikutnya">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
-    </button>
+    <div class="home-grid">
 
-    <ul class="hero-dots" data-carousel-dots>
-        <?php foreach ($headline as $i => $h): ?>
-        <li class="<?= $i === 0 ? 'is-active' : '' ?>"><button aria-label="Slide <?= $i + 1 ?>"></button></li>
-        <?php endforeach ?>
-    </ul>
+        <!-- ===== KOLOM UTAMA ===== -->
+        <div>
 
-    <?php if (count($headline) > 1): ?>
-    <ul class="hero-thumbs container-kabar" data-carousel-thumbs>
-        <?php foreach ($headline as $i => $h): ?>
-        <li class="<?= $i === 0 ? 'is-active' : '' ?>">
-            <button type="button">
-                <?php if (!empty($h['image'])): ?>
-                <div class="thumb-img"><img src="<?= esc(storage_url($h['image'])) ?>" alt="" loading="lazy"></div>
+            <?php if (!empty($headline)): ?>
+            <!-- HERO CAROUSEL -->
+            <article class="hero-carousel" aria-roledescription="carousel" aria-label="Berita pilihan">
+
+                <div class="hero-reel" data-carousel>
+                    <?php foreach ($headline as $i => $h): ?>
+                    <div class="hero-slide<?= $i === 0 ? ' is-active' : '' ?>" aria-hidden="<?= $i === 0 ? 'false' : 'true' ?>" data-slide-index="<?= $i ?>">
+                        <?php if (!empty($h['image'])): ?>
+                        <img src="<?= esc(storage_url($h['image'])) ?>" alt="<?= esc($h['title']) ?>" loading="<?= $i === 0 ? 'eager' : 'lazy' ?>">
+                        <?php endif ?>
+                        <div class="hero-overlay">
+                            <a href="/<?= esc($h['category_name'] ? url_title($h['category_name'], '-', true) : 'berita') ?>" class="hero-eyebrow"><?= esc($h['category_name'] ?? '') ?></a>
+                            <h2 class="hero-title">
+                                <a href="/<?= esc($h['category_name'] ? url_title($h['category_name'], '-', true) : 'berita') ?>/<?= esc($h['slug']) ?>"><?= esc($h['title']) ?></a>
+                            </h2>
+                            <p class="hero-meta"><?= esc(timeAgo($h['published_at'] ?? $h['created_at'])) ?></p>
+                        </div>
+                    </div>
+                    <?php endforeach ?>
+
+                    <button class="hero-arrow prev" type="button" data-carousel-prev aria-label="Sebelumnya">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    </button>
+                    <button class="hero-arrow next" type="button" data-carousel-next aria-label="Berikutnya">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+                    </button>
+
+                    <?php if (count($headline) > 1): ?>
+                    <ol class="hero-dots" data-carousel-dots>
+                        <?php foreach ($headline as $i => $h): ?>
+                        <li class="<?= $i === 0 ? 'is-active' : '' ?>">
+                            <button type="button" aria-label="Slide <?= $i + 1 ?>"></button>
+                        </li>
+                        <?php endforeach ?>
+                    </ol>
+                    <?php endif ?>
+                </div>
+
+                <?php if (count($headline) > 1): ?>
+                <ul class="hero-thumbs" data-carousel-thumbs aria-label="Pilih berita unggulan">
+                    <?php foreach ($headline as $i => $h): if ($i >= 4) break; ?>
+                    <li class="<?= $i === 0 ? 'is-active' : '' ?>" data-thumb-index="<?= $i ?>">
+                        <button type="button" class="thumb-img" aria-label="Tampilkan: <?= esc($h['title']) ?>">
+                            <?php if (!empty($h['image'])): ?>
+                            <img src="<?= esc(storage_url($h['image'])) ?>" alt="" loading="lazy">
+                            <?php endif ?>
+                        </button>
+                        <a href="/<?= esc($h['category_name'] ? url_title($h['category_name'], '-', true) : 'berita') ?>/<?= esc($h['slug']) ?>" class="thumb-title"><?= esc($h['title']) ?></a>
+                    </li>
+                    <?php endforeach ?>
+                </ul>
                 <?php endif ?>
-                <a href="/<?= esc($h['category_name'] ? url_title($h['category_name'], '-', true) : 'berita') ?>/<?= esc($h['slug']) ?>" class="thumb-title"><?= esc($h['title']) ?></a>
-            </button>
-        </li>
-        <?php endforeach ?>
-    </ul>
-    <?php endif ?>
+
+            </article>
+            <?php endif ?>
+
+            <!-- FEED TERBARU -->
+            <?php if (!empty($recent)): ?>
+            <section aria-labelledby="terbaru-heading">
+                <header class="section-header">
+                    <h2 class="section-title" id="terbaru-heading">Terbaru</h2>
+                    <a class="section-link" href="/berita">Selengkapnya →</a>
+                </header>
+                <ul class="news-list feed-list">
+                    <?php foreach ($recent as $p): ?>
+                    <li><a class="news-item" href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>">
+                        <figure class="news-thumb">
+                            <?php if (!empty($p['image'])): ?>
+                            <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
+                            <?php endif ?>
+                        </figure>
+                        <div class="news-body">
+                            <span class="news-eyebrow"><?= esc($p['category_name'] ?? '') ?></span>
+                            <h3 class="news-title"><?= esc($p['title']) ?></h3>
+                            <p class="news-meta"><time datetime="<?= esc($p['published_at'] ?? '') ?>"><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></time></p>
+                        </div>
+                    </a></li>
+                    <?php endforeach ?>
+                </ul>
+            </section>
+            <?php endif ?>
+
+
+        </div><!-- /.left-column -->
+
+        <!-- ===== SIDEBAR (desktop) ===== -->
+        <?php if (!empty($popular) || !empty($featured)): ?>
+        <aside aria-label="Sidebar" class="d-none d-lg-block" style="padding-top: 1.5rem;">
+
+            <?php if (!empty($popular)): ?>
+            <section aria-labelledby="trending-heading">
+                <header class="section-header" style="padding-top: 0;">
+                    <h2 class="section-title" id="trending-heading">Trending</h2>
+                </header>
+                <ol class="news-list news-list--numbered">
+                    <?php foreach ($popular as $p): ?>
+                    <li><a class="news-item" href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>">
+                        <div class="news-body">
+                            <span class="news-eyebrow"><?= esc($p['category_name'] ?? '') ?></span>
+                            <h3 class="news-title"><?= esc($p['title']) ?></h3>
+                            <p class="news-meta"><span><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></span></p>
+                        </div>
+                    </a></li>
+                    <?php endforeach ?>
+                </ol>
+            </section>
+            <?php endif ?>
+
+            <?php if (!empty($featured)): ?>
+            <section aria-labelledby="unggulan-heading" style="margin-top: 2rem;">
+                <header class="section-header" style="padding-top: 0;">
+                    <h2 class="section-title" id="unggulan-heading">Artikel Pilihan</h2>
+                </header>
+                <ul class="news-list news-list--compact">
+                    <?php foreach ($featured as $p): ?>
+                    <li><a class="news-item news-item--compact" href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>">
+                        <figure class="news-thumb news-thumb--sm">
+                            <?php if (!empty($p['image'])): ?>
+                            <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
+                            <?php endif ?>
+                        </figure>
+                        <div class="news-body news-body--compact">
+                            <span class="news-eyebrow news-eyebrow--xs"><?= esc($p['category_name'] ?? '') ?></span>
+                            <h3 class="news-title news-title--sm"><?= esc($p['title']) ?></h3>
+                        </div>
+                    </a></li>
+                    <?php endforeach ?>
+                </ul>
+            </section>
+            <?php endif ?>
+
+        </aside>
+        <?php endif ?>
+
+    </div><!-- /.home-grid -->
+
+</div><!-- /.container-kabar -->
+
+<?php if (!empty($foto)):
+    $themeColor = $site['site_color'] ?? '#1E5BD9';
+    // Convert hex to RGB for tinted background
+    [$r, $g, $b] = sscanf(ltrim($themeColor, '#'), '%02x%02x%02x');
+    $bgStyle = "background:rgba({$r},{$g},{$b},0.08);border-top:3px solid {$themeColor};";
+?>
+<section class="foto-strip" aria-labelledby="foto-heading" style="<?= $bgStyle ?>">
+    <div class="foto-strip-inner">
+        <header class="section-header">
+            <h2 class="section-title" id="foto-heading" style="color:<?= esc($themeColor) ?>">Berita Foto</h2>
+            <a class="section-link" href="/foto" style="color:<?= esc($themeColor) ?>">Selengkapnya →</a>
+        </header>
+        <div class="foto-grid">
+            <?php foreach ($foto as $p): ?>
+            <a class="foto-card" href="/<?= esc(url_title($p['category_name'] ?? 'foto', '-', true)) ?>/<?= esc($p['slug']) ?>">
+                <figure class="foto-card-thumb">
+                    <?php if (!empty($p['image'])): ?>
+                    <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
+                    <?php else: ?>
+                    <div class="foto-card-placeholder"></div>
+                    <?php endif ?>
+                    <span class="foto-card-badge">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z"/></svg>
+                        Foto
+                    </span>
+                </figure>
+                <div class="foto-card-body">
+                    <span class="foto-card-cat"><?= esc($p['category_name'] ?? '') ?></span>
+                    <h3 class="foto-card-title"><?= esc($p['title']) ?></h3>
+                    <p class="foto-card-meta"><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></p>
+                </div>
+            </a>
+            <?php endforeach ?>
+        </div>
+    </div>
 </section>
 <?php endif ?>
 
-<div class="container-kabar layout-main">
-
-    <div class="content-area">
-
-        <!-- ── RECENT NEWS ── -->
-        <?php if (!empty($recent)): ?>
-        <section aria-labelledby="recent-heading">
-            <div class="section-header">
-                <h2 class="section-title" id="recent-heading">Terbaru</h2>
-            </div>
-            <ul class="news-list">
-                <?php foreach ($recent as $p): ?>
-                <li>
-                    <div class="news-item">
-                        <?php if (!empty($p['image'])): ?>
-                        <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>" class="news-thumb">
-                            <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
-                        </a>
-                        <?php else: ?>
-                        <div class="news-thumb"></div>
-                        <?php endif ?>
-                        <div class="news-body">
-                            <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>" class="news-cat"><?= esc($p['category_name'] ?? '') ?></a>
-                            <h3 class="news-title">
-                                <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>"><?= esc($p['title']) ?></a>
-                            </h3>
-                            <div class="news-meta">
-                                <time datetime="<?= esc($p['published_at'] ?? '') ?>"><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></time>
-                            </div>
-                        </div>
-                    </div>
-                </li>
-                <?php endforeach ?>
-            </ul>
-        </section>
-        <?php endif ?>
-
-        <!-- ── FEATURED ── -->
-        <?php if (!empty($featured)): ?>
-        <section aria-labelledby="featured-heading">
-            <div class="section-header">
-                <h2 class="section-title" id="featured-heading">Unggulan</h2>
-            </div>
-            <ul class="news-list">
-                <?php foreach ($featured as $p): ?>
-                <li>
-                    <div class="news-item">
-                        <?php if (!empty($p['image'])): ?>
-                        <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>" class="news-thumb">
-                            <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
-                        </a>
-                        <?php else: ?>
-                        <div class="news-thumb"></div>
-                        <?php endif ?>
-                        <div class="news-body">
-                            <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>" class="news-cat"><?= esc($p['category_name'] ?? '') ?></a>
-                            <h3 class="news-title">
-                                <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>"><?= esc($p['title']) ?></a>
-                            </h3>
-                            <div class="news-meta">
-                                <time datetime="<?= esc($p['published_at'] ?? '') ?>"><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></time>
-                            </div>
-                        </div>
-                    </div>
-                </li>
-                <?php endforeach ?>
-            </ul>
-        </section>
-        <?php endif ?>
-
-    </div>
-
-    <!-- ── SIDEBAR ── -->
-    <aside class="sidebar d-none d-lg-block" aria-label="Sidebar">
-        <?= $this->include('partials/ad', ['position' => 'sidebar_top']) ?>
-
-        <?php if (!empty($popular)): ?>
-        <div class="sidebar-widget">
-            <h3 class="widget-title">Terpopuler</h3>
-            <ol class="popular-list">
-                <?php foreach ($popular as $i => $p): ?>
-                <li>
-                    <span class="popular-num"><?= $i + 1 ?></span>
-                    <a href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>"><?= esc($p['title']) ?></a>
-                </li>
-                <?php endforeach ?>
-            </ol>
-        </div>
-        <?php endif ?>
-    </aside>
-
-</div>
+<?php
+// Helper macro: render category strip section
+function renderCatStrip(array $posts, string $title, string $catSlug): void {
+    if (empty($posts)) return;
+    echo '<section class="catstrip-section">';
+    echo '<div class="catstrip-inner">';
+    echo '<header class="section-header">';
+    echo '<h2 class="section-title">' . esc($title) . '</h2>';
+    echo '<a class="section-link" href="/' . esc($catSlug) . '">Selengkapnya →</a>';
+    echo '</header>';
+    echo '<div class="catstrip-grid">';
+    foreach ($posts as $p) {
+        $href = '/' . esc(url_title($p['category_name'] ?? $catSlug, '-', true)) . '/' . esc($p['slug']);
+        echo '<a class="catstrip-card" href="' . $href . '">';
+        echo '<figure class="catstrip-thumb">';
+        if (!empty($p['image'])) {
+            echo '<img src="' . esc(storage_url($p['image'])) . '" alt="' . esc($p['title']) . '" loading="lazy">';
+        } else {
+            echo '<div class="catstrip-placeholder"></div>';
+        }
+        echo '</figure>';
+        echo '<div class="catstrip-body">';
+        echo '<h3 class="catstrip-title">' . esc($p['title']) . '</h3>';
+        echo '<p class="catstrip-meta">' . esc(timeAgo($p['published_at'] ?? $p['created_at'])) . '</p>';
+        echo '</div>';
+        echo '</a>';
+    }
+    echo '</div>';
+    echo '</div>';
+    echo '</section>';
+}
+renderCatStrip($teknologi ?? [], 'Teknologi', 'teknologi');
+renderCatStrip($gayahidup ?? [], 'Gaya Hidup', 'gaya-hidup');
+?>

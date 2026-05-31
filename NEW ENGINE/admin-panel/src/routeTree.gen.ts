@@ -17,6 +17,7 @@ import { Route as AuthReportsRouteImport } from './routes/_auth/reports'
 import { Route as AuthMediaRouteImport } from './routes/_auth/media'
 import { Route as AuthDashboardRouteImport } from './routes/_auth/dashboard'
 import { Route as AuthCategoriesRouteImport } from './routes/_auth/categories'
+import { Route as AuthAccountRouteImport } from './routes/_auth/account'
 import { Route as AuthVideosIndexRouteImport } from './routes/_auth/videos/index'
 import { Route as AuthUsersIndexRouteImport } from './routes/_auth/users/index'
 import { Route as AuthSitesIndexRouteImport } from './routes/_auth/sites/index'
@@ -81,6 +82,11 @@ const AuthDashboardRoute = AuthDashboardRouteImport.update({
 const AuthCategoriesRoute = AuthCategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthAccountRoute = AuthAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthVideosIndexRoute = AuthVideosIndexRouteImport.update({
@@ -219,6 +225,7 @@ const AuthArticlesArticleIdEditRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/account': typeof AuthAccountRoute
   '/categories': typeof AuthCategoriesRoute
   '/dashboard': typeof AuthDashboardRoute
   '/media': typeof AuthMediaRoute
@@ -254,6 +261,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/account': typeof AuthAccountRoute
   '/categories': typeof AuthCategoriesRoute
   '/dashboard': typeof AuthDashboardRoute
   '/media': typeof AuthMediaRoute
@@ -291,6 +299,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteWithChildren
   '/login': typeof LoginRoute
+  '/_auth/account': typeof AuthAccountRoute
   '/_auth/categories': typeof AuthCategoriesRoute
   '/_auth/dashboard': typeof AuthDashboardRoute
   '/_auth/media': typeof AuthMediaRoute
@@ -328,6 +337,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/account'
     | '/categories'
     | '/dashboard'
     | '/media'
@@ -363,6 +373,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
+    | '/account'
     | '/categories'
     | '/dashboard'
     | '/media'
@@ -399,6 +410,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_auth'
     | '/login'
+    | '/_auth/account'
     | '/_auth/categories'
     | '/_auth/dashboard'
     | '/_auth/media'
@@ -494,6 +506,13 @@ declare module '@tanstack/react-router' {
       path: '/categories'
       fullPath: '/categories'
       preLoaderRoute: typeof AuthCategoriesRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/account': {
+      id: '/_auth/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AuthAccountRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/videos/': {
@@ -682,6 +701,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthRouteChildren {
+  AuthAccountRoute: typeof AuthAccountRoute
   AuthCategoriesRoute: typeof AuthCategoriesRoute
   AuthDashboardRoute: typeof AuthDashboardRoute
   AuthMediaRoute: typeof AuthMediaRoute
@@ -716,6 +736,7 @@ interface AuthRouteChildren {
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
+  AuthAccountRoute: AuthAccountRoute,
   AuthCategoriesRoute: AuthCategoriesRoute,
   AuthDashboardRoute: AuthDashboardRoute,
   AuthMediaRoute: AuthMediaRoute,

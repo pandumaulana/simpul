@@ -49,6 +49,43 @@ class Single extends BaseController
             ->orderBy('view_count', 'DESC')
             ->limit(5)->get()->getResultArray();
 
+        // Baca Juga — tag-based first, then category fallback
+        $bacaJuga = [];
+        $tagIds   = $db->table('post_tags')
+            ->select('tag_id')
+            ->where('post_id', $post['post_id'])
+            ->get()->getResultArray();
+
+        if (!empty($tagIds)) {
+            $tagIdList = array_column($tagIds, 'tag_id');
+            $bacaJuga  = $db->table('posts p')
+                ->select('p.post_id, p.title, p.slug, p.image, p.category_name, p.published_at')
+                ->join('post_tags pt', 'pt.post_id = p.post_id')
+                ->whereIn('pt.tag_id', $tagIdList)
+                ->where('p.post_id !=', $post['post_id'])
+                ->where('p.site_id', $this->site['site_id'])
+                ->where('p.status', 'publish')
+                ->where('p.deleted_at IS NULL')
+                ->groupBy('p.post_id')
+                ->orderBy('p.published_at', 'DESC')
+                ->limit(2)->get()->getResultArray();
+        }
+
+        if (count($bacaJuga) < 2) {
+            $excludeIds   = array_column($bacaJuga, 'post_id');
+            $excludeIds[] = $post['post_id'];
+            $fromCat = $db->table('posts')
+                ->select('post_id, title, slug, image, category_name, published_at')
+                ->where('site_id', $this->site['site_id'])
+                ->where('category_id', $post['category_id'])
+                ->whereNotIn('post_id', $excludeIds)
+                ->where('status', 'publish')
+                ->where('deleted_at IS NULL')
+                ->orderBy('published_at', 'DESC')
+                ->limit(2 - count($bacaJuga))->get()->getResultArray();
+            $bacaJuga = array_merge($bacaJuga, $fromCat);
+        }
+
         $type = $post['type'] ?? 'konten';
 
         // Static pages — no comments, no related
@@ -102,12 +139,26 @@ class Single extends BaseController
         $comments     = $commentModel->listApprovedForPost((int) $post['post_id'], 1, 30);
         $commentCount = (int) ($post['comment_count'] ?? $comments['total']);
 
+        $authorDetail = $db->table('user_details')
+            ->select('full_name, display_name, bio, profile_picture, social_media')
+            ->where('user_id', $post['author_id'])
+            ->get()->getRowArray();
+
+        if ($authorDetail) {
+            $authorDetail['social_media'] = is_string($authorDetail['social_media'])
+                ? (json_decode($authorDetail['social_media'], true) ?? [])
+                : ($authorDetail['social_media'] ?? []);
+        }
+
         return $this->render('single', [
             'post'          => $post,
             'related'       => $related,
             'popular'       => $popular,
+            'baca_juga'     => $bacaJuga,
+            'author_detail' => $authorDetail ?? null,
             'comments'      => $comments['data'],
             'comment_count' => $commentCount,
+            'category_slug' => $categorySlug,
             'seo_title'     => $post['meta_title']   ?: $post['title'],
             'seo_desc'      => $post['meta_desc']    ?: $post['excerpt'],
             'seo_keywords'  => $post['meta_keyword'] ?: null,

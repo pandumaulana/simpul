@@ -67,6 +67,7 @@ interface EditorState {
   metaDesc: string
   metaKeywords: string[]
   scheduledAt: string
+  publishedAt: string
 }
 
 interface Props {
@@ -96,6 +97,7 @@ export function ArticleEditorPage({ articleId }: Props) {
     metaDesc: '',
     metaKeywords: [],
     scheduledAt: '',
+    publishedAt: '',
   })
   const [kwInput, setKwInput] = useState('')
   const [saving, setSaving] = useState(false)
@@ -105,6 +107,7 @@ export function ArticleEditorPage({ articleId }: Props) {
   const [pickerOpen, setPickerOpen] = useState(false)
   const [mediaPage, setMediaPage] = useState(1)
   const [aiLoading, setAiLoading] = useState<'tags' | 'keywords' | 'summarize' | null>(null)
+  const [aiAllLoading, setAiAllLoading] = useState(false)
   const [aiError, setAiError] = useState<string | null>(null)
   const [aiTagSuggestions, setAiTagSuggestions] = useState<string[]>([])
   const [revDialogOpen, setRevDialogOpen] = useState(false)
@@ -152,6 +155,9 @@ export function ArticleEditorPage({ articleId }: Props) {
           : [],
         scheduledAt: article.scheduled_at
           ? article.scheduled_at.slice(0, 16)
+          : '',
+        publishedAt: article.published_at
+          ? article.published_at.slice(0, 16)
           : '',
       })
       currentIdRef.current = article.post_id
@@ -216,7 +222,7 @@ export function ArticleEditorPage({ articleId }: Props) {
     onError: () => setRestoringRevId(null),
   })
 
-  const buildPayload = (s: EditorState): ArticlePayload => ({
+  const buildPayload = (s: EditorState, targetStatus?: string): ArticlePayload => ({
     title: s.title,
     content: s.content,
     excerpt: s.excerpt,
@@ -232,6 +238,8 @@ export function ArticleEditorPage({ articleId }: Props) {
     meta_desc: s.metaDesc || null,
     meta_keyword: s.metaKeywords.length > 0 ? s.metaKeywords.join(', ') : null,
     scheduled_at: s.scheduledAt || null,
+    published_at: s.publishedAt || null,
+    ...(targetStatus ? { status: targetStatus } : {}),
   })
 
   const handleSave = async () => {
@@ -288,6 +296,48 @@ export function ArticleEditorPage({ articleId }: Props) {
       setAiError(`Gagal generate ${action === 'tags' ? 'tag' : action === 'keywords' ? 'keyword' : 'ringkasan'} — cek konfigurasi AI di .env`)
     } finally {
       setAiLoading(null)
+    }
+  }
+
+  const runAll = async () => {
+    if (!state.title.trim() && !state.content.trim()) return
+    setAiAllLoading(true)
+    setAiError(null)
+    try {
+      const [tagsRes, keywordsRes, summaryRes, metaTitleRes, metaDescRes] = await Promise.allSettled([
+        aiApi.generate({ action: 'tags',       title: state.title, content: state.content }),
+        aiApi.generate({ action: 'keywords',   title: state.title, content: state.content }),
+        aiApi.generate({ action: 'summarize',  title: state.title, content: state.content }),
+        aiApi.generate({ action: 'meta_title', title: state.title, content: state.content }),
+        aiApi.generate({ action: 'meta_desc',  title: state.title, content: state.content }),
+      ])
+
+      // Apply tags
+      if (tagsRes.status === 'fulfilled') {
+        setAiTagSuggestions(tagsRes.value as string[])
+      }
+
+      setState((s) => {
+        const next = { ...s }
+        if (keywordsRes.status === 'fulfilled') {
+          const kws = keywordsRes.value as string[]
+          next.metaKeywords = [...new Set([...s.metaKeywords, ...kws])]
+        }
+        if (summaryRes.status === 'fulfilled' && !s.excerpt) {
+          next.excerpt = summaryRes.value as string
+        }
+        if (metaTitleRes.status === 'fulfilled' && !s.metaTitle) {
+          next.metaTitle = metaTitleRes.value as string
+        }
+        if (metaDescRes.status === 'fulfilled' && !s.metaDesc) {
+          next.metaDesc = metaDescRes.value as string
+        }
+        return next
+      })
+    } catch {
+      setAiError('Gagal menjalankan Auto Generate — cek konfigurasi AI di .env')
+    } finally {
+      setAiAllLoading(false)
     }
   }
 
@@ -355,6 +405,21 @@ export function ArticleEditorPage({ articleId }: Props) {
             Riwayat
           </Button>
         )}
+
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={runAll}
+          disabled={aiAllLoading || (!state.title.trim() && !state.content.trim())}
+          title="Generate tag, keyword, excerpt, SEO title & description sekaligus"
+          style={{
+            fontSize: 12,
+            color: aiAllLoading ? 'var(--sidebar-text)' : '#7c3aed',
+            borderColor: '#7c3aed44',
+          }}
+        >
+          {aiAllLoading ? '⏳ Generating...' : '✨ Auto Generate'}
+        </Button>
 
         <Button
           variant="outline"
@@ -773,6 +838,42 @@ export function ArticleEditorPage({ articleId }: Props) {
               )}
             </div>
           )}
+
+          {/* Backdate — tanggal terbit manual */}
+          <div style={{ borderTop: '1px solid var(--sidebar-border)', paddingTop: 12 }}>
+            <p style={{ margin: '0 0 8px', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--sidebar-text)', fontWeight: 600 }}>
+              Tanggal Terbit
+            </p>
+            <input
+              type="datetime-local"
+              value={state.publishedAt}
+              onChange={(e) => setState((s) => ({ ...s, publishedAt: e.target.value }))}
+              style={{
+                width: '100%',
+                height: 32,
+                padding: '0 8px',
+                fontSize: 11,
+                border: '1px solid var(--sidebar-border)',
+                borderRadius: 6,
+                background: 'var(--topbar-bg)',
+                color: 'var(--sidebar-text-active)',
+                boxSizing: 'border-box',
+              }}
+            />
+            <p style={{ margin: '4px 0 0', fontSize: 10, color: 'var(--sidebar-text)' }}>
+              {state.publishedAt
+                ? 'Artikel akan terbit dengan tanggal ini (backdate/future)'
+                : 'Kosongkan untuk pakai waktu publish sekarang'}
+            </p>
+            {state.publishedAt && (
+              <button
+                onClick={() => setState((s) => ({ ...s, publishedAt: '' }))}
+                style={{ marginTop: 4, fontSize: 10, color: '#dc2626', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+              >
+                × Hapus tanggal
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -782,13 +883,23 @@ export function ArticleEditorPage({ articleId }: Props) {
         title={statusAction?.label ?? ''}
         description={`Ubah status artikel ke "${statusAction?.status}"?`}
         confirmLabel={statusAction?.label ?? 'Konfirmasi'}
-        onConfirm={() => {
-          if (statusAction && !isNew) {
+        onConfirm={async () => {
+          if (!statusAction) return
+          if (isNew) {
+            if (!state.title.trim()) return
+            setSaving(true)
+            try {
+              await createMutation.mutateAsync(buildPayload(state, statusAction.status))
+            } finally {
+              setSaving(false)
+              setStatusAction(null)
+            }
+          } else {
             changeStatusMutation.mutate({ id: Number(articleId), status: statusAction.status })
           }
         }}
         onCancel={() => setStatusAction(null)}
-        loading={changeStatusMutation.isPending}
+        loading={changeStatusMutation.isPending || saving}
       />
 
       {/* Revision history dialog */}

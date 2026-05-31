@@ -61,27 +61,29 @@ class PostModel extends Model
 
         // Build data query
         $dataBuilder = $this->db->table('posts')
-            ->where('site_id', $siteId)
-            ->where('deleted_at IS NULL')
-            ->orderBy('post_id', 'DESC')
+            ->select('posts.*, c.slug AS category_slug')
+            ->join('categories c', 'c.category_id = posts.category_id', 'left')
+            ->where('posts.site_id', $siteId)
+            ->where('posts.deleted_at IS NULL')
+            ->orderBy('posts.post_id', 'DESC')
             ->limit($perPage, ($page - 1) * $perPage);
 
         if (! empty($filters['status'])) {
-            $dataBuilder->where('status', $filters['status']);
+            $dataBuilder->where('posts.status', $filters['status']);
         }
         if (! empty($filters['author_id'])) {
-            $dataBuilder->where('author_id', $filters['author_id']);
+            $dataBuilder->where('posts.author_id', $filters['author_id']);
         }
         if (! empty($filters['category_id'])) {
-            $dataBuilder->where('category_id', $filters['category_id']);
+            $dataBuilder->where('posts.category_id', $filters['category_id']);
         }
         if (! empty($filters['q'])) {
-            $dataBuilder->like('title', $filters['q']);
+            $dataBuilder->like('posts.title', $filters['q']);
         }
         if (! empty($filters['type'])) {
-            $dataBuilder->where('type', $filters['type']);
+            $dataBuilder->where('posts.type', $filters['type']);
         } else {
-            $dataBuilder->where('type', 'konten');
+            $dataBuilder->where('posts.type', 'konten');
         }
 
         return [

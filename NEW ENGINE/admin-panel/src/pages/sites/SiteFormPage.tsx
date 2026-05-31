@@ -71,7 +71,7 @@ export function SiteFormPage({ siteId }: Props) {
     site_workshop: '',
     site_email: '',
     site_phone: '',
-    site_social: { twitter: '', ig: '', fb: '', yt: '', tiktok: '' },
+    site_social: { twitter: '', instagram: '', facebook: '', youtube: '', tiktok: '' },
     site_ga_id: '',
     site_adsense_id: '',
     site_status: 'active',
@@ -103,7 +103,7 @@ export function SiteFormPage({ siteId }: Props) {
         site_workshop: siteData.site_workshop ?? '',
         site_email:    siteData.site_email ?? '',
         site_phone:    siteData.site_phone ?? '',
-        site_social:   siteData.site_social ?? { twitter: '', ig: '', fb: '', yt: '', tiktok: '' },
+        site_social:   siteData.site_social ?? { twitter: '', instagram: '', facebook: '', youtube: '', tiktok: '' },
         site_ga_id:    siteData.site_ga_id ?? '',
         site_adsense_id: siteData.site_adsense_id ?? '',
         site_status:   siteData.site_status,
@@ -368,11 +368,11 @@ export function SiteFormPage({ siteId }: Props) {
 
         <Section title="Media Sosial">
           {[
-            { key: 'twitter', label: 'Twitter / X', placeholder: 'https://twitter.com/haiindonesia' },
-            { key: 'ig',      label: 'Instagram',   placeholder: 'https://instagram.com/haiindonesia' },
-            { key: 'fb',      label: 'Facebook',    placeholder: 'https://facebook.com/haiindonesia' },
-            { key: 'yt',      label: 'YouTube',     placeholder: 'https://youtube.com/@haiindonesia' },
-            { key: 'tiktok',  label: 'TikTok',      placeholder: 'https://tiktok.com/@haiindonesia' },
+            { key: 'twitter',   label: 'Twitter / X', placeholder: 'https://twitter.com/haiindonesia' },
+            { key: 'instagram', label: 'Instagram',   placeholder: 'https://instagram.com/haiindonesia' },
+            { key: 'facebook',  label: 'Facebook',    placeholder: 'https://facebook.com/haiindonesia' },
+            { key: 'youtube',   label: 'YouTube',     placeholder: 'https://youtube.com/@haiindonesia' },
+            { key: 'tiktok',    label: 'TikTok',      placeholder: 'https://tiktok.com/@haiindonesia' },
           ].map(({ key, label, placeholder }) => (
             <Field key={key} label={label} id={`social_${key}`}>
               <Input

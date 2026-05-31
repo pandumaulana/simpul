@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { articlesApi, type Article } from '@/api'
+import { articlesApi, sitesApi, type Article } from '@/api'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { Pagination } from '@/components/shared/Pagination'
@@ -62,10 +62,35 @@ export function ArticlesPage() {
   const [deleteTarget, setDeleteTarget] = useState<Article | null>(null)
   const [cloningId, setCloningId] = useState<number | null>(null)
   const [selected, setSelected] = useState<Set<number>>(new Set())
+  const [selectedSiteId, setSelectedSiteId] = useState<number | undefined>(undefined)
+
+  const isSuperadmin = role === 'superadmin'
+  const siteIds = user?.site_ids ?? []
+
+  const { data: sitesData } = useQuery({
+    queryKey: ['sites'],
+    queryFn: sitesApi.list,
+  })
+  const availableSites = sitesData?.filter((s) => siteIds.includes(s.site_id)) ?? []
+  const siteMap = Object.fromEntries((sitesData ?? []).map((s) => [s.site_id, s.site_domain]))
+
+  const isLocalDev = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+  const apiBase = (import.meta.env.VITE_API_URL as string | undefined) ?? ''
+  const getArticleUrl = (slug: string, categorySlug: string | null, siteId: number) => {
+    const path = categorySlug ? `${categorySlug}/${slug}` : slug
+    if (isLocalDev) return `${apiBase}/${path}`
+    const domain = siteMap[siteId]
+    return domain ? `//${domain}/${path}` : `/${path}`
+  }
 
   const { data, isLoading } = useQuery({
-    queryKey: ['articles', { status: statusFilter, q: search, page }],
-    queryFn: () => articlesApi.list({ status: statusFilter || undefined, q: search || undefined, page }),
+    queryKey: ['articles', { status: statusFilter, q: search, page, site_id: selectedSiteId }],
+    queryFn: () => articlesApi.list({
+      status: statusFilter || undefined,
+      q: search || undefined,
+      page,
+      site_id: selectedSiteId,
+    }),
   })
 
   const invalidate = () => qc.invalidateQueries({ queryKey: ['articles'] })
@@ -151,7 +176,30 @@ export function ArticlesPage() {
             {tab.label}
           </button>
         ))}
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, padding: '6px 0' }}>
+        <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, padding: '6px 0', alignItems: 'center' }}>
+          {/* Site selector — superadmin only, hanya muncul jika punya > 1 site */}
+          {isSuperadmin && availableSites.length > 1 && (
+            <select
+              value={selectedSiteId ?? ''}
+              onChange={(e) => {
+                setSelectedSiteId(e.target.value ? Number(e.target.value) : undefined)
+                setPage(1)
+                setSelected(new Set())
+              }}
+              style={{
+                height: 32, padding: '0 8px', fontSize: 12,
+                border: '1px solid var(--sidebar-border)',
+                borderRadius: 6, background: 'var(--topbar-bg)',
+                color: selectedSiteId ? '#e63946' : 'var(--sidebar-text)',
+                cursor: 'pointer', outline: 'none',
+              }}
+            >
+              <option value="">Semua Site</option>
+              {availableSites.map((s) => (
+                <option key={s.site_id} value={s.site_id}>{s.site_name} ({s.site_domain})</option>
+              ))}
+            </select>
+          )}
           <Input
             placeholder="Cari artikel..."
             value={searchInput}
@@ -261,13 +309,30 @@ export function ArticlesPage() {
                             <div style={{ width: 56, height: 40, borderRadius: 4, background: '#e2e8f0', flexShrink: 0 }} />
                           )}
                           <div>
-                            <Link
-                              to="/articles/$articleId/edit"
-                              params={{ articleId: String(row.post_id) }}
-                              style={{ textDecoration: 'none', color: 'var(--sidebar-text-active)', fontWeight: 500 }}
-                            >
-                              {row.title}
-                            </Link>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                              <Link
+                                to="/articles/$articleId/edit"
+                                params={{ articleId: String(row.post_id) }}
+                                style={{ textDecoration: 'none', color: 'var(--sidebar-text-active)', fontWeight: 500 }}
+                              >
+                                {row.title}
+                              </Link>
+                              {row.status === 'publish' && (
+                                <a
+                                  href={getArticleUrl(row.slug, row.category_slug, row.site_id)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title="Lihat artikel"
+                                  style={{ color: 'var(--sidebar-text)', lineHeight: 1, flexShrink: 0 }}
+                                >
+                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                    <polyline points="15 3 21 3 21 9"/>
+                                    <line x1="10" y1="14" x2="21" y2="3"/>
+                                  </svg>
+                                </a>
+                              )}
+                            </div>
                             {row.category_name && (
                               <div style={{ fontSize: 11, color: 'var(--sidebar-text)', marginTop: 2 }}>
                                 {row.category_name}
@@ -295,6 +360,16 @@ export function ArticlesPage() {
                               >
                                 Edit
                               </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
+                              <a
+                                href={getArticleUrl(row.slug, row.category_slug, row.site_id)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{ textDecoration: 'none', color: 'inherit', display: 'block', width: '100%' }}
+                              >
+                                Lihat Artikel ↗
+                              </a>
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               onClick={() => { setCloningId(row.post_id); cloneMutation.mutate(row.post_id) }}
