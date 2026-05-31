@@ -121,31 +121,42 @@ class ProcessController extends ResourceController
 
         [$origWidth, $origHeight, $type] = $imageInfo;
 
-        $sizes = ['large' => 1200, 'medium' => 600, 'thumb' => 300];
+        $baseName = pathinfo($filepath, PATHINFO_FILENAME);
+        $ext      = pathinfo($filepath, PATHINFO_EXTENSION);
+
+        // Load original image once — reused for all resize operations
+        $origSrc = match ($type) {
+            IMAGETYPE_JPEG => imagecreatefromjpeg($filepath),
+            IMAGETYPE_PNG  => imagecreatefrompng($filepath),
+            IMAGETYPE_WEBP => imagecreatefromwebp($filepath),
+            IMAGETYPE_GIF  => imagecreatefromgif($filepath),
+            default        => throw new \RuntimeException("Unsupported image type: {$type}"),
+        };
+
+        $canWebp = ! in_array($type, [IMAGETYPE_WEBP, IMAGETYPE_GIF], true);
+
         $resized = ['original' => $subdir . '/' . basename($filepath)];
 
-        foreach ($sizes as $label => $maxW) {
+        // Convert original to WebP (skip if already WebP or animated GIF)
+        if ($canWebp) {
+            $origWebpFile             = $destDir . '/' . $baseName . '.webp';
+            imagewebp($origSrc, $origWebpFile, 85);
+            $resized['original_webp'] = $subdir . '/' . $baseName . '.webp';
+        }
+
+        foreach (['large' => 1200, 'medium' => 600, 'thumb' => 300] as $label => $maxW) {
             if ($origWidth <= $maxW) {
-                $resized[$label] = $subdir . '/' . basename($filepath);
+                // Image is already smaller — point to original files
+                $resized[$label] = $resized['original'];
+                if ($canWebp) {
+                    $resized[$label . '_webp'] = $resized['original_webp'];
+                }
                 continue;
             }
 
-            $ratio    = $maxW / $origWidth;
-            $newW     = $maxW;
-            $newH     = (int) ($origHeight * $ratio);
-            $baseName = pathinfo($filepath, PATHINFO_FILENAME);
-            $ext      = pathinfo($filepath, PATHINFO_EXTENSION);
-            $destFile = $destDir . '/' . $baseName . '-' . $label . '.' . $ext;
-
-            $src = match ($type) {
-                IMAGETYPE_JPEG => imagecreatefromjpeg($filepath),
-                IMAGETYPE_PNG  => imagecreatefrompng($filepath),
-                IMAGETYPE_WEBP => imagecreatefromwebp($filepath),
-                IMAGETYPE_GIF  => imagecreatefromgif($filepath),
-                default        => throw new \RuntimeException("Unsupported image type: {$type}"),
-            };
-
-            $dst = imagecreatetruecolor($newW, $newH);
+            $newW = $maxW;
+            $newH = (int) ($origHeight * ($maxW / $origWidth));
+            $dst  = imagecreatetruecolor($newW, $newH);
 
             if (in_array($type, [IMAGETYPE_PNG, IMAGETYPE_GIF], true)) {
                 imagealphablending($dst, false);
@@ -154,8 +165,10 @@ class ProcessController extends ResourceController
                 imagefilledrectangle($dst, 0, 0, $newW, $newH, $transparent);
             }
 
-            imagecopyresampled($dst, $src, 0, 0, 0, 0, $newW, $newH, $origWidth, $origHeight);
+            imagecopyresampled($dst, $origSrc, 0, 0, 0, 0, $newW, $newH, $origWidth, $origHeight);
 
+            // Save in original format
+            $destFile = $destDir . '/' . $baseName . '-' . $label . '.' . $ext;
             match ($type) {
                 IMAGETYPE_JPEG => imagejpeg($dst, $destFile, 85),
                 IMAGETYPE_PNG  => imagepng($dst, $destFile, 6),
@@ -163,12 +176,19 @@ class ProcessController extends ResourceController
                 IMAGETYPE_GIF  => imagegif($dst, $destFile),
                 default        => null,
             };
+            $resized[$label] = $subdir . '/' . $baseName . '-' . $label . '.' . $ext;
 
-            imagedestroy($src);
+            // Save WebP variant
+            if ($canWebp) {
+                $webpFile                  = $destDir . '/' . $baseName . '-' . $label . '.webp';
+                imagewebp($dst, $webpFile, 85);
+                $resized[$label . '_webp'] = $subdir . '/' . $baseName . '-' . $label . '.webp';
+            }
+
             imagedestroy($dst);
-
-            $resized[$label] = $subdir . '/' . basename($destFile);
         }
+
+        imagedestroy($origSrc);
 
         $db = \Config\Database::connect();
         $db->table('media')->where('media_id', $mediaId)->update([
