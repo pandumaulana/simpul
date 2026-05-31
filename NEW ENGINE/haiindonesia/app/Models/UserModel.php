@@ -36,6 +36,17 @@ class UserModel extends Model
 
     public function getSiteIds(int $userId): array
     {
+        $user = $this->find($userId);
+
+        // Superadmin gets all active sites automatically — no user_sites entry needed
+        if ($user && $user['role'] === 'superadmin') {
+            $rows = $this->db->table('sites')
+                ->select('site_id')
+                ->where('site_status', 'active')
+                ->get()->getResultArray();
+            return array_column($rows, 'site_id');
+        }
+
         $rows = $this->db->table('user_sites')
             ->select('site_id')
             ->where('user_id', $userId)
