@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { adsApi, POSITIONS } from '@/api'
+import { adsApi, sitesApi, POSITIONS } from '@/api'
+import { useAuthStore } from '@/stores/authStore'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -17,7 +18,16 @@ export function AdsFormPage({ adsId }: Props) {
   const qc = useQueryClient()
   const isEdit = !!adsId
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const user = useAuthStore((s) => s.user)
+  const isSuperadmin = user?.role === 'superadmin'
 
+  const { data: sites = [] } = useQuery({
+    queryKey: ['sites'],
+    queryFn: sitesApi.list,
+    enabled: isSuperadmin,
+  })
+
+  const [siteId, setSiteId]         = useState<number>(0)
   const [title, setTitle]           = useState('')
   const [position, setPosition]     = useState('header_banner')
   const [type, setType]             = useState<'image' | 'script'>('image')
@@ -38,7 +48,14 @@ export function AdsFormPage({ adsId }: Props) {
   })
 
   useEffect(() => {
+    if (isSuperadmin && sites.length > 0 && !isEdit && siteId === 0) {
+      setSiteId(sites[0].site_id)
+    }
+  }, [sites, isSuperadmin, isEdit, siteId])
+
+  useEffect(() => {
     if (existing) {
+      setSiteId(existing.site_id)
       setTitle(existing.title)
       setPosition(existing.position)
       setType(existing.type)
@@ -73,6 +90,7 @@ export function AdsFormPage({ adsId }: Props) {
 
   const validate = () => {
     const e: Record<string, string> = {}
+    if (isSuperadmin && !siteId) e.siteId = 'Pilih situs terlebih dahulu'
     if (!title.trim()) e.title = 'Judul wajib diisi'
     if (type === 'image' && !imageFile && !imageUrl && !imagePreview) {
       e.image = 'Gambar atau URL gambar wajib diisi'
@@ -88,6 +106,7 @@ export function AdsFormPage({ adsId }: Props) {
     if (!validate()) return
 
     const fd = new FormData()
+    if (isSuperadmin && siteId) fd.append('site_id', String(siteId))
     fd.append('title', title.trim())
     fd.append('position', position)
     fd.append('type', type)
@@ -152,6 +171,26 @@ export function AdsFormPage({ adsId }: Props) {
         {errors.general && (
           <div style={{ padding: '10px 14px', background: '#fee2e2', color: '#991b1b', borderRadius: 6, fontSize: 13, marginBottom: 16 }}>
             {errors.general}
+          </div>
+        )}
+
+        {/* Site selector — superadmin only */}
+        {isSuperadmin && (
+          <div style={fieldStyle}>
+            <label style={labelStyle}>Untuk Situs *</label>
+            <select
+              value={siteId}
+              onChange={(e) => setSiteId(Number(e.target.value))}
+              style={selectStyle}
+            >
+              <option value={0} disabled>-- Pilih situs --</option>
+              {sites.map((s) => (
+                <option key={s.site_id} value={s.site_id}>
+                  {s.site_name} ({s.site_domain})
+                </option>
+              ))}
+            </select>
+            {errors.siteId && <p style={errorStyle}>{errors.siteId}</p>}
           </div>
         )}
 

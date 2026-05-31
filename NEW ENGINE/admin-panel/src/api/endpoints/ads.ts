@@ -3,6 +3,7 @@ import { api } from '../axios'
 export interface Ad {
   ads_id: number
   site_id: number
+  site_name?: string
   user_id: number
   title: string
   position: string
@@ -20,6 +21,7 @@ export interface Ad {
 }
 
 export interface AdListParams {
+  site_id?: string
   status?: string
   position?: string
 }

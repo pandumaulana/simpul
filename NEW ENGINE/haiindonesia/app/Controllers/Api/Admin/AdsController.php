@@ -41,19 +41,26 @@ class AdsController extends ResourceController
 
     public function index(): ResponseInterface
     {
-        $siteId = $this->authSiteId();
-        $db     = \Config\Database::connect();
+        $db = \Config\Database::connect();
 
-        $q = $db->table('ads')
-            ->where('site_id', $siteId)
-            ->where('deleted_at IS NULL')
-            ->orderBy('created_at', 'DESC');
+        $q = $db->table('ads a')
+            ->select('a.*, s.site_name')
+            ->join('sites s', 's.site_id = a.site_id', 'left')
+            ->where('a.deleted_at IS NULL')
+            ->orderBy('a.created_at', 'DESC');
+
+        // Superadmin sees all; others scoped to their site
+        if ($this->authRole() !== 'superadmin') {
+            $q->where('a.site_id', $this->authSiteId());
+        } elseif ($siteFilter = $this->request->getGet('site_id')) {
+            $q->where('a.site_id', (int) $siteFilter);
+        }
 
         if ($status = $this->request->getGet('status')) {
-            $q->where('status', $status);
+            $q->where('a.status', $status);
         }
         if ($position = $this->request->getGet('position')) {
-            $q->where('position', $position);
+            $q->where('a.position', $position);
         }
 
         return $this->respond($q->get()->getResultArray());
@@ -83,7 +90,6 @@ class AdsController extends ResourceController
             return $this->respond(['error' => 'forbidden'], 403);
         }
 
-        $siteId  = $this->authSiteId();
         $userId  = $this->authUserId();
 
         // Support both multipart (with image upload) and JSON
@@ -91,6 +97,11 @@ class AdsController extends ResourceController
         $body        = $isMultipart
             ? $this->request->getPost()
             : ($this->request->getJSON(true) ?? []);
+
+        // Superadmin may specify site_id explicitly; others are locked to their own site
+        $siteId = $this->authRole() === 'superadmin' && ! empty($body['site_id'])
+            ? (int) $body['site_id']
+            : $this->authSiteId();
 
         $title    = trim($body['title'] ?? '');
         $position = $body['position'] ?? '';

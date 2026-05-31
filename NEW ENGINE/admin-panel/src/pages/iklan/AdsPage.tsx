@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { adsApi, POSITIONS, type Ad } from '@/api'
+import { adsApi, sitesApi, POSITIONS, type Ad } from '@/api'
+import { useAuthStore } from '@/stores/authStore'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { Button } from '@/components/ui/button'
@@ -48,14 +49,25 @@ function StatusToggle({ ad, onToggle }: { ad: Ad; onToggle: () => void }) {
 
 export function AdsPage() {
   const qc = useQueryClient()
+  const user = useAuthStore((s) => s.user)
+  const isSuperadmin = user?.role === 'superadmin'
+
+  const [siteFilter, setSiteFilter] = useState('')
   const [posFilter, setPosFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [deleteTarget, setDeleteTarget] = useState<Ad | null>(null)
 
+  const { data: sites = [] } = useQuery({
+    queryKey: ['sites'],
+    queryFn: sitesApi.list,
+    enabled: isSuperadmin,
+  })
+
   const { data: ads = [], isLoading } = useQuery({
-    queryKey: ['ads', posFilter, statusFilter],
+    queryKey: ['ads', siteFilter, posFilter, statusFilter],
     queryFn: () =>
       adsApi.list({
+        site_id: siteFilter || undefined,
         position: posFilter || undefined,
         status: statusFilter || undefined,
       }),
@@ -100,7 +112,17 @@ export function AdsPage() {
 
       <div style={{ padding: 24 }}>
         {/* Filters */}
-        <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+          {isSuperadmin && (
+            <select value={siteFilter} onChange={(e) => setSiteFilter(e.target.value)} style={selectStyle}>
+              <option value="">Semua Situs</option>
+              {sites.map((s) => (
+                <option key={s.site_id} value={String(s.site_id)}>
+                  {s.site_name}
+                </option>
+              ))}
+            </select>
+          )}
           <select value={posFilter} onChange={(e) => setPosFilter(e.target.value)} style={selectStyle}>
             <option value="">Semua Posisi</option>
             {POSITIONS.map((p) => (
@@ -133,7 +155,7 @@ export function AdsPage() {
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
                 <tr style={{ background: 'var(--sidebar-label-bg)' }}>
-                  {['Preview', 'Judul & Posisi', 'Tipe', 'Jadwal', 'Statistik', 'Status', 'Aksi'].map((h) => (
+                  {['Preview', 'Judul & Posisi', ...(isSuperadmin ? ['Situs'] : []), 'Tipe', 'Jadwal', 'Statistik', 'Status', 'Aksi'].map((h) => (
                     <th
                       key={h}
                       style={{
@@ -190,6 +212,13 @@ export function AdsPage() {
                         {positionLabel(ad.position)}
                       </div>
                     </td>
+
+                    {/* Site — superadmin only */}
+                    {isSuperadmin && (
+                      <td style={{ padding: '10px 16px', fontSize: 12, color: 'var(--sidebar-text)' }}>
+                        {ad.site_name ?? `Site #${ad.site_id}`}
+                      </td>
+                    )}
 
                     {/* Type */}
                     <td style={{ padding: '10px 16px' }}>
