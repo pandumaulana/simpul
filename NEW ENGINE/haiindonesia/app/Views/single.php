@@ -101,7 +101,7 @@ $catSlug   = url_title($post['category_name'] ?? 'berita', '-', true);
 
     <!-- Sidebar -->
     <aside class="sidebar d-none d-lg-block" aria-label="Sidebar">
-        <?= $this->include('partials/ad', ['position' => 'sidebar_top']) ?>
+        <?= $this->setData(['position' => 'sidebar_top'])->include('partials/ad') ?>
 
         <?php if (!empty($popular)): ?>
         <section aria-labelledby="trending-single-heading">

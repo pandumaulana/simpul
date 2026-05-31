@@ -70,7 +70,7 @@ $tagUrl    = $siteBase . '/tag/' . ($tag['slug'] ?? '');
     </div>
 
     <aside class="sidebar d-none d-lg-block" aria-label="Sidebar">
-        <?= $this->include('partials/ad', ['position' => 'sidebar_top']) ?>
+        <?= $this->setData(['position' => 'sidebar_top'])->include('partials/ad') ?>
 
         <?php if (!empty($popular)): ?>
         <div class="sidebar-widget">

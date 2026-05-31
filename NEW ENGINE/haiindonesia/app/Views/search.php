@@ -61,6 +61,6 @@ $seo_desc  = '';
 
     </div>
     <aside class="sidebar d-none d-lg-block">
-        <?= $this->include('partials/ad', ['position' => 'sidebar_top']) ?>
+        <?= $this->setData(['position' => 'sidebar_top'])->include('partials/ad') ?>
     </aside>
 </div>
