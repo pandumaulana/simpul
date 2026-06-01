@@ -238,8 +238,7 @@ $seo_desc  = $site['site_desc'] ?? '';
         </div>
 
         <aside aria-label="Sidebar" class="d-none d-lg-block" style="padding-top: 1.5rem;">
-            <?= $this->setData(['position' => 'sidebar_top'])->include('partials/ad') ?>
-            <?= $this->setData(['position' => 'sidebar_mid'])->include('partials/ad') ?>
+            <?= $this->setData(['position' => 'sidebar_bottom'])->include('partials/ad') ?>
         </aside>
 
     </div><!-- /.home-grid -->
