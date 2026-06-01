@@ -130,7 +130,7 @@ $catSlug   = url_title($post['category_name'] ?? 'berita', '-', true);
     </aside>
 </div>
 
-<?php if (!empty($author_detail) && !empty($author_detail['bio'])): ?>
+<?php if (!empty($author_detail)): ?>
 <div class="container-kabar">
     <div class="single-author-bio">
         <a href="/author/<?= (int) $post['author_id'] ?>" class="single-author-bio-link">
@@ -152,14 +152,21 @@ $catSlug   = url_title($post['category_name'] ?? 'berita', '-', true);
             <a href="/author/<?= (int) $post['author_id'] ?>" class="single-author-name">
                 <?= esc($author_detail['full_name'] ?: $author_detail['display_name'] ?: $post['author_name']) ?>
             </a>
+            <?php if (!empty($author_detail['bio'])): ?>
             <p class="single-author-desc"><?= esc($author_detail['bio']) ?></p>
+            <?php endif ?>
             <?php
             $social = $author_detail['social_media'] ?? [];
-            $socialLinks = array_filter([
-                'twitter'   => $social['twitter']   ?? null,
-                'instagram' => $social['instagram'] ?? null,
-                'facebook'  => $social['facebook']  ?? null,
-            ]);
+            $authorSocialBase = ['twitter' => 'https://x.com/', 'instagram' => 'https://instagram.com/', 'facebook' => 'https://facebook.com/'];
+            $socialLinks = [];
+            foreach (['twitter', 'instagram', 'facebook'] as $pl) {
+                $v = trim($social[$pl] ?? '');
+                if (!$v) continue;
+                if (!str_starts_with($v, 'http://') && !str_starts_with($v, 'https://')) {
+                    $v = ($authorSocialBase[$pl] ?? 'https://') . ltrim($v, '@');
+                }
+                $socialLinks[$pl] = $v;
+            }
             ?>
             <?php if (!empty($socialLinks)): ?>
             <div class="single-author-social">

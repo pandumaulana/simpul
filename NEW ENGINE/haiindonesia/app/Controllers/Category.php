@@ -38,6 +38,7 @@ class Category extends BaseController
                 $popular = $db->table('posts')
                     ->where('site_id', $this->site['site_id'])
                     ->where('status', 'publish')
+                    ->where('type', 'konten')
                     ->where('deleted_at IS NULL')
                     ->orderBy('view_count', 'DESC')
                     ->limit(5)->get()->getResultArray();
@@ -103,6 +104,7 @@ class Category extends BaseController
             $popular = $db->table('posts')
                 ->where('site_id', $this->site['site_id'])
                 ->where('status', 'publish')
+                ->where('type', 'konten')
                 ->where('deleted_at IS NULL')
                 ->orderBy('view_count', 'DESC')
                 ->limit(5)->get()->getResultArray();

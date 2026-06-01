@@ -28,6 +28,7 @@ class Tag extends BaseController
             ->where('p.site_id', $siteId)
             ->where('pt.tag_id', $tag['tag_id'])
             ->where('p.status', 'publish')
+            ->where('p.type', 'konten')
             ->where('p.deleted_at IS NULL')
             ->orderBy('p.published_at', 'DESC')
             ->limit($limit, ($page - 1) * $limit)
@@ -38,12 +39,14 @@ class Tag extends BaseController
             ->where('p.site_id', $siteId)
             ->where('pt.tag_id', $tag['tag_id'])
             ->where('p.status', 'publish')
+            ->where('p.type', 'konten')
             ->where('p.deleted_at IS NULL')
             ->countAllResults();
 
         $popular = $db->table('posts')
             ->where('site_id', $siteId)
             ->where('status', 'publish')
+            ->where('type', 'konten')
             ->where('deleted_at IS NULL')
             ->orderBy('view_count', 'DESC')
             ->limit(5)->get()->getResultArray();

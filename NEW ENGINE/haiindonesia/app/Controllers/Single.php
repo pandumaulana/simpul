@@ -38,6 +38,7 @@ class Single extends BaseController
             ->where('category_id', $post['category_id'])
             ->where('post_id !=', $post['post_id'])
             ->where('status', 'publish')
+            ->where('type', 'konten')
             ->where('deleted_at IS NULL')
             ->orderBy('published_at', 'DESC')
             ->limit(4)->get()->getResultArray();
@@ -45,6 +46,7 @@ class Single extends BaseController
         $popular = $db->table('posts')
             ->where('site_id', $this->site['site_id'])
             ->where('status', 'publish')
+            ->where('type', 'konten')
             ->where('deleted_at IS NULL')
             ->orderBy('view_count', 'DESC')
             ->limit(5)->get()->getResultArray();
