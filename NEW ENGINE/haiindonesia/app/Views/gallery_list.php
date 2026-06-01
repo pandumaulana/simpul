@@ -1,5 +1,5 @@
 <?php
-$seo_title = $seo_title ?? ('Galeri Foto — ' . $site['site_name']);
+$seo_title = $seo_title ?? ('Berita Foto — ' . $site['site_name']);
 $seo_desc  = $seo_desc  ?? '';
 ?>
 <style>
@@ -19,7 +19,7 @@ $seo_desc  = $seo_desc  ?? '';
 
 <div class="container-kabar" style="padding-block: 2rem 3rem;">
     <header class="page-header" style="margin-bottom: 1.5rem;">
-        <h1 class="page-title">Galeri Foto</h1>
+        <h1 class="page-title">Berita Foto</h1>
         <?php if (!empty($total)): ?>
         <p class="page-desc"><?= $total ?> galeri tersedia</p>
         <?php endif ?>

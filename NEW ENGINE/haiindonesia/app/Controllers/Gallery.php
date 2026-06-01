@@ -32,8 +32,8 @@ class Gallery extends BaseController
             'total'     => $total,
             'page'      => $page,
             'limit'     => $limit,
-            'seo_title' => 'Galeri Foto — ' . $this->site['site_name'],
-            'seo_desc'  => 'Kumpulan foto terbaru dari ' . $this->site['site_name'],
+            'seo_title' => 'Berita Foto — ' . $this->site['site_name'],
+            'seo_desc'  => 'Kumpulan berita foto terbaru dari ' . $this->site['site_name'],
         ]);
     }
 }

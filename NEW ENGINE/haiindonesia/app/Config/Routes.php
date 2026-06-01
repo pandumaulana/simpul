@@ -140,6 +140,7 @@ $routes->get('amp/(:segment)',           'Amp::index/$1');
 
 $routes->get('video',   'Video::index');
 $routes->get('gallery', 'Gallery::index');
+$routes->get('foto',    'Gallery::index');
 $routes->get('epaper',  'Epaper::index');
 
 $routes->get('(:segment)',               'Category::index/$1');
