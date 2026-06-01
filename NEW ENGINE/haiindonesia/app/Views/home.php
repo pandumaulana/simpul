@@ -211,6 +211,33 @@ $seo_desc  = $site['site_desc'] ?? '';
 </script>
 <?php endif ?>
 
+<?php if (!empty($recent_more)): ?>
+<div class="container-kabar" style="padding-block: 1.5rem 2rem;">
+    <header class="section-header">
+        <h2 class="section-title">Berita Terbaru</h2>
+        <a class="section-link" href="/berita">Selengkapnya →</a>
+    </header>
+    <ul class="home-more-grid">
+        <?php foreach ($recent_more as $p): ?>
+        <li>
+            <a class="news-item" href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>">
+                <figure class="news-thumb">
+                    <?php if (!empty($p['image'])): ?>
+                    <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
+                    <?php endif ?>
+                </figure>
+                <div class="news-body">
+                    <span class="news-eyebrow"><?= esc($p['category_name'] ?? '') ?></span>
+                    <h3 class="news-title"><?= esc($p['title']) ?></h3>
+                    <p class="news-meta"><time datetime="<?= esc($p['published_at'] ?? '') ?>"><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></time></p>
+                </div>
+            </a>
+        </li>
+        <?php endforeach ?>
+    </ul>
+</div>
+<?php endif ?>
+
 <?= $this->setData(['position' => 'bottom_home'])->include('partials/ad') ?>
 
 <?php if (!empty($foto)):

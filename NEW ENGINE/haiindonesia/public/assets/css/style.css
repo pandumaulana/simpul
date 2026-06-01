@@ -1735,6 +1735,22 @@ footer .brand-logo { height: 40px; }
 }
 .vstrip-arrow:hover { background: rgba(255,255,255,.3); }
 
+/* ===== BERITA TERBARU (below video strip) ===== */
+.home-more-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+}
+@media (min-width: 640px) {
+    .home-more-grid {
+        grid-template-columns: 1fr 1fr;
+        column-gap: 1.5rem;
+    }
+}
+
 /* ===== CATEGORY STRIP (Teknologi / Gaya Hidup) ===== */
 .catstrip-section {
     padding: 2rem 0 2.5rem;
