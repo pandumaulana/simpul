@@ -213,10 +213,6 @@ $seo_desc  = $site['site_desc'] ?? '';
 
 <?php if (!empty($recent_more)): ?>
 <div class="container-kabar" style="padding-block: 1.5rem 2rem;">
-    <header class="section-header">
-        <h2 class="section-title">Berita Terbaru</h2>
-        <a class="section-link" href="/berita">Selengkapnya →</a>
-    </header>
     <ul class="home-more-grid">
         <?php foreach ($recent_more as $p): ?>
         <li>
@@ -235,6 +231,9 @@ $seo_desc  = $site['site_desc'] ?? '';
         </li>
         <?php endforeach ?>
     </ul>
+    <div style="text-align:center;margin-top:1.25rem;">
+        <a href="/berita" class="more-btn">Selengkapnya →</a>
+    </div>
 </div>
 <?php endif ?>
 
