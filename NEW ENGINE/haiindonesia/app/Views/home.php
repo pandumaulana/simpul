@@ -192,6 +192,50 @@ $seo_desc  = $site['site_desc'] ?? '';
 </section>
 <?php endif ?>
 
+<?php if (!empty($video)):
+    $themeColor = $themeColor ?? ($site['site_color'] ?? '#1E5BD9');
+    if (!isset($r)) [$r, $g, $b] = sscanf(ltrim($themeColor, '#'), '%02x%02x%02x');
+    $bgStyleVideo = "background:rgba({$r},{$g},{$b},0.05);border-top:3px solid {$themeColor};";
+?>
+<section class="video-strip" aria-labelledby="video-heading" style="<?= $bgStyleVideo ?>">
+    <div class="video-strip-inner">
+        <header class="section-header">
+            <h2 class="section-title" id="video-heading" style="color:<?= esc($themeColor) ?>">Video</h2>
+            <a class="section-link" href="/video" style="color:<?= esc($themeColor) ?>">Selengkapnya →</a>
+        </header>
+        <div class="video-home-grid">
+            <?php foreach ($video as $p):
+                $href  = '/' . esc(url_title($p['category_name'] ?? 'video', '-', true)) . '/' . esc($p['slug']);
+                $ytId  = null;
+                if (!empty($p['content']) && preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $p['content'], $ytm)) {
+                    $ytId = $ytm[1];
+                }
+            ?>
+            <a class="video-home-card" href="<?= $href ?>">
+                <figure class="video-home-thumb">
+                    <?php if (!empty($p['image'])): ?>
+                    <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
+                    <?php elseif ($ytId): ?>
+                    <img src="https://img.youtube.com/vi/<?= esc($ytId) ?>/hqdefault.jpg" alt="<?= esc($p['title']) ?>" loading="lazy">
+                    <?php else: ?>
+                    <div class="video-home-placeholder"></div>
+                    <?php endif ?>
+                    <span class="video-home-play">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    </span>
+                </figure>
+                <div class="video-home-body">
+                    <span class="video-home-cat"><?= esc($p['category_name'] ?? '') ?></span>
+                    <h3 class="video-home-title"><?= esc($p['title']) ?></h3>
+                    <p class="video-home-meta"><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></p>
+                </div>
+            </a>
+            <?php endforeach ?>
+        </div>
+    </div>
+</section>
+<?php endif ?>
+
 <?php
 // Helper macro: render category strip section
 function renderCatStrip(array $posts, string $title, string $catSlug): void {
