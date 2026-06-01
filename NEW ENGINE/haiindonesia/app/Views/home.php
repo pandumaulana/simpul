@@ -152,6 +152,65 @@ $seo_desc  = $site['site_desc'] ?? '';
 
 </div><!-- /.container-kabar -->
 
+<?php if (!empty($video)):
+    $themeColor = $site['site_color'] ?? '#1E5BD9';
+?>
+<section class="vstrip" aria-labelledby="vstrip-heading">
+    <div class="vstrip-inner">
+        <header class="section-header vstrip-header">
+            <h2 class="section-title vstrip-title-head" id="vstrip-heading">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-.2em;margin-right:.35rem"><path d="M8 5v14l11-7z"/></svg>
+                Video
+            </h2>
+            <a class="section-link vstrip-more" href="/video">Selengkapnya →</a>
+        </header>
+        <div class="vstrip-wrapper">
+            <button class="vstrip-arrow vstrip-prev" type="button" id="vstripPrev" aria-label="Sebelumnya">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="vstrip-rail" id="vstripRail">
+                <?php foreach ($video as $p):
+                    $href = '/' . esc(url_title($p['category_name'] ?? 'video', '-', true)) . '/' . esc($p['slug']);
+                    $ytId = null;
+                    if (!empty($p['content']) && preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $p['content'], $ytm)) {
+                        $ytId = $ytm[1];
+                    }
+                ?>
+                <a class="vstrip-card" href="<?= $href ?>">
+                    <figure class="vstrip-thumb">
+                        <?php if (!empty($p['image'])): ?>
+                        <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
+                        <?php elseif ($ytId): ?>
+                        <img src="https://img.youtube.com/vi/<?= esc($ytId) ?>/hqdefault.jpg" alt="<?= esc($p['title']) ?>" loading="lazy">
+                        <?php else: ?>
+                        <div class="vstrip-placeholder"></div>
+                        <?php endif ?>
+                        <span class="vstrip-play-btn">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        </span>
+                        <div class="vstrip-overlay">
+                            <p class="vstrip-card-title"><?= esc($p['title']) ?></p>
+                        </div>
+                    </figure>
+                </a>
+                <?php endforeach ?>
+            </div>
+            <button class="vstrip-arrow vstrip-next" type="button" id="vstripNext" aria-label="Berikutnya">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+        </div>
+    </div>
+</section>
+<script>
+(function(){
+    var rail=document.getElementById('vstripRail');
+    if(!rail)return;
+    document.getElementById('vstripPrev').addEventListener('click',function(){rail.scrollBy({left:-560,behavior:'smooth'});});
+    document.getElementById('vstripNext').addEventListener('click',function(){rail.scrollBy({left:560,behavior:'smooth'});});
+})();
+</script>
+<?php endif ?>
+
 <?= $this->setData(['position' => 'bottom_home'])->include('partials/ad') ?>
 
 <?php if (!empty($foto)):
@@ -184,50 +243,6 @@ $seo_desc  = $site['site_desc'] ?? '';
                     <span class="foto-card-cat"><?= esc($p['category_name'] ?? '') ?></span>
                     <h3 class="foto-card-title"><?= esc($p['title']) ?></h3>
                     <p class="foto-card-meta"><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></p>
-                </div>
-            </a>
-            <?php endforeach ?>
-        </div>
-    </div>
-</section>
-<?php endif ?>
-
-<?php if (!empty($video)):
-    $themeColor = $themeColor ?? ($site['site_color'] ?? '#1E5BD9');
-    if (!isset($r)) [$r, $g, $b] = sscanf(ltrim($themeColor, '#'), '%02x%02x%02x');
-    $bgStyleVideo = "background:rgba({$r},{$g},{$b},0.05);border-top:3px solid {$themeColor};";
-?>
-<section class="video-strip" aria-labelledby="video-heading" style="<?= $bgStyleVideo ?>">
-    <div class="video-strip-inner">
-        <header class="section-header">
-            <h2 class="section-title" id="video-heading" style="color:<?= esc($themeColor) ?>">Video</h2>
-            <a class="section-link" href="/video" style="color:<?= esc($themeColor) ?>">Selengkapnya →</a>
-        </header>
-        <div class="video-home-grid">
-            <?php foreach ($video as $p):
-                $href  = '/' . esc(url_title($p['category_name'] ?? 'video', '-', true)) . '/' . esc($p['slug']);
-                $ytId  = null;
-                if (!empty($p['content']) && preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $p['content'], $ytm)) {
-                    $ytId = $ytm[1];
-                }
-            ?>
-            <a class="video-home-card" href="<?= $href ?>">
-                <figure class="video-home-thumb">
-                    <?php if (!empty($p['image'])): ?>
-                    <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
-                    <?php elseif ($ytId): ?>
-                    <img src="https://img.youtube.com/vi/<?= esc($ytId) ?>/hqdefault.jpg" alt="<?= esc($p['title']) ?>" loading="lazy">
-                    <?php else: ?>
-                    <div class="video-home-placeholder"></div>
-                    <?php endif ?>
-                    <span class="video-home-play">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                    </span>
-                </figure>
-                <div class="video-home-body">
-                    <span class="video-home-cat"><?= esc($p['category_name'] ?? '') ?></span>
-                    <h3 class="video-home-title"><?= esc($p['title']) ?></h3>
-                    <p class="video-home-meta"><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></p>
                 </div>
             </a>
             <?php endforeach ?>
