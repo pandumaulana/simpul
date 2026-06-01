@@ -10,6 +10,12 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
 const storageUrl = import.meta.env.VITE_STORAGE_URL ?? '/storage'
+const siteUrl    = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+
+function postUrl(item: Article) {
+  const cat = item.category_slug ?? item.category_name?.toLowerCase().replace(/\s+/g, '-') ?? 'epaper'
+  return `${siteUrl}/${cat}/${item.slug}`
+}
 
 function getThumb(article: Article) {
   if (!article.image) return null
@@ -108,6 +114,11 @@ export function EpaperPage() {
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
                     <StatusBadge status={item.status} />
+                    {item.status === 'publish' && (
+                      <a href={postUrl(item)} target="_blank" rel="noopener noreferrer">
+                        <Button variant="outline" size="sm">Lihat</Button>
+                      </a>
+                    )}
                     <Link to="/epaper/$epaperId/edit" params={{ epaperId: String(item.post_id) }}>
                       <Button variant="outline" size="sm">Edit</Button>
                     </Link>

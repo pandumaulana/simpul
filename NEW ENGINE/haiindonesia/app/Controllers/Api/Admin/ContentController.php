@@ -90,7 +90,11 @@ class ContentController extends ResourceController
         $userModel  = new UserModel();
         $userDetail = $userModel->getWithDetails($userId);
 
-        $slug = $this->uniqueSlug($siteId, $title);
+        // Use user-provided slug if given, otherwise generate from title
+        $slugBase = trim($body['slug'] ?? '');
+        $slug     = $slugBase
+            ? $this->uniqueSlugFromBase($siteId, $slugBase)
+            : $this->uniqueSlug($siteId, $title);
 
         $reqStatus = in_array($body['status'] ?? '', ['draft', 'pending', 'publish'], true)
             ? $body['status']
@@ -105,10 +109,10 @@ class ContentController extends ResourceController
             'content'      => HtmlSanitizer::clean($body['content'] ?? null),
             'excerpt'      => $body['excerpt'] ?? null,
             'image'         => $body['image'] ?? null,
-            'image_caption' => $body['image_caption'] ?? ($body['image'] ? $title : null),
+            'image_caption' => $body['image_caption'] ?? (!empty($body['image']) ? $title : null),
             'image_credit'  => $body['image_credit'] ?? null,
             'category_id'   => $body['category_id'] ?? null,
-            'category_name' => $body['category_id'] ? (\Config\Database::connect()->table('categories')->select('name')->where('category_id', $body['category_id'])->get()->getRowArray()['name'] ?? null) : null,
+            'category_name' => !empty($body['category_id']) ? (\Config\Database::connect()->table('categories')->select('name')->where('category_id', $body['category_id'])->get()->getRowArray()['name'] ?? null) : null,
             'type'         => $body['type'] ?? 'konten',
             'status'       => $reqStatus,
             'published_at' => $reqStatus === 'publish'
@@ -124,7 +128,24 @@ class ContentController extends ResourceController
         ];
 
         $model  = new PostModel();
-        $postId = (int) $model->insert($data);
+
+        try {
+            $postId = (int) $model->insert($data);
+        } catch (\Throwable $e) {
+            return $this->respond([
+                'error'  => 'db_insert_failed',
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+
+        if (! $postId) {
+            $dbErr = $model->db->error();
+            return $this->respond([
+                'error'   => 'db_insert_failed',
+                'message' => $dbErr['message'] ?? 'Unknown DB error',
+                'code'    => $dbErr['code'] ?? 0,
+            ], 500);
+        }
 
         if (! empty($body['tag_ids'])) {
             $model->syncTags($postId, $body['tag_ids']);
@@ -162,7 +183,11 @@ class ContentController extends ResourceController
 
         $body = $this->request->getJSON(true) ?? [];
         $slug = $post['slug'];
-        if (isset($body['title']) && $body['title'] !== $post['title']) {
+        if (!empty($body['slug']) && trim($body['slug']) !== $post['slug']) {
+            // User explicitly changed the slug
+            $slug = $this->uniqueSlugFromBase($siteId, trim($body['slug']), (int) $id);
+        } elseif (isset($body['title']) && $body['title'] !== $post['title'] && empty($body['slug'])) {
+            // Title changed but no explicit slug provided: auto-generate
             $slug = $this->uniqueSlug($siteId, $body['title'], (int) $id);
         }
 
@@ -176,7 +201,7 @@ class ContentController extends ResourceController
             'content'      => $body['content'] ?? $post['content'],
             'excerpt'      => $body['excerpt'] ?? $post['excerpt'],
             'image'         => array_key_exists('image', $body) ? $body['image'] : $post['image'],
-            'image_caption' => $body['image_caption'] ?? ($post['image_caption'] ?: ($body['image'] ?? $post['image'] ? ($body['title'] ?? $post['title']) : null)),
+            'image_caption' => $body['image_caption'] ?? ($post['image_caption'] ?: (!empty($body['image'] ?? $post['image']) ? ($body['title'] ?? $post['title']) : null)),
             'image_credit'  => $body['image_credit'] ?? $post['image_credit'],
             'category_id'   => $body['category_id'] ?? $post['category_id'],
             'category_name' => isset($body['category_id'])
@@ -402,10 +427,23 @@ class ContentController extends ResourceController
         return $this->respond($model->find($id));
     }
 
+    private function uniqueSlugFromBase(int $siteId, string $base, ?int $excludeId = null): string
+    {
+        helper('url');
+        // Sanitize the user-provided base slug
+        $base = url_title($base, '-', true);
+        return $this->resolveSlug($siteId, $base, $excludeId);
+    }
+
     private function uniqueSlug(int $siteId, string $title, ?int $excludeId = null): string
     {
         helper('url');
         $base = url_title($title, '-', true);
+        return $this->resolveSlug($siteId, $base, $excludeId);
+    }
+
+    private function resolveSlug(int $siteId, string $base, ?int $excludeId = null): string
+    {
         $slug = $base;
         $i    = 1;
         $model = new PostModel();

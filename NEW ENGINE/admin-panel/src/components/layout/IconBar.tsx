@@ -39,22 +39,22 @@ export function IconBar() {
       {/* Logo/toggle */}
       <button
         onClick={toggleSidebar}
-        title="Toggle sidebar"
+        title="PANDU CMS — Toggle sidebar"
         style={{
           width: 32,
           height: 32,
-          background: 'var(--accent)',
+          background: 'transparent',
           border: 'none',
-          borderRadius: 6,
-          color: '#fff',
-          fontWeight: 700,
-          fontSize: 13,
+          padding: 0,
           cursor: 'pointer',
           marginBottom: 16,
           flexShrink: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
-        A
+        <img src="/logo.webp" alt="PANDU CMS" style={{ width: 28, height: 28, objectFit: 'contain' }} />
       </button>
 
       {navItems.map((item) => {

@@ -1,4 +1,5 @@
 <footer class="site-footer">
+    <?= $this->setData(['position' => 'footer_banner'])->include('partials/ad') ?>
     <div class="container-kabar">
         <div class="footer-brand">
             <span style="font-size:18px;font-weight:800;color:var(--bs-primary);"><?= esc($site['site_name']) ?></span>

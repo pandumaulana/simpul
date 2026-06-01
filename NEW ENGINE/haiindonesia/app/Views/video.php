@@ -6,6 +6,10 @@ $embedUrl   = trim($post['content'] ?? '');
 
 // Convert watch URL to embed URL
 function buildEmbedUrl(string $url): string {
+    // Bunny Stream embed — already an embed URL, pass through
+    if (str_contains($url, 'iframe.mediadelivery.net/embed/')) {
+        return $url;
+    }
     // YouTube
     if (preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $url, $m)) {
         return 'https://www.youtube.com/embed/' . $m[1] . '?rel=0&autoplay=0';
@@ -16,7 +20,8 @@ function buildEmbedUrl(string $url): string {
     }
     return $url;
 }
-$iframeSrc = $embedUrl ? buildEmbedUrl($embedUrl) : '';
+$iframeSrc   = $embedUrl ? buildEmbedUrl($embedUrl) : '';
+$isBunny     = str_contains($embedUrl, 'iframe.mediadelivery.net/embed/');
 ?>
 
 <style>
@@ -66,7 +71,7 @@ $iframeSrc = $embedUrl ? buildEmbedUrl($embedUrl) : '';
     </div>
     <?php endif ?>
 
-    <?php if (!empty($embedUrl)): ?>
+    <?php if (!empty($embedUrl) && !$isBunny): ?>
     <p class="video-source">Sumber: <a href="<?= esc($embedUrl) ?>" target="_blank" rel="noopener noreferrer"><?= esc($embedUrl) ?></a></p>
     <?php endif ?>
 

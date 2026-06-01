@@ -120,6 +120,8 @@ $seo_desc  = $site['site_desc'] ?? '';
             </section>
             <?php endif ?>
 
+            <?= $this->setData(['position' => 'sidebar_mid'])->include('partials/ad') ?>
+
             <?php if (!empty($featured)): ?>
             <section aria-labelledby="unggulan-heading" style="margin-top: 2rem;">
                 <header class="section-header" style="padding-top: 0;">
@@ -149,6 +151,8 @@ $seo_desc  = $site['site_desc'] ?? '';
     </div><!-- /.home-grid -->
 
 </div><!-- /.container-kabar -->
+
+<?= $this->setData(['position' => 'bottom_home'])->include('partials/ad') ?>
 
 <?php if (!empty($foto)):
     $themeColor = $site['site_color'] ?? '#1E5BD9';

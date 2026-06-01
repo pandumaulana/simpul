@@ -75,5 +75,7 @@ $seo_desc  = $cat['description'] ?? '';
             </ol>
         </section>
         <?php endif ?>
+
+        <?= $this->setData(['position' => 'sidebar_mid'])->include('partials/ad') ?>
     </aside>
 </div>

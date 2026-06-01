@@ -52,7 +52,10 @@ export function PageEditorPage({ pageId }: Props) {
       qc.invalidateQueries({ queryKey: ['pages'] })
       navigate({ to: '/pages' })
     },
-    onError: () => setErrors({ general: 'Gagal menyimpan' }),
+    onError: (err: any) => {
+      const msg = err?.response?.data?.message ?? err?.response?.data?.error ?? 'Gagal menyimpan'
+      setErrors({ general: `Gagal menyimpan: ${msg}` })
+    },
   })
 
   const handleSave = (saveStatus = status) => {

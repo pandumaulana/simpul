@@ -115,12 +115,19 @@ class Single extends BaseController
 
         // Video — embed
         if ($type === 'video') {
+            // Fallback thumbnail: custom image → YouTube auto-thumb → null (layout uses og-default)
+            $videoSeoImage = null;
+            if ($post['image']) {
+                $videoSeoImage = storage_url($post['image']);
+            } elseif (preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $post['content'] ?? '', $ytm)) {
+                $videoSeoImage = 'https://img.youtube.com/vi/' . $ytm[1] . '/maxresdefault.jpg';
+            }
             return $this->render('video', [
                 'post'      => $post,
                 'popular'   => $popular,
                 'seo_title' => $post['meta_title'] ?: $post['title'],
                 'seo_desc'  => $post['meta_desc']  ?: $post['excerpt'],
-                'seo_image' => $post['image'] ? storage_url($post['image']) : null,
+                'seo_image' => $videoSeoImage,
             ]);
         }
 

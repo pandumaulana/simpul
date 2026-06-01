@@ -87,6 +87,10 @@ $routes->group('admin', ['filter' => 'jwt'], static function ($routes) {
     // AI Assist
     $routes->post('ai/assist', 'Api\Admin\AiAssistController::generate');
 
+    // Bunny Stream video
+    $routes->post('bunny/video/create',         'Api\Admin\BunnyVideoController::createVideo');
+    $routes->delete('bunny/video/(:segment)',    'Api\Admin\BunnyVideoController::deleteVideo/$1');
+
     // User & Dashboard
     $routes->get('me',                  'Api\Admin\MeController::show');
     $routes->put('me',                  'Api\Admin\MeController::update');
@@ -133,6 +137,10 @@ $routes->get('rss/(:segment)\.xml',       'Rss::category/$1');
 
 // AMP — must be before catch-all (:segment) routes
 $routes->get('amp/(:segment)',           'Amp::index/$1');
+
+$routes->get('video',   'Video::index');
+$routes->get('gallery', 'Gallery::index');
+$routes->get('epaper',  'Epaper::index');
 
 $routes->get('(:segment)',               'Category::index/$1');
 $routes->get('(:segment)/(:segment)',    'Single::index/$1/$2');

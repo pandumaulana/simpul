@@ -85,5 +85,7 @@ $tagUrl    = $siteBase . '/tag/' . ($tag['slug'] ?? '');
             </ol>
         </div>
         <?php endif ?>
+
+        <?= $this->setData(['position' => 'sidebar_mid'])->include('partials/ad') ?>
     </aside>
 </div>

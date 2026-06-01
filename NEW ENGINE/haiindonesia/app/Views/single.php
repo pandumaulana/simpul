@@ -33,7 +33,7 @@ $catSlug   = url_title($post['category_name'] ?? 'berita', '-', true);
                 <?php endif ?>
                 <?php if (!empty($post['editor_name'])): ?>
                 <span class="dot" aria-hidden="true">·</span>
-                <span>Ed: <?= esc($post['editor_name']) ?></span>
+                <span>Editor: <?= esc($post['editor_name']) ?></span>
                 <?php endif ?>
             </div>
         </div>
@@ -58,6 +58,7 @@ $catSlug   = url_title($post['category_name'] ?? 'berita', '-', true);
             // Inject "Baca Juga" after paragraph 4 and 9
             $bacaJuga    = $baca_juga ?? [];
             $insertAfter = [3 => 0, 8 => 1]; // 0-indexed paragraph → baca_juga index
+            $adInsert    = [2 => 'in_content_1', 6 => 'in_content_2'];
             $parts       = preg_split('/(<\/p>)/i', $post['content'], -1, PREG_SPLIT_DELIM_CAPTURE);
             $pIdx        = -1;
 
@@ -66,6 +67,9 @@ $catSlug   = url_title($post['category_name'] ?? 'berita', '-', true);
                 // Every closing </p> is at odd positions after the split
                 if (isset($parts[$i]) && strtolower($parts[$i]) === '</p>') {
                     $pIdx++;
+                    if (isset($adInsert[$pIdx])) {
+                        echo $this->setData(['position' => $adInsert[$pIdx]])->include('partials/ad');
+                    }
                     if (isset($insertAfter[$pIdx])) {
                         $article = $bacaJuga[$insertAfter[$pIdx]] ?? null;
                         if ($article):
@@ -121,6 +125,8 @@ $catSlug   = url_title($post['category_name'] ?? 'berita', '-', true);
             </ol>
         </section>
         <?php endif ?>
+
+        <?= $this->setData(['position' => 'sidebar_mid'])->include('partials/ad') ?>
     </aside>
 </div>
 

@@ -43,12 +43,23 @@
 }
 .network-item:hover { background: var(--bs-secondary-bg); border-color: var(--bs-border-color); }
 .network-item.current { background: color-mix(in srgb, var(--bs-primary) 10%, transparent); color: var(--bs-primary); border-color: color-mix(in srgb, var(--bs-primary) 30%, transparent); }
+/* Flying ads */
+.ad-flying { position: fixed; top: 50%; transform: translateY(-50%); z-index: 400; display: none; }
+.ad-flying:not(:empty) { display: block; }
+.ad-flying--left { left: 0; }
+.ad-flying--right { right: 0; }
+@media (min-width: 1400px) { .ad-flying { display: block; } }
+/* Header banner */
+.ad-banner--header { text-align: center; background: var(--bs-secondary-bg); border-bottom: 1px solid var(--bs-border-color); padding: 6px 0; }
+.ad-banner--header:empty { display: none; }
 </style>
 </head>
 <body>
 <a class="skip-link" href="#main">Lewati ke konten utama</a>
 
 <?= $this->include('partials/appbar') ?>
+
+<div class="ad-banner--header"><?= $this->setData(['position' => 'header_banner'])->include('partials/ad') ?></div>
 
 <main id="main">
 <?= $this->include($_content_view) ?>
@@ -73,6 +84,9 @@
         <p class="search-suggest" style="color:var(--bs-secondary-color);font-size:.875rem;">Ketik kata kunci dan tekan Enter untuk mencari</p>
     </div>
 </div>
+
+<div class="ad-flying ad-flying--left"><?= $this->setData(['position' => 'flying_left'])->include('partials/ad') ?></div>
+<div class="ad-flying ad-flying--right"><?= $this->setData(['position' => 'flying_right'])->include('partials/ad') ?></div>
 
 <script src="/assets/js/main.js" defer></script>
 <script>

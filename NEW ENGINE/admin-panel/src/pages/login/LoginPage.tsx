@@ -69,25 +69,13 @@ export function LoginPage() {
       >
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 44,
-              height: 44,
-              background: '#e63946',
-              borderRadius: 8,
-              color: '#fff',
-              fontWeight: 700,
-              fontSize: 18,
-              marginBottom: 8,
-            }}
-          >
-            A
-          </div>
+          <img
+            src="/logo.webp"
+            alt="PANDU CMS"
+            style={{ width: 56, height: 56, objectFit: 'contain', display: 'block', margin: '0 auto 10px' }}
+          />
           <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--sidebar-text-active)' }}>
-            ANS Admin
+            PANDU CMS
           </h1>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--sidebar-text)' }}>
             Masuk ke panel manajemen
