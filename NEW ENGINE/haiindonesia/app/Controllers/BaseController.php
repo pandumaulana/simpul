@@ -39,9 +39,28 @@ abstract class BaseController extends Controller
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
 
-        $site['social_links'] = is_string($site['site_social'])
+        $rawSocial = is_string($site['site_social'])
             ? (json_decode($site['site_social'], true) ?? [])
             : ($site['site_social'] ?? []);
+
+        // Normalize: ensure all social links are absolute URLs
+        $socialBaseUrls = [
+            'facebook'  => 'https://facebook.com/',
+            'twitter'   => 'https://x.com/',
+            'instagram' => 'https://instagram.com/',
+            'youtube'   => 'https://youtube.com/@',
+            'tiktok'    => 'https://tiktok.com/@',
+        ];
+        foreach ($rawSocial as $platform => $val) {
+            if (empty($val)) continue;
+            $val = trim((string) $val);
+            if (! str_starts_with($val, 'http://') && ! str_starts_with($val, 'https://')) {
+                $handle = ltrim($val, '@');
+                $val    = ($socialBaseUrls[$platform] ?? 'https://') . $handle;
+            }
+            $rawSocial[$platform] = $val;
+        }
+        $site['social_links'] = $rawSocial;
 
         $this->site = $site;
 
