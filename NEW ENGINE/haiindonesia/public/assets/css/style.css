@@ -1740,15 +1740,6 @@ footer .brand-logo { height: 40px; }
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0;
-}
-@media (min-width: 640px) {
-    .home-more-grid {
-        grid-template-columns: 1fr 1fr;
-        column-gap: 1.5rem;
-    }
 }
 
 /* ===== CATEGORY STRIP (Teknologi / Gaya Hidup) ===== */
