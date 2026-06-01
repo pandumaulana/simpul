@@ -212,29 +212,85 @@ $seo_desc  = $site['site_desc'] ?? '';
 <?php endif ?>
 
 <?php if (!empty($recent_more)): ?>
-<div class="container-kabar" style="padding-block: 1.5rem 2rem;">
-    <ul class="home-more-grid">
-        <?php foreach ($recent_more as $p): ?>
-        <li>
-            <a class="news-item" href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>">
-                <figure class="news-thumb">
-                    <?php if (!empty($p['image'])): ?>
-                    <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
-                    <?php endif ?>
-                </figure>
-                <div class="news-body">
-                    <span class="news-eyebrow"><?= esc($p['category_name'] ?? '') ?></span>
-                    <h3 class="news-title"><?= esc($p['title']) ?></h3>
-                    <p class="news-meta"><time datetime="<?= esc($p['published_at'] ?? '') ?>"><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></time></p>
-                </div>
-            </a>
-        </li>
-        <?php endforeach ?>
-    </ul>
-    <div style="text-align:center;margin-top:1.25rem;">
-        <a href="/berita" class="more-btn">Selengkapnya →</a>
-    </div>
-</div>
+<div class="container-kabar">
+    <div class="home-grid">
+
+        <div>
+            <ul class="news-list feed-list">
+                <?php foreach ($recent_more as $p): ?>
+                <li><a class="news-item" href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>">
+                    <figure class="news-thumb">
+                        <?php if (!empty($p['image'])): ?>
+                        <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
+                        <?php endif ?>
+                    </figure>
+                    <div class="news-body">
+                        <span class="news-eyebrow"><?= esc($p['category_name'] ?? '') ?></span>
+                        <h3 class="news-title"><?= esc($p['title']) ?></h3>
+                        <p class="news-meta"><time datetime="<?= esc($p['published_at'] ?? '') ?>"><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></time></p>
+                    </div>
+                </a></li>
+                <?php endforeach ?>
+            </ul>
+            <div style="text-align:center;margin-top:1.25rem;padding-bottom:2rem;">
+                <a href="/berita" class="more-btn">Selengkapnya →</a>
+            </div>
+        </div>
+
+        <?php if (!empty($popular) || !empty($featured) || !empty($ads['sidebar_top'])): ?>
+        <aside aria-label="Sidebar" class="d-none d-lg-block" style="padding-top: 1.5rem;">
+
+            <?= $this->setData(['position' => 'sidebar_top'])->include('partials/ad') ?>
+
+            <?php if (!empty($popular)): ?>
+            <section aria-labelledby="trending2-heading">
+                <header class="section-header" style="padding-top: 0;">
+                    <h2 class="section-title" id="trending2-heading">Trending</h2>
+                </header>
+                <ol class="news-list news-list--numbered">
+                    <?php foreach ($popular as $p): ?>
+                    <li><a class="news-item" href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>">
+                        <div class="news-body">
+                            <span class="news-eyebrow"><?= esc($p['category_name'] ?? '') ?></span>
+                            <h3 class="news-title"><?= esc($p['title']) ?></h3>
+                            <p class="news-meta"><span><?= esc(timeAgo($p['published_at'] ?? $p['created_at'])) ?></span></p>
+                        </div>
+                    </a></li>
+                    <?php endforeach ?>
+                </ol>
+            </section>
+            <?php endif ?>
+
+            <?= $this->setData(['position' => 'sidebar_mid'])->include('partials/ad') ?>
+
+            <?php if (!empty($featured)): ?>
+            <section aria-labelledby="unggulan2-heading" style="margin-top: 2rem;">
+                <header class="section-header" style="padding-top: 0;">
+                    <h2 class="section-title" id="unggulan2-heading">Artikel Pilihan</h2>
+                </header>
+                <ul class="news-list news-list--compact">
+                    <?php foreach ($featured as $p): ?>
+                    <li><a class="news-item news-item--compact" href="/<?= esc(url_title($p['category_name'] ?? 'berita', '-', true)) ?>/<?= esc($p['slug']) ?>">
+                        <figure class="news-thumb news-thumb--sm">
+                            <?php if (!empty($p['image'])): ?>
+                            <img src="<?= esc(storage_url($p['image'])) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
+                            <?php endif ?>
+                        </figure>
+                        <div class="news-body news-body--compact">
+                            <span class="news-eyebrow news-eyebrow--xs"><?= esc($p['category_name'] ?? '') ?></span>
+                            <h3 class="news-title news-title--sm"><?= esc($p['title']) ?></h3>
+                        </div>
+                    </a></li>
+                    <?php endforeach ?>
+                </ul>
+            </section>
+            <?php endif ?>
+
+        </aside>
+        <?php endif ?>
+
+    </div><!-- /.home-grid -->
+</div><!-- /.container-kabar -->
 <?php endif ?>
 
 <?= $this->setData(['position' => 'bottom_home'])->include('partials/ad') ?>
