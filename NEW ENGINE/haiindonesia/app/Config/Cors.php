@@ -25,7 +25,7 @@ class Cors extends BaseConfig
      *  }
      */
     public array $default = [
-        'allowedOrigins'         => ['http://localhost:5173'],
+        'allowedOrigins'         => ['http://localhost:5173', 'https://cms.panduarc.cloud'],
         'allowedOriginsPatterns' => [],
         'supportsCredentials'    => true,
         'allowedHeaders'         => ['Content-Type', 'Authorization', 'X-Requested-With'],
