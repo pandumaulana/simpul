@@ -4,6 +4,10 @@ use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
 
+$routes->options('api/(:any)', static function () { return ''; });
+
+$routes->group('api', static function ($routes) {
+
 $routes->group('auth', static function ($routes) {
     $routes->post('login',   'Api\AuthController::login');
     $routes->post('logout',  'Api\AuthController::logout');
@@ -98,6 +102,8 @@ $routes->group('admin', ['filter' => 'jwt'], static function ($routes) {
     $routes->post('me/upload-photo',    'Api\Admin\MeController::uploadPhoto');
     $routes->get('dashboard', 'Api\Admin\DashboardController::index');
 });
+
+}); // end api group
 
 $routes->get('queue/process',             'Api\Queue\ProcessController::run');
 $routes->get('cron/publish-scheduled',   'Api\Cron\PublishController::run');
