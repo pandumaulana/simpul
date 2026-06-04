@@ -17,7 +17,7 @@ class SiteModel extends Model
         'site_desc', 'site_keyword', 'site_logo', 'site_favicon',
         'site_color', 'site_company', 'site_address', 'site_workshop',
         'site_email', 'site_phone', 'site_social', 'site_ga_id',
-        'site_adsense_id', 'site_status',
+        'site_adsense_id', 'site_status', 'donation_enabled',
     ];
 
     public function findByDomain(string $domain): ?array

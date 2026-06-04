@@ -91,10 +91,11 @@ class SitesController extends ResourceController
             'site_email'      => $body['site_email'] ?? null,
             'site_phone'      => $body['site_phone'] ?? null,
             'site_social'     => isset($body['site_social']) ? json_encode($body['site_social']) : null,
-            'site_ga_id'      => $body['site_ga_id'] ?? null,
-            'site_adsense_id' => $body['site_adsense_id'] ?? null,
-            'site_status'     => in_array($body['site_status'] ?? '', ['active', 'maintenance', 'inactive'], true)
+            'site_ga_id'       => $body['site_ga_id'] ?? null,
+            'site_adsense_id'  => $body['site_adsense_id'] ?? null,
+            'site_status'      => in_array($body['site_status'] ?? '', ['active', 'maintenance', 'inactive'], true)
                                     ? $body['site_status'] : 'active',
+            'donation_enabled' => isset($body['donation_enabled']) ? (int) (bool) $body['donation_enabled'] : 0,
         ];
 
         $siteId = $model->insert($data);
@@ -131,6 +132,10 @@ class SitesController extends ResourceController
             'site_address', 'site_workshop', 'site_email', 'site_phone',
             'site_ga_id', 'site_adsense_id',
         ];
+
+        if (array_key_exists('donation_enabled', $body)) {
+            $data['donation_enabled'] = (int) (bool) $body['donation_enabled'];
+        }
 
         foreach ($fields as $f) {
             if (array_key_exists($f, $body)) {
