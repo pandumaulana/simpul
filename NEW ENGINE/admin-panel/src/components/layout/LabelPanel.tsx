@@ -34,6 +34,7 @@ const navGroups: NavGroup[] = [
       { to: '/iklan', icon: '📢', label: 'Iklan' },
       { to: '/comments', icon: '💬', label: 'Komentar' },
       { to: '/reports', icon: '📊', label: 'Laporan' },
+      { to: '/donations', icon: '💝', label: 'Donasi' },
       { to: '/activity-log', icon: '📋', label: 'Audit Log' },
     ],
   },
