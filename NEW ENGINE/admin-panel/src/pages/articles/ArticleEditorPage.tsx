@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Editor as TinyEditor } from '@tinymce/tinymce-react'
-import { articlesApi, categoriesApi, mediaApi, aiApi, tagsApi, type Media } from '@/api'
+import { TinyMCEEditor } from '@/components/shared/TinyMCEEditor'
+import { articlesApi, categoriesApi, mediaApi, aiApi, tagsApi, sitesApi, type Media } from '@/api'
 import type { ArticlePayload } from '@/api'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { TagInput } from '@/components/shared/TagInput'
@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useAuthStore } from '@/stores'
 
@@ -68,6 +68,7 @@ interface EditorState {
   metaKeywords: string[]
   scheduledAt: string
   publishedAt: string
+  siteId: number | null
 }
 
 interface Props {
@@ -98,6 +99,7 @@ export function ArticleEditorPage({ articleId }: Props) {
     metaKeywords: [],
     scheduledAt: '',
     publishedAt: '',
+    siteId: null,
   })
   const [kwInput, setKwInput] = useState('')
   const [saving, setSaving] = useState(false)
@@ -123,9 +125,17 @@ export function ArticleEditorPage({ articleId }: Props) {
     enabled: !!articleId,
   })
 
+  const isSuperadmin = role === 'superadmin'
+
   const { data: categories = [] } = useQuery({
     queryKey: ['categories'],
     queryFn: categoriesApi.list,
+  })
+
+  const { data: sites = [] } = useQuery({
+    queryKey: ['sites'],
+    queryFn: sitesApi.list,
+    enabled: isSuperadmin,
   })
 
   const { data: mediaData } = useQuery({
@@ -141,6 +151,7 @@ export function ArticleEditorPage({ articleId }: Props) {
         content: article.content,
         excerpt: article.excerpt ?? '',
         categoryId: article.category_id,
+        siteId: article.site_id ?? null,
         tagIds: article.tag_ids ?? [],
         image: article.image,
         imageCaption: article.image_caption ?? '',
@@ -239,6 +250,7 @@ export function ArticleEditorPage({ articleId }: Props) {
     meta_keyword: s.metaKeywords.length > 0 ? s.metaKeywords.join(', ') : null,
     scheduled_at: s.scheduledAt || null,
     published_at: s.publishedAt || null,
+    ...(s.siteId ? { site_id: s.siteId } : {}),
     ...(targetStatus ? { status: targetStatus } : {}),
   })
 
@@ -267,7 +279,6 @@ export function ArticleEditorPage({ articleId }: Props) {
 
   const currentStatus = article?.status ?? 'draft'
   const allowedTransitions = getTransitions(currentStatus, role)
-  const selectedCategoryName = categories.find(c => c.category_id === state.categoryId)?.name ?? null
 
   const handleImageUpload = async (file: File) => {
     setImageUploading(true)
@@ -462,26 +473,9 @@ export function ArticleEditorPage({ articleId }: Props) {
             }}
           />
 
-          <TinyEditor
-            tinymceScriptSrc="/tinymce/tinymce.min.js"
+          <TinyMCEEditor
             value={state.content}
-            onEditorChange={(content) => setState(s => ({ ...s, content }))}
-            init={{
-              height: 500,
-              menubar: false,
-              skin: 'oxide',
-              content_css: 'default',
-              plugins: 'lists link image table code blockquote wordcount',
-              toolbar:
-                'undo redo | blocks | bold italic underline | ' +
-                'bullist numlist blockquote | link image table | code',
-              block_formats: 'Paragraph=p; Heading 2=h2; Heading 3=h3; Heading 4=h4',
-              image_advtab: true,
-              automatic_uploads: false,
-              promotion: false,
-              branding: false,
-              resize: true,
-            }}
+            onChange={(content) => setState(s => ({ ...s, content }))}
           />
         </div>
 
@@ -494,6 +488,28 @@ export function ArticleEditorPage({ articleId }: Props) {
             display: 'flex', flexDirection: 'column', gap: 16,
           }}
         >
+          {/* Website — superadmin only */}
+          {isSuperadmin && (
+            <div>
+              <Label style={sidebarLabel}>Website</Label>
+              <Select
+                value={state.siteId ? String(state.siteId) : ''}
+                onValueChange={(v) => setState((s) => ({ ...s, siteId: v ? Number(v) : null }))}
+              >
+                <SelectTrigger style={{ marginTop: 4, height: 32, fontSize: 12 }}>
+                  <SelectValue placeholder="Pilih website..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {sites.map((s) => (
+                    <SelectItem key={s.site_id} value={String(s.site_id)} label={s.site_name}>
+                      {s.site_name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
           {/* Kategori */}
           <div>
             <Label style={sidebarLabel}>Kategori</Label>
@@ -502,13 +518,11 @@ export function ArticleEditorPage({ articleId }: Props) {
               onValueChange={(v) => setState((s) => ({ ...s, categoryId: v ? Number(v) : null }))}
             >
               <SelectTrigger style={{ marginTop: 4, height: 32, fontSize: 12 }}>
-                <span style={{ color: selectedCategoryName ? 'inherit' : 'var(--sidebar-text)' }}>
-                  {selectedCategoryName ?? 'Pilih kategori...'}
-                </span>
+                <SelectValue placeholder="Pilih kategori..." />
               </SelectTrigger>
               <SelectContent>
                 {categories.map((cat) => (
-                  <SelectItem key={cat.category_id} value={String(cat.category_id)}>
+                  <SelectItem key={cat.category_id} value={String(cat.category_id)} label={cat.name}>
                     {cat.name}
                   </SelectItem>
                 ))}

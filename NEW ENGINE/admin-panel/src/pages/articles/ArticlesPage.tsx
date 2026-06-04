@@ -361,15 +361,10 @@ export function ArticlesPage() {
                                 Edit
                               </Link>
                             </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
-                              <a
-                                href={getArticleUrl(row.slug, row.category_slug, row.site_id)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                style={{ textDecoration: 'none', color: 'inherit', display: 'block', width: '100%' }}
-                              >
-                                Lihat Artikel ↗
-                              </a>
+                            <DropdownMenuItem
+                              onClick={() => window.open(getArticleUrl(row.slug, row.category_slug, row.site_id), '_blank')}
+                            >
+                              Lihat Artikel ↗
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               onClick={() => { setCloningId(row.post_id); cloneMutation.mutate(row.post_id) }}

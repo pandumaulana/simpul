@@ -130,7 +130,7 @@ export function DashboardPage() {
                   <Tooltip
                     contentStyle={tooltipStyle}
                     labelStyle={{ color: 'var(--sidebar-text-active)', fontWeight: 600 }}
-                    formatter={(v: number) => [v, 'Artikel']}
+                    formatter={(v) => [v, 'Artikel']}
                   />
                   <Area
                     type="monotone"
@@ -174,7 +174,7 @@ export function DashboardPage() {
                   </Pie>
                   <Tooltip
                     contentStyle={tooltipStyle}
-                    formatter={(v: number, name: string) => [v, name]}
+                    formatter={(v, name) => [v, name]}
                   />
                   <Legend
                     iconSize={8}
@@ -214,7 +214,7 @@ export function DashboardPage() {
                 />
                 <Tooltip
                   contentStyle={tooltipStyle}
-                  formatter={(v: number) => [v, 'Artikel']}
+                  formatter={(v) => [v, 'Artikel']}
                 />
                 <Bar dataKey="count" fill="#e63946" radius={[0, 4, 4, 0]} barSize={14} />
               </BarChart>

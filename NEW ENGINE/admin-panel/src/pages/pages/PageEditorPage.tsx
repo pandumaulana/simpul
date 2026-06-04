@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Editor as TinyEditor } from '@tinymce/tinymce-react'
+import { TinyMCEEditor } from '@/components/shared/TinyMCEEditor'
 import { articlesApi } from '@/api'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { Button } from '@/components/ui/button'
@@ -101,19 +101,10 @@ export function PageEditorPage({ pageId }: Props) {
         {/* Content */}
         <div style={{ marginBottom: 16 }}>
           <label style={labelStyle}>Konten</label>
-          <TinyEditor
-            tinymceScriptSrc="/tinymce/tinymce.min.js"
+          <TinyMCEEditor
             value={content}
-            onEditorChange={(val) => setContent(val)}
-            init={{
-              height: 480,
-              menubar: false,
-              plugins: ['lists', 'link', 'image', 'table', 'code', 'fullscreen'],
-              toolbar: 'undo redo | formatselect | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | table | code fullscreen',
-              content_style: 'body { font-family: -apple-system, sans-serif; font-size: 14px; line-height: 1.6; }',
-              branding: false,
-              resize: false,
-            }}
+            onChange={(val) => setContent(val)}
+            height={480}
           />
         </div>
 

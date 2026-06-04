@@ -19,6 +19,7 @@ export interface RecentMedia {
   media_id: number
   filename: string
   sizes: string
+  filepath?: string
 }
 
 export interface TrendPoint {
