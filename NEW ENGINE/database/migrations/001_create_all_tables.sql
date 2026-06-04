@@ -391,7 +391,32 @@ CREATE TABLE `options` (
   CONSTRAINT `fk_opt_site` FOREIGN KEY (`site_id`) REFERENCES `sites` (`site_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- -------------------------------------------------------------
+-- 16. donations
+-- -------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `donations` (
+  `id`           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `site_id`      INT UNSIGNED NOT NULL,
+  `article_id`   INT UNSIGNED NULL,
+  `order_id`     VARCHAR(100) NOT NULL,
+  `donor_name`   VARCHAR(150) NULL,
+  `donor_email`  VARCHAR(200) NULL,
+  `amount`       INT UNSIGNED NOT NULL,
+  `message`      TEXT NULL,
+  `status`       ENUM('pending','settlement','expire','cancel','deny') NOT NULL DEFAULT 'pending',
+  `snap_token`   VARCHAR(255) NULL,
+  `payment_type` VARCHAR(50) NULL,
+  `paid_at`      DATETIME NULL,
+  `created_at`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE INDEX `uidx_order_id` (`order_id`),
+  INDEX `idx_site_id` (`site_id`),
+  INDEX `idx_status` (`status`),
+  INDEX `idx_created_at` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- =============================================================
 SET FOREIGN_KEY_CHECKS = 1;
--- Migration selesai. 15 tabel berhasil dibuat.
+-- Migration selesai. 16 tabel berhasil dibuat.
 -- =============================================================
