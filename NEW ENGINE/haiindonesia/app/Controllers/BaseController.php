@@ -15,6 +15,7 @@ abstract class BaseController extends Controller
     protected array $categories = [];
     protected array $ads        = [];
     protected array $jaringan   = [];
+    protected array $pages      = [];
 
     public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger): void
     {
@@ -67,11 +68,21 @@ abstract class BaseController extends Controller
         $catModel         = new CategoryModel();
         $this->categories = $catModel->where('site_id', $site['site_id'])
                                      ->where('status', 'active')
+                                     ->where('show_in_menu', 1)
                                      ->where('parent_id', null)
                                      ->orderBy('sort_order', 'ASC')
                                      ->findAll();
 
         $this->ads = $this->loadAds($site['site_id']);
+
+        $this->pages = \Config\Database::connect()
+            ->table('posts')
+            ->select('title, slug')
+            ->where('site_id', $site['site_id'])
+            ->where('type', 'halaman')
+            ->where('status', 'publish')
+            ->orderBy('title', 'ASC')
+            ->get()->getResultArray();
 
         $this->jaringan = $siteModel->where('site_status', 'active')
                                     ->where('site_id !=', $site['site_id'])
@@ -111,6 +122,7 @@ abstract class BaseController extends Controller
         $data['categories'] = $this->categories;
         $data['ads']        = $this->ads;
         $data['jaringan']   = $this->jaringan;
+        $data['pages']      = $this->pages;
         return view('layouts/main', array_merge($data, ['_content_view' => $view]));
     }
 }

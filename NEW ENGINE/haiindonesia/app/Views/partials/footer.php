@@ -2,7 +2,11 @@
     <?= $this->setData(['position' => 'footer_banner'])->include('partials/ad') ?>
     <div class="container-kabar">
         <div class="footer-brand">
+            <?php if (!empty($site['site_logo'])): ?>
+            <img src="<?= esc(base_url('storage/' . $site['site_logo'])) ?>" alt="<?= esc($site['site_name']) ?>" style="max-height:40px;width:auto;display:block;">
+            <?php else: ?>
             <span style="font-size:18px;font-weight:800;color:var(--bs-primary);"><?= esc($site['site_name']) ?></span>
+            <?php endif ?>
             <?php if (!empty($site['site_tagline'])): ?>
             <p style="margin:.25rem 0 0;font-size:13px;color:var(--bs-secondary-color);"><?= esc($site['site_tagline']) ?></p>
             <?php endif ?>
@@ -18,11 +22,13 @@
         </ul>
         <?php endif ?>
 
+        <?php if (!empty($pages)): ?>
         <nav class="footer-links" aria-label="Tautan halaman">
-            <a href="/tentang-kami">Tentang Kami</a>
-            <a href="/redaksi">Redaksi</a>
-            <a href="/privacy-policy">Kebijakan Privasi</a>
+            <?php foreach ($pages as $page): ?>
+            <a href="/<?= esc($page['slug']) ?>"><?= esc($page['title']) ?></a>
+            <?php endforeach ?>
         </nav>
+        <?php endif ?>
 
         <p class="footer-copy">&copy; <?= date('Y') ?> <?= esc($site['site_name']) ?><?= !empty($site['site_company']) ? ' — ' . esc($site['site_company']) : '' ?>. All rights reserved.</p>
     </div>
