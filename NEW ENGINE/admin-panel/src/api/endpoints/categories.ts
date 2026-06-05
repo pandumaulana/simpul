@@ -6,13 +6,17 @@ export interface Category {
   name: string
   slug: string
   description: string | null
+  show_in_menu: number
+  sort_order: number
   created_at: string
 }
 
 export interface CategoryPayload {
-  name: string
+  name?: string
   slug?: string
   description?: string
+  show_in_menu?: number
+  sort_order?: number
 }
 
 export const categoriesApi = {

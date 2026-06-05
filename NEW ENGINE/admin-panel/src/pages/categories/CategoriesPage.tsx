@@ -17,6 +17,7 @@ export function CategoriesPage() {
   const [newName, setNewName] = useState('')
   const [editTarget, setEditTarget] = useState<Category | null>(null)
   const [editName, setEditName] = useState('')
+  const [editOrder, setEditOrder] = useState(0)
   const [deleteTarget, setDeleteTarget] = useState<Category | null>(null)
   const [inlineError, setInlineError] = useState<string | null>(null)
 
@@ -43,12 +44,18 @@ export function CategoriesPage() {
   })
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, name }: { id: number; name: string }) =>
-      categoriesApi.update(id, { name, slug: slugify(name) }),
+    mutationFn: ({ id, name, sort_order }: { id: number; name: string; sort_order: number }) =>
+      categoriesApi.update(id, { name, slug: slugify(name), sort_order }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['categories'] })
       setEditTarget(null)
     },
+  })
+
+  const toggleMenuMutation = useMutation({
+    mutationFn: ({ id, val }: { id: number; val: number }) =>
+      categoriesApi.update(id, { show_in_menu: val }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['categories'] }),
   })
 
   const deleteMutation = useMutation({
@@ -72,6 +79,7 @@ export function CategoriesPage() {
   const openEdit = (cat: Category) => {
     setEditTarget(cat)
     setEditName(cat.name)
+    setEditOrder(cat.sort_order ?? 0)
   }
 
   return (
@@ -132,7 +140,7 @@ export function CategoriesPage() {
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
                 <tr style={{ background: 'var(--sidebar-label-bg)' }}>
-                  {['Nama', 'Slug', 'Aksi'].map((h) => (
+                  {['Urutan', 'Nama', 'Slug', 'Menu Utama', 'Aksi'].map((h) => (
                     <th
                       key={h}
                       style={{
@@ -151,30 +159,83 @@ export function CategoriesPage() {
                 </tr>
               </thead>
               <tbody>
-                {categories.map((cat) => (
-                  <tr key={cat.category_id} style={{ borderBottom: '1px solid var(--sidebar-border)' }}>
-                    <td style={{ padding: '10px 16px', color: 'var(--sidebar-text-active)', fontWeight: 500 }}>
-                      {cat.name}
-                    </td>
-                    <td style={{ padding: '10px 16px', color: 'var(--sidebar-text)', fontFamily: 'monospace', fontSize: 12 }}>
-                      {cat.slug}
-                    </td>
-                    <td style={{ padding: '10px 16px' }}>
-                      <div style={{ display: 'flex', gap: 8 }}>
-                        <Button variant="outline" size="sm" onClick={() => openEdit(cat)}>
-                          Edit
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => setDeleteTarget(cat)}
+                {categories.map((cat) => {
+                  const inMenu = Number(cat.show_in_menu) !== 0
+                  return (
+                    <tr key={cat.category_id} style={{ borderBottom: '1px solid var(--sidebar-border)' }}>
+                      <td style={{ padding: '10px 16px', width: 72 }}>
+                        <input
+                          type="number"
+                          defaultValue={cat.sort_order ?? 0}
+                          min={0}
+                          onBlur={(e) => {
+                            const val = parseInt(e.target.value) || 0
+                            if (val !== (cat.sort_order ?? 0))
+                              categoriesApi.update(cat.category_id, { sort_order: val })
+                                .then(() => qc.invalidateQueries({ queryKey: ['categories'] }))
+                          }}
+                          style={{
+                            width: 52, padding: '3px 6px', fontSize: 13, textAlign: 'center',
+                            border: '1px solid var(--sidebar-border)', borderRadius: 6,
+                            background: 'var(--topbar-bg)', color: 'var(--sidebar-text-active)',
+                          }}
+                        />
+                      </td>
+                      <td style={{ padding: '10px 16px', color: 'var(--sidebar-text-active)', fontWeight: 500 }}>
+                        {cat.name}
+                      </td>
+                      <td style={{ padding: '10px 16px', color: 'var(--sidebar-text)', fontFamily: 'monospace', fontSize: 12 }}>
+                        {cat.slug}
+                      </td>
+                      <td style={{ padding: '10px 16px' }}>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={inMenu}
+                          onClick={() => toggleMenuMutation.mutate({ id: cat.category_id, val: inMenu ? 0 : 1 })}
+                          style={{
+                            position: 'relative',
+                            display: 'inline-flex',
+                            width: 44,
+                            height: 24,
+                            borderRadius: 12,
+                            border: 'none',
+                            cursor: 'pointer',
+                            background: inMenu ? '#22c55e' : 'var(--sidebar-border)',
+                            transition: 'background 0.2s',
+                            flexShrink: 0,
+                          }}
                         >
-                          Hapus
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                          <span style={{
+                            position: 'absolute',
+                            top: 3,
+                            left: inMenu ? 23 : 3,
+                            width: 18,
+                            height: 18,
+                            borderRadius: '50%',
+                            background: '#fff',
+                            transition: 'left 0.2s',
+                            boxShadow: '0 1px 3px rgba(0,0,0,.2)',
+                          }} />
+                        </button>
+                      </td>
+                      <td style={{ padding: '10px 16px' }}>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <Button variant="outline" size="sm" onClick={() => openEdit(cat)}>
+                            Edit
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => setDeleteTarget(cat)}
+                          >
+                            Hapus
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           )}
@@ -187,19 +248,31 @@ export function CategoriesPage() {
           <DialogHeader>
             <DialogTitle>Edit Kategori</DialogTitle>
           </DialogHeader>
-          <div style={{ paddingTop: 8 }}>
-            <Label htmlFor="edit-name">Nama</Label>
-            <Input
-              id="edit-name"
-              value={editName}
-              onChange={(e) => setEditName(e.target.value)}
-              style={{ marginTop: 4 }}
-              onKeyDown={(e) =>
-                e.key === 'Enter' &&
-                editTarget &&
-                updateMutation.mutate({ id: editTarget.category_id, name: editName })
-              }
-            />
+          <div style={{ paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div>
+              <Label htmlFor="edit-name">Nama</Label>
+              <Input
+                id="edit-name"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                style={{ marginTop: 4 }}
+                onKeyDown={(e) =>
+                  e.key === 'Enter' && editTarget &&
+                  updateMutation.mutate({ id: editTarget.category_id, name: editName, sort_order: editOrder })
+                }
+              />
+            </div>
+            <div>
+              <Label htmlFor="edit-order">Urutan Menu</Label>
+              <Input
+                id="edit-order"
+                type="number"
+                min={0}
+                value={editOrder}
+                onChange={(e) => setEditOrder(parseInt(e.target.value) || 0)}
+                style={{ marginTop: 4, width: 100 }}
+              />
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditTarget(null)}>
@@ -208,7 +281,7 @@ export function CategoriesPage() {
             <Button
               onClick={() =>
                 editTarget &&
-                updateMutation.mutate({ id: editTarget.category_id, name: editName })
+                updateMutation.mutate({ id: editTarget.category_id, name: editName, sort_order: editOrder })
               }
               disabled={!editName.trim() || updateMutation.isPending}
               style={{ background: '#e63946', border: 'none' }}
