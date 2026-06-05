@@ -44,12 +44,9 @@ api.interceptors.response.use(
       return api(original)
     } catch (refreshError) {
       processQueue(refreshError)
-      // Import dynamically to avoid circular dependency
       const { useAuthStore } = await import('@/stores/authStore')
       useAuthStore.getState().clearUser()
-      if (!window.location.pathname.startsWith('/login')) {
-        window.location.replace('/login')
-      }
+      window.dispatchEvent(new CustomEvent('auth:expired'))
       return Promise.reject(refreshError)
     } finally {
       isRefreshing = false
