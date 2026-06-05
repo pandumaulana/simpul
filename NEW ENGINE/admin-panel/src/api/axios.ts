@@ -47,7 +47,9 @@ api.interceptors.response.use(
       // Import dynamically to avoid circular dependency
       const { useAuthStore } = await import('@/stores/authStore')
       useAuthStore.getState().clearUser()
-      window.location.replace('/login')
+      if (!window.location.pathname.startsWith('/login')) {
+        window.location.replace('/login')
+      }
       return Promise.reject(refreshError)
     } finally {
       isRefreshing = false
