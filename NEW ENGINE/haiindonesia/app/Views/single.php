@@ -35,6 +35,13 @@ $catSlug   = url_title($post['category_name'] ?? 'berita', '-', true);
                 <span class="dot" aria-hidden="true">·</span>
                 <span>Editor: <?= esc($post['editor_name']) ?></span>
                 <?php endif ?>
+                <?php if (!empty($site['trakteer_url'])): ?>
+                <span class="dot" aria-hidden="true">·</span>
+                <a href="<?= esc($site['trakteer_url']) ?>"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="article-byline-trakteer">Dukung Kami</a>
+                <?php endif ?>
             </div>
         </div>
 
