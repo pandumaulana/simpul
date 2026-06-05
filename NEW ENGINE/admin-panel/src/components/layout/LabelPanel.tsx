@@ -1,4 +1,4 @@
-import { Link, useRouterState } from '@tanstack/react-router'
+import { Link, useRouterState, useRouter } from '@tanstack/react-router'
 import { useAuthStore } from '@/stores'
 import { authApi } from '@/api'
 import { usePendingCount } from '@/hooks/usePendingCount'
@@ -47,14 +47,15 @@ const navGroups: NavGroup[] = [
 
 export function LabelPanel() {
   const { clearUser } = useAuthStore()
-  const router = useRouterState()
-  const currentPath = router.location.pathname
+  const routerState = useRouterState()
+  const router = useRouter()
+  const currentPath = routerState.location.pathname
   const pendingCount = usePendingCount()
 
-  const handleLogout = async () => {
-    await authApi.logout().catch(() => {})
+  const handleLogout = () => {
     clearUser()
-    window.location.href = '/login'
+    authApi.logout().catch(() => {})
+    router.navigate({ to: '/login' })
   }
 
   return (
