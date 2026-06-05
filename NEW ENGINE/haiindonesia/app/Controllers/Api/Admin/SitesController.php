@@ -95,7 +95,7 @@ class SitesController extends ResourceController
             'site_adsense_id'  => $body['site_adsense_id'] ?? null,
             'site_status'      => in_array($body['site_status'] ?? '', ['active', 'maintenance', 'inactive'], true)
                                     ? $body['site_status'] : 'active',
-            'donation_enabled' => isset($body['donation_enabled']) ? (int) (bool) $body['donation_enabled'] : 0,
+            'trakteer_url'     => !empty($body['trakteer_url']) ? trim((string) $body['trakteer_url']) : null,
         ];
 
         $siteId = $model->insert($data);
@@ -133,8 +133,8 @@ class SitesController extends ResourceController
             'site_ga_id', 'site_adsense_id',
         ];
 
-        if (array_key_exists('donation_enabled', $body)) {
-            $data['donation_enabled'] = (int) (bool) $body['donation_enabled'];
+        if (array_key_exists('trakteer_url', $body)) {
+            $data['trakteer_url'] = !empty($body['trakteer_url']) ? trim((string) $body['trakteer_url']) : null;
         }
 
         foreach ($fields as $f) {
