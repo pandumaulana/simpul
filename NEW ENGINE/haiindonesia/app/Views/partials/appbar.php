@@ -13,7 +13,11 @@ $socialLinks   = $site['social_links'] ?? [];
         </button>
 
         <a class="brand" href="/" aria-label="<?= esc($site['site_name']) ?> — beranda">
-            <span style="font-size:20px;font-weight:800;color:var(--bs-primary);line-height:1;"><?= esc($site['site_name']) ?></span>
+            <?php if (!empty($site['site_logo'])): ?>
+                <img src="<?= esc(base_url('storage/' . $site['site_logo'])) ?>" alt="<?= esc($site['site_name']) ?>" style="max-height:40px;width:auto;display:block;">
+            <?php else: ?>
+                <span style="font-size:20px;font-weight:800;color:var(--bs-primary);line-height:1;"><?= esc($site['site_name']) ?></span>
+            <?php endif ?>
         </a>
 
         <form class="search-inline d-none d-md-block" action="/search" method="get" role="search" style="width:240px;flex-shrink:0;">
