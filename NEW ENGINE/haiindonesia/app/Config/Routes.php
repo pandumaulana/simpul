@@ -101,9 +101,6 @@ $routes->group('admin', ['filter' => 'jwt'], static function ($routes) {
     $routes->post('me/change-password', 'Api\Admin\MeController::changePassword');
     $routes->post('me/upload-photo',    'Api\Admin\MeController::uploadPhoto');
     $routes->get('dashboard', 'Api\Admin\DashboardController::index');
-
-    // Donations
-    $routes->get('donations', 'Api\DonationController::index');
 });
 
 }); // end api group
@@ -123,8 +120,6 @@ $routes->group('api/v1', ['filter' => \App\Filters\PublicApiRateLimit::class], s
     $routes->get('search',           'Api\Public\TaxonomyController::search');
     $routes->get('comments',         'Api\Public\CommentsController::index');
     $routes->post('comments',        'Api\Public\CommentsController::create');
-    $routes->post('donations/create', 'Api\DonationController::create');
-    $routes->post('donations/notify', 'Api\DonationController::notify');
 });
 
 // ── Site Frontend ─────────────────────────────────────────────
