@@ -25,7 +25,7 @@ export interface Site {
   } | null
   site_ga_id: string | null
   site_adsense_id: string | null
-  donation_enabled: boolean
+  trakteer_url: string | null
   site_status: 'active' | 'maintenance' | 'inactive'
   created_at: string
   updated_at: string

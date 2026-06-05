@@ -74,7 +74,7 @@ export function SiteFormPage({ siteId }: Props) {
     site_social: { twitter: '', instagram: '', facebook: '', youtube: '', tiktok: '' },
     site_ga_id: '',
     site_adsense_id: '',
-    donation_enabled: false,
+    trakteer_url: '',
     site_status: 'active',
   })
   const [logoUploading, setLogoUploading] = useState(false)
@@ -107,7 +107,7 @@ export function SiteFormPage({ siteId }: Props) {
         site_social:   siteData.site_social ?? { twitter: '', instagram: '', facebook: '', youtube: '', tiktok: '' },
         site_ga_id:       siteData.site_ga_id ?? '',
         site_adsense_id:  siteData.site_adsense_id ?? '',
-        donation_enabled: !!siteData.donation_enabled,
+        trakteer_url: siteData.trakteer_url ?? '',
         site_status:      siteData.site_status,
       })
     }
@@ -396,46 +396,17 @@ export function SiteFormPage({ siteId }: Props) {
           </Field>
         </Section>
 
-        <Section title="Fitur">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0' }}>
-            <div>
-              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--sidebar-text-active)' }}>Fitur Donasi "Dukung Kami"</div>
-              <div style={{ fontSize: 12, color: 'var(--sidebar-text)', marginTop: 2 }}>
-                Tampilkan tombol donasi di halaman artikel website ini
-              </div>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={!!form.donation_enabled}
-              onClick={() => set('donation_enabled', !form.donation_enabled)}
-              style={{
-                position: 'relative',
-                width: 44,
-                height: 24,
-                borderRadius: 12,
-                border: 'none',
-                cursor: 'pointer',
-                background: form.donation_enabled ? '#22c55e' : 'var(--sidebar-border)',
-                transition: 'background 0.2s',
-                flexShrink: 0,
-              }}
-            >
-              <span
-                style={{
-                  position: 'absolute',
-                  top: 3,
-                  left: form.donation_enabled ? 23 : 3,
-                  width: 18,
-                  height: 18,
-                  borderRadius: '50%',
-                  background: '#fff',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.25)',
-                  transition: 'left 0.2s',
-                  display: 'block',
-                }}
-              />
-            </button>
+        <Section title="Fitur Donasi">
+          <Field label="URL Trakteer" id="trakteer_url">
+            <Input
+              id="trakteer_url"
+              value={form.trakteer_url ?? ''}
+              onChange={(e) => set('trakteer_url', e.target.value)}
+              placeholder="https://trakteer.id/username"
+            />
+          </Field>
+          <div style={{ fontSize: 12, color: 'var(--sidebar-text)', marginTop: -4 }}>
+            Kosongkan untuk menonaktifkan tombol "Dukung Kami" di artikel
           </div>
         </Section>
 
