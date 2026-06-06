@@ -497,7 +497,9 @@ export function ArticleEditorPage({ articleId }: Props) {
                 onValueChange={(v) => setState((s) => ({ ...s, siteId: v ? Number(v) : null }))}
               >
                 <SelectTrigger style={{ marginTop: 4, height: 32, fontSize: 12 }}>
-                  <SelectValue placeholder="Pilih website..." />
+                  <SelectValue placeholder="Pilih website...">
+                    {sites.find(s => s.site_id === state.siteId)?.site_name || undefined}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {sites.map((s) => (
@@ -518,7 +520,9 @@ export function ArticleEditorPage({ articleId }: Props) {
               onValueChange={(v) => setState((s) => ({ ...s, categoryId: v ? Number(v) : null }))}
             >
               <SelectTrigger style={{ marginTop: 4, height: 32, fontSize: 12 }}>
-                <SelectValue placeholder="Pilih kategori..." />
+                <SelectValue placeholder="Pilih kategori...">
+                  {categories.find(c => c.category_id === state.categoryId)?.name || undefined}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {categories.map((cat) => (
