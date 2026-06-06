@@ -75,15 +75,19 @@ class CategoryController extends ResourceController
             return $this->respond(['error' => 'slug_exists'], 409);
         }
 
-        $model->update($id, [
-            'name'        => $name,
-            'slug'        => $slug,
-            'type'        => $body['type'] ?? $cat['type'],
-            'parent_id'   => $body['parent_id'] ?? $cat['parent_id'],
-            'description' => $body['description'] ?? $cat['description'],
-            'sort_order'  => (int) ($body['sort_order'] ?? $cat['sort_order']),
-            'status'      => $body['status'] ?? $cat['status'],
-        ]);
+        $data = [
+            'name'         => $name,
+            'slug'         => $slug,
+            'type'         => $body['type'] ?? $cat['type'],
+            'parent_id'    => $body['parent_id'] ?? $cat['parent_id'],
+            'description'  => $body['description'] ?? $cat['description'],
+            'sort_order'   => (int) ($body['sort_order'] ?? $cat['sort_order']),
+            'status'       => $body['status'] ?? $cat['status'],
+        ];
+        if (array_key_exists('show_in_menu', $body)) {
+            $data['show_in_menu'] = (int) (bool) $body['show_in_menu'];
+        }
+        $model->update($id, $data);
 
         return $this->respond($model->find($id));
     }

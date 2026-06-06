@@ -14,7 +14,7 @@ class CategoryModel extends Model
 
     protected $allowedFields = [
         'site_id', 'parent_id', 'name', 'slug', 'title',
-        'description', 'keyword', 'type', 'sort_order', 'status',
+        'description', 'keyword', 'type', 'sort_order', 'status', 'show_in_menu',
     ];
 
     public function listBySite(int $siteId): array
