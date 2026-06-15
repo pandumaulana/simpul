@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\GuestController;
 use App\Http\Controllers\InvitationController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,7 +18,11 @@ Route::prefix('auth')->group(function () {
 // Public invitation view (no auth required)
 Route::get('/i/{slug}', [InvitationController::class, 'showPublic']);
 
+// Public RSVP submit (no auth required)
+Route::post('/i/{slug}/rsvp', [GuestController::class, 'rsvp']);
+
 // Protected routes
 Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('invitations', InvitationController::class);
+    Route::get('/invitations/{invitation}/guests', [GuestController::class, 'index']);
 });
