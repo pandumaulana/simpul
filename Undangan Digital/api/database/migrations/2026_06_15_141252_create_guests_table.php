@@ -21,6 +21,7 @@ return new class extends Migration
             $table->unsignedInteger('pax')->default(1);
             $table->text('message')->nullable();
             $table->timestamp('opened_at')->nullable();
+            $table->index(['invitation_id', 'rsvp_status']);
             $table->timestamps();
         });
     }

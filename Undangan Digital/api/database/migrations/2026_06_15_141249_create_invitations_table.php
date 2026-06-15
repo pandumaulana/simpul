@@ -21,8 +21,9 @@ return new class extends Migration
             $table->json('theme')->nullable();   // palette, font, radius, density
             $table->json('blocks')->nullable();  // urutan & visibilitas section
             $table->string('status')->default('draft'); // draft|active|archived
-            $table->string('music_url')->nullable();
-            $table->string('cover_text')->nullable();
+            $table->string('music_url', 500)->nullable();
+            $table->text('cover_text')->nullable();
+            $table->index(['user_id', 'status']);
             $table->timestamps();
         });
     }
