@@ -85,6 +85,7 @@ class InvitationController extends Controller
     {
         $invitation = Invitation::where('slug', $slug)
             ->where('status', 'active')
+            ->with('digitalEnvelopes')
             ->firstOrFail();
 
         return response()->json($invitation);

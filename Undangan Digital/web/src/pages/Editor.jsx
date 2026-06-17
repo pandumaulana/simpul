@@ -5,6 +5,7 @@ import PhoneFrame from '../components/PhoneFrame'
 import Toast from '../components/Toast'
 import { useInviteStore } from '../store/inviteStore'
 import { getInvitation, updateInvitation, uploadMedia } from '../api/invitations'
+import { listEnvelopes, createEnvelope, deleteEnvelope, uploadQris } from '../api/envelopes'
 
 // ── Theme presets ─────────────────────────────────────────────────────────────
 const PALETTES = [
@@ -36,6 +37,7 @@ const TABS = [
   { id: 'desain',  label: 'Desain',  icon: 'palette' },
   { id: 'blok',    label: 'Blok',    icon: 'layers' },
   { id: 'galeri',  label: 'Galeri',  icon: 'image' },
+  { id: 'amplop',  label: 'Amplop',  icon: 'gift' },
   { id: 'pengaturan', label: 'Pengaturan', icon: 'settings' },
 ]
 
@@ -111,6 +113,9 @@ export default function Editor() {
   const [saving, setSaving]       = useState(false)
   const [toasts, setToasts]       = useState([])
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [envelopes, setEnvelopes]   = useState([])
+  const [envForm, setEnvForm]       = useState({ bank_name: '', account_name: '', account_number: '' })
+  const [envLoading, setEnvLoading] = useState(false)
 
   const { invitation, patchInvitation, setInvitation, isDirty, markSaved } = useInviteStore()
 
@@ -128,6 +133,11 @@ export default function Editor() {
       .then((res) => setInvitation(res.data))
       .catch(() => { toast('Gagal memuat undangan.'); navigate('/dashboard') })
   }, [id, toast, navigate, setInvitation])
+
+  useEffect(() => {
+    if (!invitation?.id) return
+    listEnvelopes(invitation.id).then((res) => setEnvelopes(res.data))
+  }, [invitation?.id])
 
   // ── Apply theme CSS vars ────────────────────────────────────────────────────
   useEffect(() => {
@@ -194,6 +204,35 @@ export default function Editor() {
     } catch (err) {
       toast(err?.response?.data?.message || 'Gagal mengubah status.')
     }
+  }
+
+  // ── Envelope handlers ──────────────────────────────────────────────────────
+  const addEnvelope = async () => {
+    if (!envForm.bank_name || !envForm.account_name) return
+    setEnvLoading(true)
+    try {
+      const res = await createEnvelope(invitation.id, envForm)
+      setEnvelopes((prev) => [...prev, res.data])
+      setEnvForm({ bank_name: '', account_name: '', account_number: '' })
+    } catch { toast('Gagal menyimpan rekening.') }
+    finally { setEnvLoading(false) }
+  }
+
+  const removeEnvelope = async (id) => {
+    await deleteEnvelope(id)
+    setEnvelopes((prev) => prev.filter((e) => e.id !== id))
+  }
+
+  const addQris = async (file) => {
+    try {
+      const res = await uploadQris(file)
+      await createEnvelope(invitation.id, {
+        bank_name: 'QRIS', account_name: invitation.title || 'QRIS', qris_image_url: res.data.url,
+      })
+      const updated = await listEnvelopes(invitation.id)
+      setEnvelopes(updated.data)
+      toast('QRIS disimpan ✓')
+    } catch { toast('Gagal upload QRIS.') }
   }
 
   // ── Photo upload ───────────────────────────────────────────────────────────
@@ -366,6 +405,65 @@ export default function Editor() {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* ── Amplop tab ──────────────────────────────────────────────────── */}
+      {tab === 'amplop' && (
+        <div>
+          <p style={{ fontSize: 12.5, color: 'var(--c-muted)', marginBottom: 16, lineHeight: 1.5 }}>
+            Tambahkan rekening bank atau QRIS yang akan ditampilkan di undangan untuk tamu.
+          </p>
+
+          {envelopes.map((env) => (
+            <div key={env.id} className="ed-block" style={{ cursor: 'default', marginBottom: 8 }}>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 600, fontSize: 13.5 }}>{env.bank_name}</div>
+                <div style={{ fontSize: 12, color: 'var(--c-muted)' }}>
+                  {env.qris_image_url ? 'QRIS' : `${env.account_name} · ${env.account_number}`}
+                </div>
+              </div>
+              <button
+                onClick={() => removeEnvelope(env.id)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--c-muted)', padding: 4 }}
+              >
+                <Icon name="trash" size={15} />
+              </button>
+            </div>
+          ))}
+
+          <div className="ed-fld" style={{ marginTop: 16 }}>
+            <label>Nama Bank / E-Wallet</label>
+            <input className="ed-inp" placeholder="BCA, Mandiri, OVO, GoPay…"
+              value={envForm.bank_name}
+              onChange={(e) => setEnvForm((f) => ({ ...f, bank_name: e.target.value }))} />
+          </div>
+          <div className="ed-fld">
+            <label>Nama Pemilik Rekening</label>
+            <input className="ed-inp" placeholder="Nama lengkap"
+              value={envForm.account_name}
+              onChange={(e) => setEnvForm((f) => ({ ...f, account_name: e.target.value }))} />
+          </div>
+          <div className="ed-fld">
+            <label>Nomor Rekening</label>
+            <input className="ed-inp" placeholder="1234567890"
+              value={envForm.account_number}
+              onChange={(e) => setEnvForm((f) => ({ ...f, account_number: e.target.value }))} />
+          </div>
+          <button className="btn btn-primary" style={{ width: '100%', marginTop: 8 }}
+            onClick={addEnvelope} disabled={envLoading}>
+            + Tambah Rekening
+          </button>
+
+          <div style={{ borderTop: '1px solid var(--c-border)', margin: '20px 0' }} />
+          <label style={{ fontSize: 12.5, fontWeight: 600, display: 'block', marginBottom: 8 }}>
+            Upload QRIS (opsional)
+          </label>
+          <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer', display: 'inline-flex', gap: 8 }}>
+            <Icon name="image" size={15} /> Pilih Gambar QRIS
+            <input type="file" accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }}
+              onChange={(e) => e.target.files[0] && addQris(e.target.files[0])} />
+          </label>
         </div>
       )}
 

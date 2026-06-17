@@ -5,6 +5,7 @@ import Toast from '../components/Toast'
 import { useAuthStore } from '../store/authStore'
 import { listInvitations, createInvitation, deleteInvitation, listGuests } from '../api/invitations'
 import { logout } from '../api/auth'
+import { listPayments, submitPayment } from '../api/payments'
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -637,10 +638,11 @@ function Pengaturan({ toast, user }) {
 // ─── Main Dashboard ───────────────────────────────────────────────────────────
 
 const NAV = [
-  { id: 'Beranda',       label: 'Beranda',           icon: 'grid'     },
-  { id: 'Undangan',     label: 'Undangan Saya',     icon: 'heart'    },
-  { id: 'Buku Tamu',   label: 'Buku Tamu & RSVP',  icon: 'rsvp'     },
-  { id: 'Pengaturan',  label: 'Pengaturan Lanjutan', icon: 'settings' },
+  { id: 'Beranda',      label: 'Beranda',            icon: 'grid'      },
+  { id: 'Undangan',    label: 'Undangan Saya',      icon: 'heart'     },
+  { id: 'Buku Tamu',  label: 'Buku Tamu & RSVP',   icon: 'rsvp'      },
+  { id: 'Upgrade',    label: 'Upgrade Paket',       icon: 'sparkles'  },
+  { id: 'Pengaturan', label: 'Pengaturan Lanjutan', icon: 'settings'  },
 ]
 
 export default function Dashboard() {
@@ -649,6 +651,11 @@ export default function Dashboard() {
   const [guests, setGuests]           = useState([])
   const [loading, setLoading]         = useState(true)
   const [toasts, setToasts]           = useState([])
+  const [payments, setPayments]           = useState([])
+  const [selectedPlan, setSelectedPlan]   = useState(null)
+  const [payForm, setPayForm]             = useState({ bank_from: '', transfer_proof: null })
+  const [paySubmitting, setPaySubmitting] = useState(false)
+  const [paySuccess, setPaySuccess]       = useState(false)
 
   const user      = useAuthStore((s) => s.user)
   const clearAuth = useAuthStore((s) => s.clearAuth)
@@ -660,12 +667,13 @@ export default function Dashboard() {
     setTimeout(() => setToasts((x) => x.filter((y) => y.id !== id)), 2600)
   }, [])
 
-  // load invitations on mount
+  // load invitations and payments on mount
   useEffect(() => {
     listInvitations()
       .then((res) => setInvitations(res.data.data ?? res.data))
       .catch(() => toast('Gagal memuat undangan.'))
       .finally(() => setLoading(false))
+    listPayments().then((res) => setPayments(res.data)).catch(() => {})
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // load guests when Buku Tamu tab opens
@@ -697,6 +705,24 @@ export default function Dashboard() {
     }
   }
 
+  const handlePaySubmit = async () => {
+    if (!payForm.bank_from || !payForm.transfer_proof || !selectedPlan) return
+    setPaySubmitting(true)
+    try {
+      const res = await submitPayment({
+        plan:           selectedPlan,
+        bank_from:      payForm.bank_from,
+        transfer_proof: payForm.transfer_proof,
+      })
+      setPayments((prev) => [res.data, ...prev])
+      setPaySuccess(true)
+      setSelectedPlan(null)
+      setPayForm({ bank_from: '', transfer_proof: null })
+    } catch {
+      toast('Gagal mengirim pembayaran. Coba lagi.')
+    } finally { setPaySubmitting(false) }
+  }
+
   const handleLogout = async () => {
     try { await logout() } catch {}
     clearAuth()
@@ -709,6 +735,7 @@ export default function Dashboard() {
     Beranda:      'Beranda',
     Undangan:     'Undangan Saya',
     'Buku Tamu':  'Buku Tamu & RSVP',
+    Upgrade:      'Upgrade Paket',
     Pengaturan:   'Pengaturan',
   }
 
@@ -835,6 +862,156 @@ export default function Dashboard() {
             )}
             {tab === 'Buku Tamu' && (
               <BukuTamu guests={guests} toast={toast} />
+            )}
+            {tab === 'Upgrade' && (
+              <div style={{ maxWidth: 480, margin: '0 auto', padding: '24px 0' }}>
+                {/* Current plan */}
+                <div className="card" style={{ marginBottom: 24, textAlign: 'center', padding: 24 }}>
+                  <div style={{ fontSize: 12, color: 'var(--c-muted)', marginBottom: 6 }}>Paket Aktif</div>
+                  <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--c-primary)', textTransform: 'capitalize' }}>
+                    {user?.plan || 'free'}
+                  </div>
+                  {user?.plan_expires_at && (
+                    <div style={{ fontSize: 12, color: 'var(--c-muted)', marginTop: 4 }}>
+                      Berakhir: {new Date(user.plan_expires_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
+                    </div>
+                  )}
+                </div>
+
+                {payments.some((p) => p.status === 'pending') && (
+                  <div className="card" style={{ marginBottom: 20, background: 'color-mix(in oklab, var(--c-gold) 10%, #fff)', borderColor: 'var(--c-gold)', padding: 18 }}>
+                    <div style={{ fontWeight: 600, marginBottom: 4 }}>⏳ Pembayaran sedang diverifikasi</div>
+                    <div style={{ fontSize: 13, color: 'var(--c-muted)' }}>
+                      Admin akan mengkonfirmasi dalam 1×24 jam. Paket akan aktif otomatis setelah dikonfirmasi.
+                    </div>
+                  </div>
+                )}
+
+                {paySuccess && (
+                  <div className="card" style={{ marginBottom: 20, background: 'color-mix(in oklab, var(--c-ok) 8%, #fff)', padding: 18 }}>
+                    <div style={{ fontWeight: 600, color: 'var(--c-ok)' }}>✓ Pembayaran terkirim!</div>
+                    <div style={{ fontSize: 13, color: 'var(--c-muted)', marginTop: 4 }}>
+                      Terima kasih. Admin akan memverifikasi dalam 1×24 jam.
+                    </div>
+                  </div>
+                )}
+
+                {!selectedPlan && !paySuccess && (
+                  <>
+                    <div style={{ fontWeight: 600, marginBottom: 12 }}>Pilih Paket Upgrade:</div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 24 }}>
+                      {[
+                        { plan: 'pro', label: 'Pro', price: 'Rp 99.000', desc: 'Per acara · Unlimited tamu & template' },
+                        { plan: 'organizer', label: 'Organizer', price: 'Rp 299.000', desc: 'Per bulan · Multi-klien + white-label' },
+                      ].map(({ plan, label, price, desc }) => (
+                        <button key={plan} className="card"
+                          onClick={() => { setSelectedPlan(plan); setPaySuccess(false) }}
+                          style={{ textAlign: 'left', cursor: 'pointer', border: '2px solid var(--c-accent)', background: 'none', padding: 18 }}>
+                          <div style={{ fontWeight: 700, fontSize: 16, color: 'var(--c-primary)' }}>{label}</div>
+                          <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--c-accent)', margin: '6px 0' }}>{price}</div>
+                          <div style={{ fontSize: 12, color: 'var(--c-muted)', lineHeight: 1.4 }}>{desc}</div>
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {selectedPlan && !paySuccess && (
+                  <div className="card" style={{ padding: 24 }}>
+                    <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 4 }}>
+                      Upgrade ke {selectedPlan === 'pro' ? 'Pro' : 'Organizer'}
+                    </div>
+                    <div style={{ fontSize: 13, color: 'var(--c-muted)', marginBottom: 20 }}>
+                      {selectedPlan === 'pro' ? 'Rp 99.000 per acara' : 'Rp 299.000 per bulan'}
+                    </div>
+
+                    <div style={{ background: 'color-mix(in oklab, var(--c-primary) 5%, #fff)', borderRadius: 12, padding: '14px 16px', marginBottom: 20 }}>
+                      <div style={{ fontSize: 12, color: 'var(--c-muted)', marginBottom: 4 }}>Transfer ke:</div>
+                      <div style={{ fontWeight: 700, fontSize: 15 }}>Bank Mandiri</div>
+                      <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--c-primary)', letterSpacing: '.06em', margin: '4px 0' }}>
+                        9000034978875
+                      </div>
+                      <div style={{ fontSize: 13, color: 'var(--c-muted)' }}>a.n. Pandu Maulana</div>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--c-accent)', marginTop: 8 }}>
+                        Nominal: {selectedPlan === 'pro' ? 'Rp 99.000' : 'Rp 299.000'}
+                      </div>
+                    </div>
+
+                    <div style={{ marginBottom: 12 }}>
+                      <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
+                        Bank &amp; Nama Rekening Pengirim
+                      </label>
+                      <input
+                        className="ds-inp"
+                        placeholder="Contoh: BCA a.n. Budi Santoso - 1234567890"
+                        value={payForm.bank_from}
+                        onChange={(e) => setPayForm((f) => ({ ...f, bank_from: e.target.value }))}
+                      />
+                    </div>
+
+                    <div style={{ marginBottom: 20 }}>
+                      <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
+                        Upload Bukti Transfer
+                      </label>
+                      {payForm.transfer_proof ? (
+                        <div style={{ fontSize: 13, color: 'var(--c-ok)' }}>
+                          ✓ {payForm.transfer_proof.name}
+                          <button onClick={() => setPayForm((f) => ({ ...f, transfer_proof: null }))}
+                            style={{ marginLeft: 8, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--c-muted)' }}>
+                            ×
+                          </button>
+                        </div>
+                      ) : (
+                        <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer', display: 'inline-flex', gap: 8 }}>
+                          <Icon name="image" size={15} /> Pilih File
+                          <input type="file" accept="image/jpeg,image/png" style={{ display: 'none' }}
+                            onChange={(e) => setPayForm((f) => ({ ...f, transfer_proof: e.target.files[0] || null }))} />
+                        </label>
+                      )}
+                    </div>
+
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <button className="btn btn-outline btn-sm" onClick={() => setSelectedPlan(null)} style={{ flex: 1 }}>
+                        Batal
+                      </button>
+                      <button
+                        className="btn btn-primary"
+                        onClick={handlePaySubmit}
+                        disabled={paySubmitting || !payForm.bank_from || !payForm.transfer_proof}
+                        style={{ flex: 2 }}
+                      >
+                        {paySubmitting ? 'Mengirim…' : 'Kirim Bukti Transfer'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {payments.length > 0 && (
+                  <div style={{ marginTop: 24 }}>
+                    <div style={{ fontWeight: 600, marginBottom: 12 }}>Riwayat Pembayaran</div>
+                    {payments.map((p) => (
+                      <div key={p.id} className="card" style={{ marginBottom: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px' }}>
+                        <div>
+                          <div style={{ fontWeight: 600, textTransform: 'capitalize' }}>{p.plan}</div>
+                          <div style={{ fontSize: 12, color: 'var(--c-muted)' }}>
+                            Rp {Number(p.amount).toLocaleString('id-ID')} · {new Date(p.created_at).toLocaleDateString('id-ID')}
+                          </div>
+                        </div>
+                        <span style={{
+                          fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 99,
+                          background: p.status === 'confirmed' ? 'color-mix(in oklab, var(--c-ok) 15%, #fff)' :
+                                      p.status === 'rejected'  ? 'color-mix(in oklab, #e74c3c 15%, #fff)' :
+                                      'color-mix(in oklab, var(--c-gold) 20%, #fff)',
+                          color: p.status === 'confirmed' ? 'var(--c-ok)' :
+                                 p.status === 'rejected'  ? '#e74c3c' : 'var(--c-muted)',
+                        }}>
+                          {p.status === 'confirmed' ? 'Dikonfirmasi' : p.status === 'rejected' ? 'Ditolak' : 'Pending'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             )}
             {tab === 'Pengaturan' && (
               <Pengaturan toast={toast} user={user} />
