@@ -5,6 +5,7 @@ use App\Http\Controllers\DigitalEnvelopeController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
@@ -32,4 +33,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/invitations/{invitation}/envelopes',  [DigitalEnvelopeController::class, 'index']);
     Route::post('/invitations/{invitation}/envelopes', [DigitalEnvelopeController::class, 'store']);
     Route::delete('/envelopes/{envelope}',             [DigitalEnvelopeController::class, 'destroy']);
+
+    Route::get('/payments',  [PaymentController::class, 'index']);
+    Route::post('/payments', [PaymentController::class, 'store']);
 });
