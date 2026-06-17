@@ -350,6 +350,7 @@ a { color: inherit; text-decoration: none; }
 .ed-block:hover { border-color: var(--c-border-d); box-shadow: var(--sh-sm); }
 .ed-block.dragging { opacity:.4; }
 .ed-block.over { border-color: var(--c-accent); border-style:dashed; }
+.ed-block.on { border-color: var(--c-accent); background: color-mix(in oklab, var(--c-accent) 6%, #fff); }
 .ed-block-ic { width:34px;height:34px;border-radius:9px;background:var(--c-tint);color:var(--c-accent);display:grid;place-items:center;flex-shrink:0; }
 .ed-grip { color: var(--c-muted); cursor:grab; }
 /* theme swatches */

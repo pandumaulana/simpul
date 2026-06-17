@@ -31,6 +31,14 @@ const DEFAULT_BLOCKS = [
   { id: 'gift',     label: 'Hadiah',     icon: 'gift' },
 ]
 
+const TABS = [
+  { id: 'konten',  label: 'Konten',  icon: 'type' },
+  { id: 'desain',  label: 'Desain',  icon: 'palette' },
+  { id: 'blok',    label: 'Blok',    icon: 'layers' },
+  { id: 'galeri',  label: 'Galeri',  icon: 'image' },
+  { id: 'pengaturan', label: 'Pengaturan', icon: 'settings' },
+]
+
 // ── Field helper ──────────────────────────────────────────────────────────────
 function Field({ label, value, onChange, type = 'text', area }) {
   return (
@@ -119,7 +127,7 @@ export default function Editor() {
     getInvitation(id)
       .then((res) => setInvitation(res.data))
       .catch(() => { toast('Gagal memuat undangan.'); navigate('/dashboard') })
-  }, [id])
+  }, [id, toast, navigate, setInvitation])
 
   // ── Apply theme CSS vars ────────────────────────────────────────────────────
   useEffect(() => {
@@ -136,6 +144,13 @@ export default function Editor() {
       const fontObj = FONTS.find((f) => f.value === invitation.theme.headingFont) || FONTS[0]
       r.setProperty('--font-display', fontObj.family)
     }
+    return () => {
+      r.removeProperty('--c-primary')
+      r.removeProperty('--c-accent')
+      r.removeProperty('--c-gold')
+      r.removeProperty('--c-tint')
+      r.removeProperty('--font-display')
+    }
   }, [invitation?.theme])
 
   // ── Auto-save every 30s when dirty ────────────────────────────────────────
@@ -143,10 +158,10 @@ export default function Editor() {
     if (!isDirty || !invitation?.id) return
     const timer = setTimeout(() => save(), 30_000)
     return () => clearTimeout(timer)
-  }, [isDirty, invitation])
+  }, [isDirty, invitation, save])
 
   // ── Save ───────────────────────────────────────────────────────────────────
-  const save = async () => {
+  const save = useCallback(async () => {
     if (!invitation?.id) return
     setSaving(true)
     try {
@@ -163,7 +178,7 @@ export default function Editor() {
     } finally {
       setSaving(false)
     }
-  }
+  }, [invitation, markSaved, toast])
 
   // ── Publish toggle ─────────────────────────────────────────────────────────
   const publish = async () => {
@@ -208,15 +223,6 @@ export default function Editor() {
   const theme = invitation.theme || {}
 
   const isPublished = invitation.status === 'active'
-
-  // ── Tabs config ────────────────────────────────────────────────────────────
-  const TABS = [
-    { id: 'konten',  label: 'Konten',  icon: 'type' },
-    { id: 'desain',  label: 'Desain',  icon: 'palette' },
-    { id: 'blok',    label: 'Blok',    icon: 'layers' },
-    { id: 'galeri',  label: 'Galeri',  icon: 'image' },
-    { id: 'pengaturan', label: 'Pengaturan', icon: 'settings' },
-  ]
 
   // ── Panel body ─────────────────────────────────────────────────────────────
   const panelBody = (
@@ -293,7 +299,7 @@ export default function Editor() {
             return (
               <div
                 key={f.value}
-                className={'ed-block' + (isActive ? ' over' : '')}
+                className={'ed-block' + (isActive ? ' on' : '')}
                 onClick={() => { setTheme('headingFont', f.value); toast('Font diterapkan') }}
                 style={{ cursor: 'pointer' }}
               >
@@ -307,18 +313,6 @@ export default function Editor() {
             )
           })}
 
-          <div className="ed-grp">Musik Latar</div>
-          <div className="ed-block" style={{ cursor: 'default' }}>
-            <div className="ed-block-ic"><Icon name="music" size={17} /></div>
-            <span style={{ fontWeight: 600, fontSize: 13.5, flex: 1 }}>Akad Cinta — Instrumental</span>
-            <button
-              className="chip"
-              onClick={() => setData('music', !data.music)}
-              style={data.music ? { background: 'var(--c-accent)', color: '#fff', borderColor: 'var(--c-accent)' } : {}}
-            >
-              {data.music ? 'Aktif' : 'Mati'}
-            </button>
-          </div>
         </div>
       )}
 
@@ -352,7 +346,7 @@ export default function Editor() {
                   type="file"
                   id={`gallery-upload-${i}`}
                   hidden
-                  accept="image/jpg,image/jpeg,image/png,image/webp"
+                  accept="image/jpeg,image/png,image/webp"
                   onChange={async (e) => {
                     const file = e.target.files?.[0]
                     if (!file) return
@@ -572,8 +566,8 @@ export default function Editor() {
                   display: 'grid', gridTemplateColumns: '1fr 1fr 1fr',
                   gap: 6, marginTop: 20,
                 }}>
-                  {data.gallery.filter(Boolean).slice(0, 6).map((url, i) => (
-                    <div key={i} style={{
+                  {data.gallery.filter(Boolean).slice(0, 6).map((url) => (
+                    <div key={url} style={{
                       aspectRatio: '1', borderRadius: 8, overflow: 'hidden',
                     }}>
                       <img src={url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
