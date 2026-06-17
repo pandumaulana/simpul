@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
 import Login    from './pages/Login'
 import Register from './pages/Register'
@@ -17,6 +17,13 @@ const Fallback = () => (
 )
 
 export default function App() {
+  const navigate = useNavigate()
+  useEffect(() => {
+    const handler = () => navigate('/login')
+    window.addEventListener('simpul:session-expired', handler)
+    return () => window.removeEventListener('simpul:session-expired', handler)
+  }, [navigate])
+
   return (
     <Suspense fallback={<Fallback />}>
       <Routes>

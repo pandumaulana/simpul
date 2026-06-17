@@ -15,9 +15,9 @@ client.interceptors.request.use((config) => {
 client.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401) {
+    if (err.response?.status === 401 && useAuthStore.getState().token) {
       useAuthStore.getState().clearAuth()
-      window.location.href = '/login'
+      window.dispatchEvent(new CustomEvent('simpul:session-expired'))
     }
     return Promise.reject(err)
   }

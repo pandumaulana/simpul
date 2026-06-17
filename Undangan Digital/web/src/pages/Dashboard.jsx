@@ -305,6 +305,7 @@ function UndanganSaya({ invitations, onEdit, onView, onDelete, onCreate, loading
                 <button
                   className="ds-mini"
                   title="Bagikan"
+                  onClick={() => navigator.clipboard.writeText(`${window.location.origin}/u/${inv.slug}`).then(() => alert('Link disalin!'))}
                 >
                   <Icon name="share" size={16} />
                 </button>

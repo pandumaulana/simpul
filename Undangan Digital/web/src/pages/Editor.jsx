@@ -159,10 +159,13 @@ export default function Editor() {
     setSaving(true)
     try {
       await updateInvitation(invitation.id, {
-        title:  invitation.title,
-        data:   invitation.data,
-        theme:  invitation.theme,
-        blocks: invitation.blocks,
+        title:      invitation.title,
+        slug:       invitation.slug,
+        data:       invitation.data,
+        theme:      invitation.theme,
+        blocks:     invitation.blocks,
+        cover_text: invitation.cover_text,
+        music_url:  invitation.music_url,
       })
       markSaved()
       toast('Tersimpan ✓')
@@ -387,7 +390,7 @@ export default function Editor() {
               value={invitation.slug || ''}
               onChange={(e) => patchInvitation({ slug: e.target.value })}
             />
-            <div className="hint">simpul.id/i/{invitation.slug || '...'}</div>
+            <div className="hint">simpul.id/u/{invitation.slug || '...'}</div>
           </div>
 
           <div className="ed-fld">
@@ -395,8 +398,8 @@ export default function Editor() {
             <textarea
               className="ed-inp"
               rows={3}
-              value={data.coverText || ''}
-              onChange={(e) => setData('coverText', e.target.value)}
+              value={invitation.cover_text || ''}
+              onChange={(e) => patchInvitation({ cover_text: e.target.value })}
             />
           </div>
 
