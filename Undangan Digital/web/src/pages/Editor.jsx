@@ -153,13 +153,6 @@ export default function Editor() {
     }
   }, [invitation?.theme])
 
-  // ── Auto-save every 30s when dirty ────────────────────────────────────────
-  useEffect(() => {
-    if (!isDirty || !invitation?.id) return
-    const timer = setTimeout(() => save(), 30_000)
-    return () => clearTimeout(timer)
-  }, [isDirty, invitation, save])
-
   // ── Save ───────────────────────────────────────────────────────────────────
   const save = useCallback(async () => {
     if (!invitation?.id) return
@@ -179,6 +172,13 @@ export default function Editor() {
       setSaving(false)
     }
   }, [invitation, markSaved, toast])
+
+  // ── Auto-save every 30s when dirty ────────────────────────────────────────
+  useEffect(() => {
+    if (!isDirty || !invitation?.id) return
+    const timer = setTimeout(() => save(), 30_000)
+    return () => clearTimeout(timer)
+  }, [isDirty, invitation, save])
 
   // ── Publish toggle ─────────────────────────────────────────────────────────
   const publish = async () => {
