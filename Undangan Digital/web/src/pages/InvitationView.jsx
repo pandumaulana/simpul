@@ -449,35 +449,44 @@ export default function InvitationView() {
       {/* Amplop / Gift */}
       {hasBlock('amplop') && (
         <div className="inv-sec">
-          <div className="inv-eye">Hadiah &amp; Amplop</div>
+          <div className="inv-eye">Tanda Kasih</div>
           <div className="inv-rule" />
-          <div style={{ textAlign: 'center', fontSize: 14, color: 'var(--c-muted)', marginBottom: 4 }}>
-            Bagi yang ingin memberikan hadiah, dapat melalui rekening berikut
-          </div>
-          {data.amplop && data.amplop.length > 0 ? (
-            data.amplop.map((acc, i) => (
-              <div key={i} className="gift-card">
-                <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.7, marginBottom: 4 }}>
-                  {acc.bank}
-                </div>
-                <div className="gift-acct">
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: 15 }}>{acc.number}</div>
-                    <div style={{ fontSize: 12, opacity: 0.7, marginTop: 3 }}>{acc.name}</div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigator.clipboard?.writeText(acc.number.replace(/\s/g, ''))}
-                    style={{ background: 'rgba(255,255,255,0.15)', border: 'none', borderRadius: 8, padding: '7px 12px', color: '#fff', font: 'inherit', fontWeight: 600, fontSize: 12, cursor: 'pointer' }}
-                  >
-                    Salin
-                  </button>
-                </div>
-              </div>
-            ))
+          {(!invitation.digital_envelopes || invitation.digital_envelopes.length === 0) ? (
+            <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--c-muted)', marginTop: 16 }}>
+              Doa dan kehadiran Anda adalah hadiah terbaik untuk kami.
+            </p>
           ) : (
-            <div style={{ textAlign: 'center', padding: '28px 0', color: 'var(--c-muted)', fontSize: 14 }}>
-              Belum ada rekening yang ditambahkan.
+            <div className="gift-card">
+              <Icon name="gift" size={30} style={{ margin: '0 auto 12px', display: 'block' }} />
+              <p style={{ fontSize: 13, opacity: .85, lineHeight: 1.5, margin: '0 0 8px', textAlign: 'center' }}>
+                Bila berkenan memberi tanda kasih:
+              </p>
+              {invitation.digital_envelopes.map((env) => (
+                env.qris_image_url ? (
+                  <div key={env.id} style={{ marginTop: 14, textAlign: 'center' }}>
+                    <div style={{ fontSize: 12, opacity: .8, marginBottom: 8 }}>QRIS</div>
+                    <img src={env.qris_image_url} alt="QRIS"
+                      style={{ width: '100%', maxWidth: 220, borderRadius: 12, margin: '0 auto', display: 'block' }} />
+                  </div>
+                ) : (
+                  <div key={env.id} className="gift-acct">
+                    <div>
+                      <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.7, marginBottom: 4 }}>
+                        {env.bank_name}
+                      </div>
+                      <div style={{ fontWeight: 700, fontSize: 15 }}>{env.account_number}</div>
+                      <div style={{ fontSize: 12, opacity: 0.7, marginTop: 3 }}>a.n {env.account_name}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigator.clipboard?.writeText((env.account_number || '').replace(/\s/g, ''))}
+                      style={{ background: 'rgba(255,255,255,0.15)', border: 'none', borderRadius: 8, padding: '7px 12px', color: '#fff', font: 'inherit', fontWeight: 600, fontSize: 12, cursor: 'pointer' }}
+                    >
+                      Salin
+                    </button>
+                  </div>
+                )
+              ))}
             </div>
           )}
         </div>
