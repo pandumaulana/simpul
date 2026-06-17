@@ -53,4 +53,9 @@ class Invitation extends Model
     {
         return $this->hasMany(Guest::class);
     }
+
+    public function digitalEnvelopes(): HasMany
+    {
+        return $this->hasMany(DigitalEnvelope::class);
+    }
 }
