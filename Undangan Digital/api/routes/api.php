@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\DigitalEnvelopeController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MediaController;
@@ -27,4 +28,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('invitations', InvitationController::class);
     Route::get('/invitations/{invitation}/guests', [GuestController::class, 'index']);
     Route::post('/media', [MediaController::class, 'store']);
+
+    Route::get('/invitations/{invitation}/envelopes',  [DigitalEnvelopeController::class, 'index']);
+    Route::post('/invitations/{invitation}/envelopes', [DigitalEnvelopeController::class, 'store']);
+    Route::delete('/envelopes/{envelope}',             [DigitalEnvelopeController::class, 'destroy']);
 });
