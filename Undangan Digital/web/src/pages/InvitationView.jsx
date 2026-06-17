@@ -259,11 +259,11 @@ export default function InvitationView() {
         <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.28em', textTransform: 'uppercase', opacity: 0.7, marginBottom: 16 }}>
           {cover_text || 'Kepada Yth. Bapak/Ibu/Saudara/i'}
         </div>
-        <div style={{ fontFamily: theme.headingFont ? FONTS.find(f => f.value === theme.headingFont)?.family : 'Georgia, serif', fontSize: 44, fontWeight: 600, lineHeight: 1.1, marginBottom: 6 }}>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: 44, fontWeight: 600, lineHeight: 1.1, marginBottom: 6 }}>
           {data.bride || 'Bride'}
         </div>
         <div style={{ fontSize: 18, opacity: 0.7, marginBottom: 6 }}>&amp;</div>
-        <div style={{ fontFamily: theme.headingFont ? FONTS.find(f => f.value === theme.headingFont)?.family : 'Georgia, serif', fontSize: 44, fontWeight: 600, lineHeight: 1.1, marginBottom: 20 }}>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: 44, fontWeight: 600, lineHeight: 1.1, marginBottom: 20 }}>
           {data.groom || 'Groom'}
         </div>
         <div style={{ width: 40, height: 1, background: 'rgba(255,255,255,0.5)', margin: '0 auto 20px' }} />
