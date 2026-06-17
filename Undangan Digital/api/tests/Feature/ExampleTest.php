@@ -10,10 +10,11 @@ class ExampleTest extends TestCase
     /**
      * A basic test example.
      */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_api_health_check(): void
     {
-        $response = $this->get('/');
+        $response = $this->getJson('/api/auth/me');
 
-        $response->assertStatus(200);
+        // Unauthenticated request returns 401 — API is responding
+        $response->assertStatus(401);
     }
 }
